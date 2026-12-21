@@ -1257,14 +1257,14 @@ function LandingView({
         </div>
       </section>
 
-      {/* Why Twiggy Genie? */}
-      <section id="why" className="tg-section" style={{ paddingTop: 12 }}>
-        <div className="why-split">
-          <div className="why-panel">
-            <h2 className="tg-h2" style={{ marginBottom: 22 }}>
+      {/* Why Twiggy Genie? (Horizontal strip) */}
+      <section id="why" className="tg-section" style={{ paddingTop: 12, paddingBottom: 18 }}>
+        <div className="why-panel">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 20 }}>
+            <h2 className="tg-h2" style={{ margin: 0 }}>
               Why <em>Twiggy Genie</em>?
             </h2>
-            <div className="why-list">
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 16, flex: 1 }}>
               <div className="why-item">
                 <span className="check-dot-solid" style={{ marginTop: 2 }}><Check size={12} strokeWidth={3} /></span>
                 <div>
@@ -1290,13 +1290,18 @@ function LandingView({
                 <span className="check-dot-solid" style={{ marginTop: 2 }}><Check size={12} strokeWidth={3} /></span>
                 <div>
                   <h4>Transparent &amp; Reliable</h4>
-                  <p>See tool calls, cart preview and live order status.</p>
+                  <p>See tool calls, cart preview and live status.</p>
                 </div>
               </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div className="device-showcase">
+      {/* Laptop + Phone + Project Highlights (Exact match) */}
+      <section id="highlights" className="tg-section" style={{ paddingTop: 20 }}>
+        <div className="laptop-phone-highlights">
+          <div className="device-showcase" style={{ alignItems: 'center', gap: 14 }}>
             <div className="laptop-wrap">
               <div className="laptop-frame">
                 <div className="laptop-grid">
@@ -1339,7 +1344,7 @@ function LandingView({
                         </span>
                         Genie Chat <span style={{ color: '#6e7867', fontWeight: 500, fontSize: 10 }}>· AI Food Agent</span>
                       </div>
-                      <div style={{ alignSelf: 'flex-end', background: '#eaf4df', padding: '6px 8px', borderRadius: 8, maxWidth: '88%' }}>
+                      <div style={{ alignSelf: 'flex-end', background: '#eaf4df', padding: '6px 8px', borderRadius: 8, maxWidth: '90%' }}>
                         Make it two and swap the paneer for something less spicy.
                       </div>
                       <div style={{ background: '#f8faf5', border: '1px solid #e1e8d8', padding: '7px 8px', borderRadius: 8 }}>
@@ -1371,18 +1376,20 @@ function LandingView({
                   <div style={{ padding: 10, background: '#fcfdfb' }}>
                     <div style={{ fontWeight: 700, marginBottom: 8 }}>Your Cart (4)</div>
                     <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 8 }}>
-                      <img src="/images/dish-biryani.jpg" alt="" style={{ width: 24, height: 24, borderRadius: 5, objectFit: 'cover' }} />
-                      <div>
-                        <div style={{ fontWeight: 600, fontSize: 10 }}>Veg Hakka Noodles</div>
-                        <div style={{ color: '#6e7867', fontSize: 9 }}>₹199 × 2 = ₹398</div>
+                      <img src="/images/dish-biryani.jpg" alt="" style={{ width: 24, height: 24, borderRadius: 5, objectFit: 'cover', flexShrink: 0 }} />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontWeight: 600, fontSize: 9.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Veg Hakka Noodles</div>
+                        <div style={{ color: '#6e7867', fontSize: 9 }}>₹199 × 2</div>
                       </div>
+                      <strong style={{ fontSize: 9.5 }}>₹398</strong>
                     </div>
                     <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 10 }}>
-                      <img src="/images/dish-dosa.jpg" alt="" style={{ width: 24, height: 24, borderRadius: 5, objectFit: 'cover' }} />
-                      <div>
-                        <div style={{ fontWeight: 600, fontSize: 10 }}>Veg Korma Bowl</div>
-                        <div style={{ color: '#6e7867', fontSize: 9 }}>₹199 × 2 = ₹398</div>
+                      <img src="/images/dish-dosa.jpg" alt="" style={{ width: 24, height: 24, borderRadius: 5, objectFit: 'cover', flexShrink: 0 }} />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontWeight: 600, fontSize: 9.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Veg Korma Bowl</div>
+                        <div style={{ color: '#6e7867', fontSize: 9 }}>₹199 × 2</div>
                       </div>
+                      <strong style={{ fontSize: 9.5 }}>₹398</strong>
                     </div>
                     <div style={{ borderTop: '1px solid #e1e8d8', paddingTop: 6, fontWeight: 800, display: 'flex', justifyContent: 'space-between' }}>
                       <span>Total</span>
@@ -1395,11 +1402,13 @@ function LandingView({
             </div>
 
             <div className="phone-frame" style={{ position: 'relative' }}>
-              <svg width="22" height="22" viewBox="0 0 26 26" fill="none" style={{ position: 'absolute', top: -18, right: -16 }}>
+              <svg width="22" height="22" viewBox="0 0 26 26" fill="none" style={{ position: 'absolute', top: -18, right: -14 }}>
                 <path d="M5 10L2 4M13 8L15 2M19 14L25 11" stroke="#4f8f29" strokeWidth="2.4" strokeLinecap="round" />
               </svg>
               <div className="phone-notch" />
-              <div style={{ fontWeight: 800, fontSize: 11.5, marginBottom: 10 }}>Order #TG12847</div>
+              <div style={{ fontWeight: 800, fontSize: 11.5, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ color: '#4f8f29' }}>←</span> Order #TG12847
+              </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 {[
@@ -1443,34 +1452,41 @@ function LandingView({
               </div>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Project Highlights */}
-      <section id="highlights" className="tg-section" style={{ paddingTop: 12 }}>
-        <h2 className="tg-h2" style={{ marginBottom: 20 }}>
-          Project Highlights
-        </h2>
-        <div className="highlights-grid">
-          <div className="highlight-card">
-            <div className="highlight-icon-box"><Store size={20} /></div>
-            <h4>Complete Commerce API</h4>
-            <p>Restaurants, menus, carts, orders and a live status simulator.</p>
-          </div>
-          <div className="highlight-card">
-            <div className="highlight-icon-box"><Link2 size={20} /></div>
-            <h4>Twiggy MCP Server</h4>
-            <p>Remote (Streamable HTTP), per-user auth, 8 tool functions.</p>
-          </div>
-          <div className="highlight-card">
-            <div className="highlight-icon-box"><Bot size={20} /></div>
-            <h4>Genie Web Agent</h4>
-            <p>Conversational ordering with visible tool calls and cart preview.</p>
-          </div>
-          <div className="highlight-card">
-            <div className="highlight-icon-box"><BarChart3 size={20} /></div>
-            <h4>Evaluations &amp; Guardrails</h4>
-            <p>25+ intent tests, constraint checks (diet, allergens, budget), and metrics.</p>
+          <div>
+            <h2 className="tg-h2" style={{ fontSize: 22, marginBottom: 14 }}>
+              Project Highlights
+            </h2>
+            <div className="highlights-stack">
+              <div className="highlight-row-card">
+                <div className="highlight-icon-box" style={{ flexShrink: 0 }}><Store size={20} /></div>
+                <div>
+                  <h4>Commerce API</h4>
+                  <p>Restaurants, menus, carts, orders &amp; order lifecycle simulator.</p>
+                </div>
+              </div>
+              <div className="highlight-row-card">
+                <div className="highlight-icon-box" style={{ flexShrink: 0 }}><Link2 size={20} /></div>
+                <div>
+                  <h4>MCP Server</h4>
+                  <p>Remote (Streamable HTTP), per-user auth, 8 tool functions.</p>
+                </div>
+              </div>
+              <div className="highlight-row-card">
+                <div className="highlight-icon-box" style={{ flexShrink: 0 }}><Bot size={20} /></div>
+                <div>
+                  <h4>Genie Web Agent</h4>
+                  <p>Conversational ordering with tool calls, cart preview and multi-turn edits.</p>
+                </div>
+              </div>
+              <div className="highlight-row-card">
+                <div className="highlight-icon-box" style={{ flexShrink: 0 }}><ShieldCheck size={20} /></div>
+                <div>
+                  <h4>Safety &amp; Evaluations</h4>
+                  <p>Guardrails for diet, allergens, budget &amp; 25+ automated evals with metrics.</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
