@@ -145,19 +145,40 @@ function getActiveToolMascot(toolTrace?: ToolTraceItem[]): { img: string; label:
   return { img: '/images/mascot-thinking.png', label: 'Thinking...' };
 }
 
+function useRoute() {
+  const [path, setPath] = useState<string>(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
+
+  useEffect(() => {
+    const onPop = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  const navigate = (to: string, replace = false) => {
+    if (typeof window === 'undefined') return;
+    if (window.location.pathname !== to) {
+      if (replace) window.history.replaceState({}, '', to);
+      else window.history.pushState({}, '', to);
+    }
+    setPath(to);
+    window.scrollTo({ top: 0 });
+  };
+
+  return { path, navigate };
+}
+
 export default function App() {
+  const { path, navigate } = useRoute();
   const [user, setUser] = useState<UserProfile | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
-  const [showLanding, setShowLanding] = useState(false);
-  const [showAuthPage, setShowAuthPage] = useState(false);
-  const [authInitialMode, setAuthInitialMode] = useState<'login' | 'signup'>('login');
   const [messages, setMessages] = useState<UiMessage[]>([]);
   const [cart, setCart] = useState<CartSummary | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [sideTab, setSideTab] = useState<'cart' | 'orders'>('cart');
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
-  const [showProfile, setShowProfile] = useState(false);
   const [voiceTts, setVoiceTts] = useState(false);
   const [listening, setListening] = useState(false);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
@@ -186,9 +207,12 @@ export default function App() {
         content: m.content,
       }))
     );
-    setShowLanding(false);
-    setShowAuthPage(false);
   };
+
+  useEffect(() => {
+    if (path === '/orders') setSideTab('orders');
+    if (path === '/chat') setSideTab('cart');
+  }, [path]);
 
   useEffect(() => {
     const token = getStoredToken();
@@ -409,38 +433,70 @@ export default function App() {
     setMessages([]);
     setCart(null);
     setOrders([]);
-    setShowLanding(false);
-    setShowAuthPage(false);
+    navigate('/home');
   };
 
   if (authLoading) {
     return (
-      <div className="editorial-landing" style={{ display: 'grid', placeItems: 'center' }}>
-        <Loader2 size={28} color="#6da344" />
+      <div className="tg-landing" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}>
+        <Loader2 size={28} color="#4f8f29" />
       </div>
     );
   }
 
-  if (showAuthPage) {
+  // Protected routes redirect to /login if signed out
+  const isProtected = path === '/chat' || path === '/orders' || path === '/profile';
+  if (isProtected && !user) {
     return (
       <AuthSetupPage
-        initialMode={authInitialMode}
-        onBack={() => setShowAuthPage(false)}
-        onSuccess={loadWorkspace}
+        initialMode="login"
+        onBack={() => navigate('/home')}
+        onModeChange={(m) => navigate(m === 'login' ? '/login' : '/signup', true)}
+        onSuccess={async () => {
+          await loadWorkspace();
+          navigate(path === '/orders' ? '/orders' : path === '/profile' ? '/profile' : '/chat');
+        }}
       />
     );
   }
 
-  if (!user || showLanding) {
+  if (path === '/login' || path === '/signup') {
+    return (
+      <AuthSetupPage
+        initialMode={path === '/signup' ? 'signup' : 'login'}
+        onBack={() => navigate('/home')}
+        onModeChange={(m) => navigate(m === 'login' ? '/login' : '/signup', true)}
+        onSuccess={async () => {
+          await loadWorkspace();
+          navigate('/chat');
+        }}
+      />
+    );
+  }
+
+  if (path === '/profile' && user) {
+    return (
+      <ProfilePage
+        user={user}
+        onBack={() => navigate('/chat')}
+        onSaved={(u) => {
+          setUser(u);
+          navigate('/chat');
+        }}
+      />
+    );
+  }
+
+  if (path === '/' || path === '/home' || !user) {
     return (
       <LandingView
         signedInUser={user}
-        onBackToApp={() => setShowLanding(false)}
-        onOpenAuth={(mode) => {
-          setAuthInitialMode(mode);
-          setShowAuthPage(true);
+        onBackToApp={() => navigate('/chat')}
+        onOpenAuth={(mode) => navigate(mode === 'signup' ? '/signup' : '/login')}
+        onSuccess={async () => {
+          await loadWorkspace();
+          navigate('/chat');
         }}
-        onSuccess={loadWorkspace}
         onQuickOrderPrompt={(prompt) => {
           setInput(prompt);
         }}
@@ -454,21 +510,32 @@ export default function App() {
         <button
           type="button"
           className="wordmark"
-          onClick={() => setShowLanding(true)}
-          title="Back to landing page"
+          onClick={() => navigate('/home')}
+          title="Back to home"
         >
           <span>twiggy</span>
           <span className="wordmark-script">genie</span>
         </button>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <button
+            className="btn"
+            style={path === '/chat' ? { borderColor: '#4f8f29', color: '#2f6114', background: '#eaf4df' } : undefined}
+            onClick={() => navigate('/chat')}
+          >
+            Chat
+          </button>
+          <button
+            className="btn"
+            style={path === '/orders' ? { borderColor: '#4f8f29', color: '#2f6114', background: '#eaf4df' } : undefined}
+            onClick={() => navigate('/orders')}
+          >
+            Orders ({orders.length})
+          </button>
           <span className="pill">
             <MapPin size={12} /> {user.city}
           </span>
           <span className="pill accent">Diet: {user.diet}</span>
-          <span className="pill">
-            Allergens: {user.allergens.length > 0 ? user.allergens.join(', ') : 'none'}
-          </span>
           <span className="pill">Budget: ₹{user.default_budget}</span>
 
           <button
@@ -479,7 +546,7 @@ export default function App() {
             {voiceTts ? <Volume2 size={15} /> : <VolumeX size={15} />}
           </button>
 
-          <button className="btn" onClick={() => setShowProfile(true)}>
+          <button className="btn" onClick={() => navigate('/profile')}>
             <Settings size={15} /> Profile
           </button>
 
@@ -517,7 +584,7 @@ export default function App() {
             <img
               src="/images/state-error.png"
               alt="Error"
-              style={{ width: 28, height: 28, objectFit: 'contain', mixBlendMode: 'multiply' }}
+              style={{ width: 28, height: 28, objectFit: 'contain' }}
             />
             <span>{errorBanner}</span>
           </div>
@@ -538,7 +605,7 @@ export default function App() {
                 <img
                   src="/images/mascot-hero.png"
                   alt="Twiggy Genie mascot"
-                  style={{ width: 150, height: 'auto', mixBlendMode: 'multiply', marginBottom: 8 }}
+                  style={{ width: 150, height: 'auto', marginBottom: 8 }}
                 />
                 <div
                   style={{
@@ -687,7 +754,7 @@ export default function App() {
                   <img
                     src="/images/state-empty-cart.png"
                     alt="Cart is empty"
-                    style={{ width: 92, height: 'auto', mixBlendMode: 'multiply', marginBottom: 8 }}
+                    style={{ width: 92, height: 'auto', marginBottom: 8 }}
                   />
                   <div style={{ fontWeight: 700, color: '#161b13', marginBottom: 4 }}>Cart is Empty</div>
                   <div>Ask Genie to search restaurants and add items.</div>
@@ -786,7 +853,7 @@ export default function App() {
                 <img
                   src="/images/state-nothing-yet.png"
                   alt="No orders yet"
-                  style={{ width: 92, height: 'auto', mixBlendMode: 'multiply', marginBottom: 8 }}
+                  style={{ width: 92, height: 'auto', marginBottom: 8 }}
                 />
                 <div style={{ fontWeight: 700, color: '#161b13', marginBottom: 4 }}>Nothing Yet</div>
                 <div>Start ordering to track live status here.</div>
@@ -839,17 +906,6 @@ export default function App() {
           </div>
         </aside>
       </div>
-
-      {showProfile && (
-        <ProfileModal
-          user={user}
-          onClose={() => setShowProfile(false)}
-          onSaved={(u) => {
-            setUser(u);
-            setShowProfile(false);
-          }}
-        />
-      )}
     </div>
   );
 }
@@ -1836,13 +1892,18 @@ function LandingView({
 function AuthSetupPage({
   initialMode,
   onBack,
+  onModeChange,
   onSuccess,
 }: {
   initialMode: 'login' | 'signup';
   onBack: () => void;
+  onModeChange: (mode: 'login' | 'signup') => void;
   onSuccess: () => Promise<void>;
 }) {
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
+  useEffect(() => {
+    setMode(initialMode);
+  }, [initialMode]);
   const [email, setEmail] = useState(initialMode === 'login' ? 'demo@twiggy.in' : '');
   const [password, setPassword] = useState(initialMode === 'login' ? 'demo1234' : '');
   const [name, setName] = useState('');
@@ -1947,7 +2008,7 @@ function AuthSetupPage({
               <img
                 src={item.img}
                 alt={item.label}
-                style={{ width: 52, height: 46, objectFit: 'contain', mixBlendMode: 'multiply' }}
+                style={{ width: 52, height: 46, objectFit: 'contain' }}
               />
               <span style={{ fontSize: 11.5, fontWeight: 700, color: '#2f6114' }}>
                 {item.label}
@@ -1990,6 +2051,7 @@ function AuthSetupPage({
             className={`auth-tab ${mode === 'login' ? 'active' : ''}`}
             onClick={() => {
               setMode('login');
+              onModeChange('login');
               setError(null);
             }}
           >
@@ -2000,6 +2062,7 @@ function AuthSetupPage({
             className={`auth-tab ${mode === 'signup' ? 'active' : ''}`}
             onClick={() => {
               setMode('signup');
+              onModeChange('signup');
               setError(null);
               if (email === 'demo@twiggy.in') {
                 setEmail('');
@@ -2170,6 +2233,141 @@ function AuthSetupPage({
             <Sparkles size={13} color="#4f8f29" /> Continue with Demo Account
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function ProfilePage({
+  user,
+  onBack,
+  onSaved,
+}: {
+  user: UserProfile;
+  onBack: () => void;
+  onSaved: (u: UserProfile) => void;
+}) {
+  const [name, setName] = useState(user.name);
+  const [city, setCity] = useState(user.city);
+  const [address, setAddress] = useState(user.address);
+  const [diet, setDiet] = useState<DietType>(user.diet);
+  const [allergens, setAllergens] = useState<string[]>(user.allergens);
+  const [budget, setBudget] = useState(user.default_budget);
+  const [saving, setSaving] = useState(false);
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const res = await api.updateProfile({
+        name,
+        city,
+        address,
+        diet,
+        allergens,
+        default_budget: budget,
+      });
+      onSaved(res.user);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="auth-fullpage">
+      <div className="auth-mascot-side">
+        <img src="/images/onboard-prefs.png" alt="Preferences" style={{ width: 170, height: 'auto', marginBottom: 18 }} />
+        <h2 style={{ margin: '0 0 8px', fontSize: 22, fontWeight: 800 }}>Your Guardrails Profile</h2>
+        <p style={{ margin: 0, fontSize: 13.5, color: '#485242', maxWidth: 320 }}>
+          Changes take effect immediately across both the Genie chat agent and the remote MCP server.
+        </p>
+      </div>
+
+      <div className="auth-form-side">
+        <button
+          type="button"
+          onClick={onBack}
+          style={{
+            background: 'none',
+            border: 'none',
+            color: '#4f8f29',
+            fontWeight: 600,
+            fontSize: 13,
+            alignSelf: 'flex-start',
+            padding: 0,
+            marginBottom: 14,
+          }}
+        >
+          ← Back to Chat
+        </button>
+        <h1 style={{ margin: '0 0 18px', fontSize: 26, fontWeight: 800 }}>Profile &amp; Preferences</h1>
+        <form onSubmit={save}>
+          <div className="field">
+            <label>Full Name</label>
+            <input value={name} onChange={(e) => setName(e.target.value)} required />
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div className="field">
+              <label>City</label>
+              <select value={city} onChange={(e) => setCity(e.target.value)}>
+                {CITIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label>Diet</label>
+              <select value={diet} onChange={(e) => setDiet(e.target.value as DietType)}>
+                <option value="veg">Vegetarian</option>
+                <option value="jain">Jain</option>
+                <option value="eggetarian">Eggetarian</option>
+                <option value="nonveg">Non-Veg</option>
+              </select>
+            </div>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 12 }}>
+            <div className="field">
+              <label>Delivery Address</label>
+              <input value={address} onChange={(e) => setAddress(e.target.value)} required />
+            </div>
+            <div className="field">
+              <label>Default Budget (₹)</label>
+              <input type="number" min={50} value={budget} onChange={(e) => setBudget(Number(e.target.value))} />
+            </div>
+          </div>
+          <div className="field">
+            <label>Allergens</label>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
+              {ALLERGENS.map((a) => {
+                const active = allergens.includes(a);
+                return (
+                  <button
+                    type="button"
+                    key={a}
+                    className={`chip ${active ? 'selected' : ''}`}
+                    onClick={() =>
+                      setAllergens((prev) =>
+                        active ? prev.filter((x) => x !== a) : [...prev, a]
+                      )
+                    }
+                  >
+                    {a.replace('_', ' ')}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
+            <button type="button" className="btn" onClick={onBack}>
+              Cancel
+            </button>
+            <button type="submit" className="btn btn-glossy btn-lg" disabled={saving}>
+              {saving ? 'Saving...' : 'Save Preferences'}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );

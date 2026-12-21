@@ -1355,7 +1355,6 @@ button {
   width: min(320px, 75%);
   height: auto;
   object-fit: contain;
-  mix-blend-mode: multiply;
   margin-bottom: 16px;
 }
 
@@ -1401,17 +1400,15 @@ button {
 }
 
 .mascot-status-pill img {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   object-fit: contain;
-  mix-blend-mode: multiply;
 }
 
 .order-mascot-thumb {
   width: 48px;
   height: 48px;
   object-fit: contain;
-  mix-blend-mode: multiply;
   flex-shrink: 0;
 }
 
