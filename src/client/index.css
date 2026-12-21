@@ -515,21 +515,96 @@ button {
 }
 
 /* 5-Step Flow */
+.how-sub-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 10px 0 34px;
+}
+
+.how-sub-line::before,
+.how-sub-line::after {
+  content: '';
+  width: 44px;
+  height: 1.5px;
+  background: #b7d698;
+  border-radius: 2px;
+}
+
 .steps-5 {
   display: grid;
   grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr auto 1fr;
-  align-items: start;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
 }
 
 @media (max-width: 960px) {
   .steps-5 {
     grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
+    gap: 16px;
   }
-  .step-arrow {
+  .step-dotted-arrow {
     display: none;
   }
+}
+
+.how-step-card {
+  position: relative;
+  background: #fcfefb;
+  border: 1px solid #e6eee0;
+  border-radius: 18px;
+  padding: 26px 16px 22px;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(22, 27, 19, 0.04);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.step-num-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #c8eba1;
+  color: #2f6114;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.how-step-card img {
+  height: 92px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  margin-bottom: 12px;
+}
+
+.how-step-card h4 {
+  margin: 0 0 6px;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.how-step-card p {
+  margin: 0;
+  font-size: 12.2px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.step-dotted-arrow {
+  display: inline-flex;
+  align-items: center;
+  color: #6ea644;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 1px;
 }
 
 .step-box {

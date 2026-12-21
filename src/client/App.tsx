@@ -1365,51 +1365,82 @@ function LandingView({
 
       {/* How Twiggy Genie Works */}
       <section id="how-it-works" className="tg-section tg-section-center">
-        <h2 className="tg-h2">
-          How <em>Twiggy Genie</em> Works
+        <div className="hero-badge" style={{ marginBottom: 10 }}>
+          <Sparkles size={12} /> <strong style={{ color: '#161b13' }}>How It Works</strong>
+        </div>
+
+        <h2 className="tg-h2" style={{ fontSize: 34, display: 'inline-flex', alignItems: 'flex-start', justifyContent: 'center', gap: 4 }}>
+          <span>
+            How{' '}
+            <span style={{ color: '#4f8f29', fontStyle: 'normal', position: 'relative', display: 'inline-block' }}>
+              Twiggy{' '}
+              <span style={{ position: 'relative', display: 'inline-block' }}>
+                Genie
+                <svg viewBox="0 0 110 12" fill="none" style={{ position: 'absolute', left: -2, right: -2, bottom: -6, width: '104%', height: 10 }}>
+                  <path d="M2 9C32 2 78 2 108 7" stroke="#6ea644" strokeWidth="3.2" strokeLinecap="round" />
+                </svg>
+              </span>
+            </span>{' '}
+            Works
+          </span>
+          <svg width="24" height="24" viewBox="0 0 26 26" fill="none" style={{ marginTop: -8 }}>
+            <path d="M5 10L2 4M13 8L15 2M19 14L25 11" stroke="#4f8f29" strokeWidth="2.4" strokeLinecap="round" />
+          </svg>
         </h2>
-        <p className="tg-sub">Natural language → MCP tools → Real food, delivered.</p>
+
+        <div>
+          <span className="how-sub-line">
+            From a simple message to real food at your door — in 5 smart steps.
+          </span>
+        </div>
 
         <div className="steps-5">
-          <div className="step-box">
-            <div className="step-icon-tile">
-              <MessageSquare size={22} />
-            </div>
-            <h4>You Ask</h4>
-            <p>Tell Genie what you want in natural language.</p>
-          </div>
-          <ArrowRight size={18} color="#9ca3af" className="step-arrow" style={{ marginTop: 18 }} />
-          <div className="step-box">
-            <div className="step-icon-tile">
-              <Cpu size={22} />
-            </div>
-            <h4>Genie Thinks</h4>
-            <p>Understands your intent, checks your profile (diet, allergens, budget).</p>
-          </div>
-          <ArrowRight size={18} color="#9ca3af" className="step-arrow" style={{ marginTop: 18 }} />
-          <div className="step-box">
-            <div className="step-icon-tile">
-              <Layers size={22} />
-            </div>
-            <h4>Uses MCP Tools</h4>
-            <p>Searches restaurants, gets menu, adds to cart and previews order.</p>
-          </div>
-          <ArrowRight size={18} color="#9ca3af" className="step-arrow" style={{ marginTop: 18 }} />
-          <div className="step-box">
-            <div className="step-icon-tile">
-              <ShieldCheck size={22} />
-            </div>
-            <h4>Safety Checks</h4>
-            <p>Ensures no allergens, respects your diet, and budget limits.</p>
-          </div>
-          <ArrowRight size={18} color="#9ca3af" className="step-arrow" style={{ marginTop: 18 }} />
-          <div className="step-box">
-            <div className="step-icon-tile">
-              <Bike size={22} />
-            </div>
-            <h4>Food is Ordered</h4>
-            <p>You confirm, and we place the order and track it live.</p>
-          </div>
+          {[
+            {
+              num: '01',
+              img: '/images/mascot/step-01.png',
+              title: 'You Ask',
+              desc: 'Tell Genie what you want in natural language.',
+            },
+            {
+              num: '02',
+              img: '/images/mascot/step-02.png',
+              title: 'Genie Thinks',
+              desc: 'Understands your intent, checks your profile (diet, allergies, budget).',
+            },
+            {
+              num: '03',
+              img: '/images/mascot/step-03.png',
+              title: 'Uses MCP Tools',
+              desc: 'Searches restaurants, gets menu, adds to cart, and previews your order.',
+            },
+            {
+              num: '04',
+              img: '/images/mascot/step-04.png',
+              title: 'Safety Checks',
+              desc: 'Ensures no allergens, respects your diet, and budget limits.',
+            },
+            {
+              num: '05',
+              img: '/images/mascot/step-05.png',
+              title: 'Food is Ordered',
+              desc: 'You confirm, and we place the order and track it live.',
+            },
+          ].map((s, idx) => (
+            <React.Fragment key={s.num}>
+              <div className="how-step-card">
+                <span className="step-num-badge">{s.num}</span>
+                <img src={s.img} alt={s.title} />
+                <h4>{s.title}</h4>
+                <p>{s.desc}</p>
+              </div>
+              {idx < 4 && (
+                <span className="step-dotted-arrow" aria-hidden="true">
+                  ···→
+                </span>
+              )}
+            </React.Fragment>
+          ))}
         </div>
       </section>
 
