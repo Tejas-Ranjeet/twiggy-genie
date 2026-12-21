@@ -86,10 +86,26 @@ export const api = {
   cancelOrder: (orderId: string) =>
     apiFetch<Order>(`/api/orders/${encodeURIComponent(orderId)}/cancel`, { method: 'POST' }),
 
-  getChatHistory: () =>
-    apiFetch<{ messages: { role: 'user' | 'assistant'; content: string }[] }>('/api/chat/history'),
+  getChatSessions: () =>
+    apiFetch<{
+      sessions: { id: string; title: string; message_count: number; updated_at: string }[];
+    }>('/api/chat/sessions'),
 
-  clearChatHistory: () => apiFetch<{ ok: boolean }>('/api/chat/history', { method: 'DELETE' }),
+  createChatSession: () =>
+    apiFetch<{ session_id: string; messages: [] }>('/api/chat/sessions', { method: 'POST' }),
+
+  deleteChatSession: (sessionId: string) =>
+    apiFetch<{ ok: boolean }>(`/api/chat/sessions/${encodeURIComponent(sessionId)}`, {
+      method: 'DELETE',
+    }),
+
+  getChatHistory: (sessionId?: string) =>
+    apiFetch<{
+      session_id: string;
+      messages: { role: 'user' | 'assistant'; content: string }[];
+    }>(sessionId ? `/api/chat/history?session_id=${encodeURIComponent(sessionId)}` : '/api/chat/history'),
+
+  clearChatHistory: () => apiFetch<{ ok: boolean; session_id: string }>('/api/chat/history', { method: 'DELETE' }),
 };
 
 export interface StreamHandlers {
@@ -107,7 +123,11 @@ export interface StreamHandlers {
   onError: (message: string) => void;
 }
 
-export async function streamChat(message: string, handlers: StreamHandlers): Promise<void> {
+export async function streamChat(
+  message: string,
+  handlers: StreamHandlers,
+  sessionId?: string | null
+): Promise<void> {
   const token = getStoredToken();
   const res = await fetch('/api/chat', {
     method: 'POST',
@@ -115,7 +135,7 @@ export async function streamChat(message: string, handlers: StreamHandlers): Pro
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
-    body: JSON.stringify({ message, stream: true }),
+    body: JSON.stringify({ message, stream: true, session_id: sessionId || undefined }),
   });
 
   if (!res.ok || !res.body) {

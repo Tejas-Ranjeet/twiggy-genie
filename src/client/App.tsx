@@ -294,6 +294,11 @@ export default function App() {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [messages, setMessages] = useState<UiMessage[]>([]);
+  const [sessions, setSessions] = useState<
+    { id: string; title: string; message_count: number; updated_at: string }[]
+  >([]);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [showHistory, setShowHistory] = useState(false);
   const [cart, setCart] = useState<CartSummary | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [sideTab, setSideTab] = useState<'cart' | 'orders'>('cart');
@@ -310,16 +315,24 @@ export default function App() {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  const refreshSessions = async () => {
+    const data = await api.getChatSessions();
+    setSessions(data.sessions || []);
+  };
+
   const loadWorkspace = async () => {
-    const [prof, cartData, ordersData, histData] = await Promise.all([
+    const [prof, cartData, ordersData, histData, sessData] = await Promise.all([
       api.getProfile(),
       api.getCart(),
       api.getOrders(),
       api.getChatHistory(),
+      api.getChatSessions(),
     ]);
     setUser(prof.user);
     setCart(cartData);
     setOrders(ordersData.orders);
+    setSessions(sessData.sessions || []);
+    setActiveSessionId(histData.session_id || null);
     setMessages(
       histData.messages.map((m, idx) => ({
         id: `hist_${idx}`,
@@ -474,6 +487,7 @@ export default function App() {
             )
           );
           speakText(res.reply);
+          refreshSessions().catch(() => {});
         },
         onError: (msg) => {
           setErrorBanner(msg);
@@ -483,7 +497,7 @@ export default function App() {
             )
           );
         },
-      });
+      }, activeSessionId);
     } catch (err: any) {
       setErrorBanner(err.message);
       setMessages((prev) =>
@@ -676,8 +690,20 @@ export default function App() {
           <button
             className="btn"
             onClick={async () => {
-              await api.clearChatHistory();
+              await refreshSessions();
+              setShowHistory(true);
+            }}
+          >
+            History ({sessions.filter((s) => s.message_count > 0).length})
+          </button>
+
+          <button
+            className="btn"
+            onClick={async () => {
+              const created = await api.createChatSession();
+              setActiveSessionId(created.session_id);
               setMessages([]);
+              await refreshSessions();
             }}
           >
             New Chat
@@ -1032,6 +1058,114 @@ export default function App() {
           </div>
         </aside>
       </div>
+
+      {showHistory && (
+        <div className="modal-backdrop" onClick={() => setShowHistory(false)}>
+          <div className="modal-card" style={{ maxWidth: 480 }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+              <h3 style={{ margin: 0, fontSize: 18 }}>Chat History</h3>
+              <button
+                className="btn btn-primary"
+                style={{ padding: '6px 12px', fontSize: 12 }}
+                onClick={async () => {
+                  const created = await api.createChatSession();
+                  setActiveSessionId(created.session_id);
+                  setMessages([]);
+                  await refreshSessions();
+                  setShowHistory(false);
+                }}
+              >
+                + New Chat
+              </button>
+            </div>
+
+            {sessions.filter((s) => s.message_count > 0).length === 0 ? (
+              <p style={{ fontSize: 13, color: '#6e7867' }}>No past conversations yet.</p>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {sessions
+                  .filter((s) => s.message_count > 0)
+                  .map((s) => (
+                    <div
+                      key={s.id}
+                      className="card"
+                      style={{
+                        padding: '10px 12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 10,
+                        cursor: 'pointer',
+                        borderColor: s.id === activeSessionId ? '#4f8f29' : undefined,
+                        background: s.id === activeSessionId ? '#f4f9ee' : undefined,
+                      }}
+                      onClick={async () => {
+                        const hist = await api.getChatHistory(s.id);
+                        setActiveSessionId(hist.session_id);
+                        setMessages(
+                          hist.messages.map((m, idx) => ({
+                            id: `${s.id}_${idx}`,
+                            role: m.role,
+                            content: m.content,
+                          }))
+                        );
+                        setShowHistory(false);
+                        navigate('/chat');
+                      }}
+                    >
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div
+                          style={{
+                            fontWeight: 600,
+                            fontSize: 13,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
+                        >
+                          {s.title}
+                        </div>
+                        <div style={{ fontSize: 11.5, color: '#6e7867' }}>
+                          {s.message_count} messages · {new Date(s.updated_at).toLocaleString()}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-danger"
+                        style={{ padding: '5px 8px', fontSize: 11 }}
+                        title="Delete chat"
+                        onClick={async (e) => {
+                          e.stopPropagation();
+                          await api.deleteChatSession(s.id);
+                          await refreshSessions();
+                          if (s.id === activeSessionId) {
+                            const next = await api.getChatHistory();
+                            setActiveSessionId(next.session_id);
+                            setMessages(
+                              next.messages.map((m, idx) => ({
+                                id: `next_${idx}`,
+                                role: m.role,
+                                content: m.content,
+                              }))
+                            );
+                          }
+                        }}
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  ))}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 14 }}>
+              <button className="btn" onClick={() => setShowHistory(false)}>
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
