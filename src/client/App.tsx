@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Bot,
   CheckCircle2,
+  Copy,
   Loader2,
   LogOut,
   Mic,
@@ -9,11 +10,15 @@ import {
   Package,
   Send,
   Settings,
+  ShieldCheck,
   ShoppingBag,
+  Sparkles,
+  Terminal,
   Trash2,
   Volume2,
   VolumeX,
   Wrench,
+  Zap,
 } from 'lucide-react';
 import { api, getStoredToken, setStoredToken, streamChat } from './api';
 import type { CartSummary, DietType, Order, ToolTraceItem, UserProfile } from '../shared/types';
@@ -642,6 +647,35 @@ function AuthView({ onSuccess }: { onSuccess: () => Promise<void> }) {
   const [budget, setBudget] = useState(500);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [evalToken, setEvalToken] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const loginDemo = async () => {
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await api.login('demo@twiggy.in', 'demo1234');
+      setStoredToken(res.token);
+      await onSuccess();
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const generateQuickEvalToken = async () => {
+    const res = await fetch('/api/eval/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ diet: 'veg', allergens: ['peanut'], city: 'Bengaluru', budget: 500 }),
+    });
+    const data = await res.json();
+    if (data.token) {
+      setEvalToken(data.token);
+      setCopied(false);
+    }
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -670,152 +704,256 @@ function AuthView({ onSuccess }: { onSuccess: () => Promise<void> }) {
     }
   };
 
+  const mcpUrl =
+    typeof window !== 'undefined' ? `${window.location.origin}/mcp` : 'http://localhost:3000/mcp';
+
   return (
     <div className="auth-page">
-      <div className="auth-card">
-        <div className="brand" style={{ marginBottom: 16 }}>
+      <nav className="landing-nav">
+        <div className="brand">
           <div className="brand-badge">TG</div>
+          <span>Twiggy Genie</span>
+          <span className="pill accent">MCP Streamable HTTP</span>
+        </div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <span className="pill">6 Cities</span>
+          <span className="pill">120 Restaurants</span>
+          <span className="pill">3,000 Dishes</span>
+          <button className="btn btn-primary" onClick={loginDemo} disabled={loading}>
+            <Zap size={14} /> Try Live Demo
+          </button>
+        </div>
+      </nav>
+
+      <main className="landing-container">
+        <section className="landing-hero">
           <div>
-            <div>Twiggy Genie</div>
-            <div style={{ fontSize: 12, color: '#9ca3af', fontWeight: 400 }}>
-              Order food from any AI assistant, over MCP
+            <div className="hero-eyebrow">
+              <Sparkles size={13} /> India AI Open · Round 2 · Food Commerce over MCP
             </div>
-          </div>
-        </div>
+            <h1 className="hero-title">
+              Order food from <span>any AI assistant</span>, safely over MCP.
+            </h1>
+            <p className="hero-sub">
+              Ask Genie in English, Hinglish, or voice: <em>"order something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm vegetarian"</em> — backed by code-level diet, allergen, budget, and prompt-injection guardrails.
+            </p>
 
-        <div style={{ display: 'flex', gap: 8, marginBottom: 18 }}>
-          <button
-            type="button"
-            className={`btn ${mode === 'login' ? 'btn-primary' : ''}`}
-            style={{ flex: 1 }}
-            onClick={() => setMode('login')}
-          >
-            Log In
-          </button>
-          <button
-            type="button"
-            className={`btn ${mode === 'signup' ? 'btn-primary' : ''}`}
-            style={{ flex: 1 }}
-            onClick={() => {
-              setMode('signup');
-              if (email === 'demo@twiggy.in') {
-                setEmail('');
-                setPassword('');
-              }
-            }}
-          >
-            Sign Up
-          </button>
-        </div>
-
-        {error && (
-          <div
-            style={{
-              background: 'rgba(239,68,68,0.15)',
-              color: '#fca5a5',
-              padding: '8px 12px',
-              borderRadius: 8,
-              fontSize: 13,
-              marginBottom: 12,
-            }}
-          >
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={submit}>
-          {mode === 'signup' && (
-            <div className="field">
-              <label>Name</label>
-              <input value={name} onChange={(e) => setName(e.target.value)} required />
+            <div className="hero-cta-row">
+              <button className="btn btn-primary btn-lg" onClick={loginDemo} disabled={loading}>
+                <Bot size={17} /> {loading ? 'Launching...' : 'Launch Genie Demo (1-Click)'}
+              </button>
+              <a
+                href="#mcp-connect"
+                className="btn btn-lg"
+                style={{ textDecoration: 'none' }}
+              >
+                <Terminal size={16} /> Connect via MCP
+              </a>
             </div>
-          )}
-          <div className="field">
-            <label>Email</label>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-          </div>
-          <div className="field">
-            <label>Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
 
-          {mode === 'signup' && (
-            <>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                <div className="field">
-                  <label>City</label>
-                  <select value={city} onChange={(e) => setCity(e.target.value)}>
-                    {CITIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="field">
-                  <label>Diet</label>
-                  <select value={diet} onChange={(e) => setDiet(e.target.value as DietType)}>
-                    <option value="veg">Vegetarian</option>
-                    <option value="jain">Jain</option>
-                    <option value="eggetarian">Eggetarian</option>
-                    <option value="nonveg">Non-Veg</option>
-                  </select>
-                </div>
+            <div className="feature-grid">
+              <div className="feature-card">
+                <ShieldCheck size={18} color="#22c55e" />
+                <h4>Code-Level Guardrails</h4>
+                <p>
+                  Enforces Veg / Jain / Egg diets, blocks allergens, requires re-confirm above ₹2,000, and strips catalog prompt injections.
+                </p>
               </div>
+              <div className="feature-card">
+                <Wrench size={18} color="#fc8019" />
+                <h4>8 Typed MCP Tools</h4>
+                <p>
+                  <code>search_restaurants</code>, <code>get_menu</code>, <code>add_to_cart</code>, <code>preview_order</code> → <code>place_order</code>, and live tracking.
+                </p>
+              </div>
+              <div className="feature-card">
+                <Sparkles size={18} color="#60a5fa" />
+                <h4>Streaming + Voice + SSE</h4>
+                <p>
+                  Live tool-call traces, past-order memory, Hinglish support, Web Speech voice ordering, and real-time order updates.
+                </p>
+              </div>
+            </div>
+          </div>
 
+          <div className="auth-card" style={{ marginLeft: 'auto' }}>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+              <button
+                type="button"
+                className={`btn ${mode === 'login' ? 'btn-primary' : ''}`}
+                style={{ flex: 1 }}
+                onClick={() => setMode('login')}
+              >
+                Log In
+              </button>
+              <button
+                type="button"
+                className={`btn ${mode === 'signup' ? 'btn-primary' : ''}`}
+                style={{ flex: 1 }}
+                onClick={() => {
+                  setMode('signup');
+                  if (email === 'demo@twiggy.in') {
+                    setEmail('');
+                    setPassword('');
+                  }
+                }}
+              >
+                Sign Up
+              </button>
+            </div>
+
+            {error && (
+              <div
+                style={{
+                  background: 'rgba(239,68,68,0.15)',
+                  color: '#fca5a5',
+                  padding: '8px 12px',
+                  borderRadius: 8,
+                  fontSize: 13,
+                  marginBottom: 12,
+                }}
+              >
+                {error}
+              </div>
+            )}
+
+            <form onSubmit={submit}>
+              {mode === 'signup' && (
+                <div className="field">
+                  <label>Name</label>
+                  <input value={name} onChange={(e) => setName(e.target.value)} required />
+                </div>
+              )}
               <div className="field">
-                <label>Delivery Address (optional)</label>
+                <label>Email</label>
                 <input
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Default city center if empty"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="field">
+                <label>Password</label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
                 />
               </div>
 
-              <div className="field">
-                <label>Default Budget (₹)</label>
-                <input
-                  type="number"
-                  value={budget}
-                  onChange={(e) => setBudget(Number(e.target.value))}
-                />
-              </div>
+              {mode === 'signup' && (
+                <>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                    <div className="field">
+                      <label>City</label>
+                      <select value={city} onChange={(e) => setCity(e.target.value)}>
+                        {CITIES.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label>Diet</label>
+                      <select value={diet} onChange={(e) => setDiet(e.target.value as DietType)}>
+                        <option value="veg">Vegetarian</option>
+                        <option value="jain">Jain</option>
+                        <option value="eggetarian">Eggetarian</option>
+                        <option value="nonveg">Non-Veg</option>
+                      </select>
+                    </div>
+                  </div>
 
-              <div className="field">
-                <label>Allergens</label>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                  {ALLERGENS.map((a) => {
-                    const active = allergens.includes(a);
-                    return (
-                      <button
-                        type="button"
-                        key={a}
-                        className={`chip ${active ? 'btn-primary' : ''}`}
-                        onClick={() =>
-                          setAllergens((prev) =>
-                            active ? prev.filter((x) => x !== a) : [...prev, a]
-                          )
-                        }
-                      >
-                        {a}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </>
-          )}
+                  <div className="field">
+                    <label>Delivery Address (optional)</label>
+                    <input
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                      placeholder="Default city center if empty"
+                    />
+                  </div>
 
-          <button className="btn btn-primary" style={{ width: '100%' }} disabled={loading}>
-            {loading ? 'Please wait...' : mode === 'login' ? 'Log In (Demo pre-filled)' : 'Create Account'}
-          </button>
-        </form>
-      </div>
+                  <div className="field">
+                    <label>Default Budget (₹)</label>
+                    <input
+                      type="number"
+                      value={budget}
+                      onChange={(e) => setBudget(Number(e.target.value))}
+                    />
+                  </div>
+
+                  <div className="field">
+                    <label>Allergens</label>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                      {ALLERGENS.map((a) => {
+                        const active = allergens.includes(a);
+                        return (
+                          <button
+                            type="button"
+                            key={a}
+                            className={`chip ${active ? 'btn-primary' : ''}`}
+                            onClick={() =>
+                              setAllergens((prev) =>
+                                active ? prev.filter((x) => x !== a) : [...prev, a]
+                              )
+                            }
+                          >
+                            {a}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </>
+              )}
+
+              <button className="btn btn-primary" style={{ width: '100%' }} disabled={loading}>
+                {loading
+                  ? 'Please wait...'
+                  : mode === 'login'
+                    ? 'Log In (Demo pre-filled)'
+                    : 'Create Account'}
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <section id="mcp-connect" className="mcp-strip">
+          <div>
+            <h3 style={{ margin: '0 0 6px' }}>Connect Claude Desktop, Cursor, or MCP Inspector</h3>
+            <p style={{ margin: '0 0 12px', fontSize: 13, color: '#9ca3af' }}>
+              Mint an isolated user bearer token via <code>POST /api/eval/token</code> and point any Streamable HTTP MCP client to <code>{mcpUrl}</code>.
+            </p>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button className="btn btn-primary" onClick={generateQuickEvalToken}>
+                <Terminal size={14} /> Generate Test Bearer Token
+              </button>
+              {evalToken && (
+                <button
+                  className="btn"
+                  onClick={() => {
+                    navigator.clipboard.writeText(evalToken);
+                    setCopied(true);
+                  }}
+                >
+                  <Copy size={14} /> {copied ? 'Copied Token!' : 'Copy Token'}
+                </button>
+              )}
+            </div>
+            {evalToken && (
+              <div className="code-box" style={{ marginTop: 10 }}>
+                {`Authorization: Bearer ${evalToken}`}
+              </div>
+            )}
+          </div>
+          <div className="code-box">
+            {`# Mint a scoped user token\ncurl -X POST ${typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000'}/api/eval/token \\\n  -H "Content-Type: application/json" \\\n  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'\n\n# MCP Endpoint (Streamable HTTP)\n${mcpUrl}`}
+          </div>
+        </section>
+      </main>
     </div>
   );
 }
