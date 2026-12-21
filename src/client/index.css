@@ -628,8 +628,8 @@ button {
 }
 
 .laptop-base {
-  width: 108%;
-  height: 11px;
+  width: 104%;
+  height: 10px;
   background: linear-gradient(180deg, #e5e7eb 0%, #9ca3af 100%);
   border-radius: 0 0 12px 12px;
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
@@ -637,8 +637,8 @@ button {
 
 .laptop-grid {
   display: grid;
-  grid-template-columns: 128px 1fr 148px;
-  min-height: 255px;
+  grid-template-columns: 118px 1fr 138px;
+  min-height: 300px;
 }
 
 @media (max-width: 640px) {
@@ -672,7 +672,7 @@ button {
 
 .laptop-phone-highlights {
   display: grid;
-  grid-template-columns: 1.55fr 0.85fr;
+  grid-template-columns: 1.48fr 0.85fr;
   gap: 28px;
   align-items: center;
 }

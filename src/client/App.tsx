@@ -1289,7 +1289,7 @@ function LandingView({
       {/* Laptop + Phone + Project Highlights (Exact match) */}
       <section id="highlights" className="tg-section" style={{ paddingTop: 20 }}>
         <div className="laptop-phone-highlights">
-          <div className="device-showcase" style={{ alignItems: 'center', gap: 14 }}>
+          <div className="device-showcase" style={{ alignItems: 'flex-end', gap: 18 }}>
             <div className="laptop-wrap">
               <div className="laptop-frame">
                 <div className="laptop-grid">
@@ -1503,27 +1503,8 @@ function LandingView({
         </div>
       </section>
 
-      {/* Serving 6 Cities */}
-      <div id="cities" className="cities-strip">
-        <div className="cities-inner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, fontSize: 15, paddingRight: 18, borderRight: '1px solid #d7e2cc' }}>
-            <MapPin size={18} color="#161b13" /> Serving 6 Cities
-          </div>
-          <div style={{ display: 'flex', gap: 26, flexWrap: 'wrap', alignItems: 'center' }}>
-            {CITIES.map((c) => (
-              <span key={c} className="city-pill-item">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c5c3e" strokeWidth="1.6">
-                  <path d="M3 21h18M5 21V9l7-4 7 4v12M9 21v-6h6v6M9 11h1M14 11h1" />
-                </svg>
-                {c}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-
       {/* Footer */}
-      <footer className="tg-footer">
+      <footer className="tg-footer" style={{ borderTop: '1px solid #e1e8d8' }}>
         <div className="wordmark" style={{ fontSize: 20 }}>
           <span>twiggy</span>
           <span className="wordmark-script" style={{ fontSize: 25 }}>
