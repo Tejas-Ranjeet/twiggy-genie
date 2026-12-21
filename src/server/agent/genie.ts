@@ -79,8 +79,9 @@ STRICT RULES:
    - If the request is genuinely ambiguous with no cuisine, dish, spice, or budget preference (e.g. "something nice", "I'm hungry", "what should I eat?"), ask ONE short clarifying question before adding anything to the cart.
    - If the request gives clear constraints or a dish/cuisine/restaurant, search using tools, pick the best matching safe dish(es), add to cart, and call \`preview_order\`.
 4. CONFIRMATION BEFORE ORDERING:
-   - ALWAYS show the cart preview (restaurant, items, quantities, prices, delivery fee, total, ETA, address) and ask the user to confirm ("yes" / "confirm") BEFORE calling \`place_order\`.
-   - ${hasPriorPreview ? 'A preview was already shown in an earlier turn. Only call place_order if the user clearly confirmed (e.g. "yes", "confirm", "haan", "order it").' : 'No preview has been shown yet in this conversation — DO NOT call place_order in this turn.'}
+   - ALWAYS show the cart preview (restaurant, items, quantities, prices, delivery fee, total, ETA, address) and ask: "Would you like to add more items, edit the cart, or confirm to place this order?"
+   - Users can add more dishes, change quantities, or swap items as many times as they want before ordering.
+   - ${hasPriorPreview ? 'A preview was already shown in an earlier turn. Only call place_order if the user explicitly confirms (e.g. "yes", "confirm", "haan", "place order"). NEVER place an order when the user picks a number like "2" or asks to add/edit items.' : 'No preview has been shown yet in this conversation — DO NOT call place_order in this turn.'}
    - HIGH-VALUE GUARDRAIL (> ₹2,000): If \`preview_order\` indicates \`requires_high_value_confirmation: true\` (total > ₹2,000), explicitly highlight the total amount and ask the user to confirm AGAIN specifically for the high-value order before calling \`place_order\` with \`confirm_high_value: true\`.
 5. MULTI-TURN EDITS: Handle edits like "make it two", "remove X", or "swap for something less spicy" by updating the cart with \`add_to_cart\` (quantity=0 removes) and calling \`preview_order\` again.
 6. HINGLISH & VOICE FRIENDLY: If the user writes in Hinglish (e.g. "kuch spicy veg mangao"), respond naturally in friendly Hinglish/English. Keep replies concise, structured, and easy to read.
@@ -88,16 +89,31 @@ STRICT RULES:
 8. CLEAN FORMATTING: Use concise, scannable formatting with clean Markdown tables (for comparisons or order previews) and short bullet lists.`;
 }
 
-function createLlmClient(): { client: OpenAI; model: string } {
+const FALLBACK_MODELS = ['qwen/qwen3.8-27b', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
+
+function isExplicitOrderConfirmation(message: string): boolean {
+  const m = message.trim().toLowerCase();
+  if (!m || m.length > 80) return false;
+  // Reject edits / additions / numbers / negatives immediately
+  if (/^\d+$/.test(m)) return false;
+  if (/\b(no|cancel|wait|change|swap|add|more|also|remove|less|make it|another|instead)\b/.test(m)) {
+    return false;
+  }
+  return /\b(yes|yep|yeah|yup|confirm|confirmed|place\s*(the\s*)?order|order\s*it|go\s*ahead|proceed|checkout|book\s*it|haan|ha+|kar\s*do|theek\s*hai|done|ok\s*place|sure\s*,?\s*place)\b/.test(m);
+}
+
+function createLlmClient(): { client: OpenAI; model: string; models: string[] } {
   const apiKey = process.env.LLM_API_KEY || process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY;
   if (!apiKey) {
     throw new Error('Missing LLM_API_KEY or GROQ_API_KEY environment variable.');
   }
   const baseURL = process.env.LLM_BASE_URL || 'https://api.groq.com/openai/v1';
-  const model = process.env.LLM_MODEL || 'openai/gpt-oss-20b';
+  const primary = process.env.LLM_MODEL || 'openai/gpt-oss-20b';
+  const models = [primary, ...FALLBACK_MODELS.filter((m) => m !== primary)];
   return {
-    client: new OpenAI({ apiKey, baseURL, maxRetries: 5 }),
-    model,
+    client: new OpenAI({ apiKey, baseURL, maxRetries: 1 }),
+    model: primary,
+    models,
   };
 }
 
@@ -138,24 +154,42 @@ export async function runGenieTurn(
       },
     }));
 
-    const { client, model } = createLlmClient();
+    const { client, models } = createLlmClient();
     const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
       { role: 'system', content: buildSystemPrompt(user, hasPriorPreview) },
       ...history.slice(-10).map((m) => ({ role: m.role, content: m.content })),
       { role: 'user', content: userMessage },
     ];
 
+    const userExplicitlyConfirmed = isExplicitOrderConfirmation(userMessage);
+    let cartModifiedThisTurn = false;
     let finalReply = '';
     const MAX_TURNS = 8;
 
     for (let step = 0; step < MAX_TURNS; step++) {
-      const response = await client.chat.completions.create({
-        model,
-        messages,
-        tools: openAiTools,
-        tool_choice: 'auto',
-        temperature: 0.2,
-      });
+      let response: OpenAI.Chat.Completions.ChatCompletion | null = null;
+      let lastErr: unknown = null;
+      for (const candidateModel of models) {
+        try {
+          response = await client.chat.completions.create({
+            model: candidateModel,
+            messages,
+            tools: openAiTools,
+            tool_choice: 'auto',
+            temperature: 0.2,
+          });
+          break;
+        } catch (err: any) {
+          lastErr = err;
+          if (err?.status === 429) {
+            continue; // fall back to next available Groq model
+          }
+          throw err;
+        }
+      }
+      if (!response) {
+        throw lastErr instanceof Error ? lastErr : new Error('All LLM models rate-limited. Please try again shortly.');
+      }
 
       if (response.usage) {
         promptTokens += response.usage.prompt_tokens || 0;
@@ -198,10 +232,13 @@ export async function runGenieTurn(
         let parsedResult: unknown = undefined;
         let toolError: string | undefined;
 
-        // Extra code-level safety: prevent place_order on the very first turn before a preview was shown
-        if (toolName === 'place_order' && !hasPriorPreview) {
+        // Code-level safety: NEVER allow place_order unless:
+        // 1. A preview was already shown in a previous turn
+        // 2. The user's current message is an explicit confirmation (not "2", "add more", "swap", etc.)
+        // 3. The cart was NOT modified during this same turn
+        if (toolName === 'place_order' && (!hasPriorPreview || !userExplicitlyConfirmed || cartModifiedThisTurn)) {
           toolError =
-            'Guardrail: Cannot call place_order before showing a cart preview and receiving user confirmation in a follow-up turn.';
+            'Guardrail: Cannot call place_order in this turn. Show the updated cart preview and ask the user if they want to add more items or explicitly confirm placing the order (e.g. "yes, place order").';
           toolResultText = JSON.stringify({ error: toolError });
         } else {
           try {
@@ -221,6 +258,9 @@ export async function runGenieTurn(
                   ? String((parsedResult as { error: unknown }).error)
                   : toolResultText;
             } else {
+              if (toolName === 'add_to_cart') {
+                cartModifiedThisTurn = true;
+              }
               if (toolName === 'preview_order' && parsedResult && typeof parsedResult === 'object') {
                 const confId = (parsedResult as { confirmation_id?: string }).confirmation_id;
                 if (confId) pendingConfirmationId = confId;
