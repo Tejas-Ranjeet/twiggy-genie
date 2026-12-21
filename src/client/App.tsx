@@ -508,10 +508,19 @@ export default function App() {
             fontSize: 13,
             color: '#b91c1c',
             display: 'flex',
+            alignItems: 'center',
             justifyContent: 'space-between',
+            gap: 10,
           }}
         >
-          <span>{errorBanner}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <img
+              src="/images/state-error.png"
+              alt="Error"
+              style={{ width: 28, height: 28, objectFit: 'contain', mixBlendMode: 'multiply' }}
+            />
+            <span>{errorBanner}</span>
+          </div>
           <button
             style={{ background: 'none', border: 'none', color: '#b91c1c', fontWeight: 600 }}
             onClick={() => setErrorBanner(null)}
@@ -674,8 +683,14 @@ export default function App() {
           <div className="side-content">
             {sideTab === 'cart' ? (
               !cart || cart.items.length === 0 ? (
-                <div className="card" style={{ color: '#76806e', fontSize: 13 }}>
-                  Your cart is empty. Ask Genie to search restaurants and add items.
+                <div className="card" style={{ color: '#6e7867', fontSize: 13, textAlign: 'center', padding: '24px 16px' }}>
+                  <img
+                    src="/images/state-empty-cart.png"
+                    alt="Cart is empty"
+                    style={{ width: 92, height: 'auto', mixBlendMode: 'multiply', marginBottom: 8 }}
+                  />
+                  <div style={{ fontWeight: 700, color: '#161b13', marginBottom: 4 }}>Cart is Empty</div>
+                  <div>Ask Genie to search restaurants and add items.</div>
                 </div>
               ) : (
                 <>
@@ -767,8 +782,14 @@ export default function App() {
                 </>
               )
             ) : orders.length === 0 ? (
-              <div className="card" style={{ color: '#76806e', fontSize: 13 }}>
-                No orders placed yet.
+              <div className="card" style={{ color: '#6e7867', fontSize: 13, textAlign: 'center', padding: '24px 16px' }}>
+                <img
+                  src="/images/state-nothing-yet.png"
+                  alt="No orders yet"
+                  style={{ width: 92, height: 'auto', mixBlendMode: 'multiply', marginBottom: 8 }}
+                />
+                <div style={{ fontWeight: 700, color: '#161b13', marginBottom: 4 }}>Nothing Yet</div>
+                <div>Start ordering to track live status here.</div>
               </div>
             ) : (
               orders.map((ord) => (
@@ -1898,10 +1919,42 @@ function AuthSetupPage({
         <h2 style={{ margin: '0 0 8px', fontSize: 22, fontWeight: 800 }}>
           Safe, Personalized Ordering
         </h2>
-        <p style={{ margin: 0, fontSize: 13.5, color: '#485242', maxWidth: 340 }}>
+        <p style={{ margin: '0 0 20px', fontSize: 13.5, color: '#485242', maxWidth: 340 }}>
           Set your diet, allergens, city, and budget once. Twiggy Genie enforces them in backend
           code on every single order.
         </p>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, maxWidth: 360, width: '100%' }}>
+          {[
+            { img: '/images/onboard-prefs.png', label: 'Set Preferences' },
+            { img: '/images/onboard-recs.png', label: 'Smart Picks' },
+            { img: '/images/onboard-ai.png', label: 'Any AI Client' },
+            { img: '/images/onboard-safe.png', label: 'Safe Ordering' },
+          ].map((item) => (
+            <div
+              key={item.label}
+              style={{
+                background: 'rgba(255,255,255,0.85)',
+                border: '1px solid #d7e5c8',
+                borderRadius: 12,
+                padding: '10px 8px',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 4,
+              }}
+            >
+              <img
+                src={item.img}
+                alt={item.label}
+                style={{ width: 52, height: 46, objectFit: 'contain', mixBlendMode: 'multiply' }}
+              />
+              <span style={{ fontSize: 11.5, fontWeight: 700, color: '#2f6114' }}>
+                {item.label}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="auth-form-side">
