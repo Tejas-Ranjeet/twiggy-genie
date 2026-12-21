@@ -1072,9 +1072,6 @@ function LandingView({
 
         <section id="home" className="tg-hero">
           <div>
-            <div className="hero-badge">
-              <Sparkles size={13} /> GenAI + MCP Powered
-            </div>
             <h1 className="hero-brand-title" style={{ display: 'inline-flex', alignItems: 'flex-start', gap: 6 }}>
               <span>
                 Twiggy <span style={{ color: '#4f8f29' }}>Genie</span>
