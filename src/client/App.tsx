@@ -1983,42 +1983,10 @@ function AuthSetupPage({
         <h2 style={{ margin: '0 0 8px', fontSize: 22, fontWeight: 800 }}>
           Safe, Personalized Ordering
         </h2>
-        <p style={{ margin: '0 0 20px', fontSize: 13.5, color: '#485242', maxWidth: 340 }}>
+        <p style={{ margin: 0, fontSize: 13.5, color: '#485242', maxWidth: 340 }}>
           Set your diet, allergens, city, and budget once. Twiggy Genie enforces them in backend
           code on every single order.
         </p>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, maxWidth: 360, width: '100%' }}>
-          {[
-            { img: MASCOT.preferences, label: 'Set Preferences' },
-            { img: MASCOT.recommendations, label: 'Smart Picks' },
-            { img: MASCOT.aiAssistants, label: 'Any AI Client' },
-            { img: MASCOT.secure, label: 'Safe Ordering' },
-          ].map((item) => (
-            <div
-              key={item.label}
-              style={{
-                background: 'rgba(255,255,255,0.85)',
-                border: '1px solid #d7e5c8',
-                borderRadius: 12,
-                padding: '10px 8px',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 4,
-              }}
-            >
-              <img
-                src={item.img}
-                alt={item.label}
-                style={{ width: 52, height: 46, objectFit: 'contain' }}
-              />
-              <span style={{ fontSize: 11.5, fontWeight: 700, color: '#2f6114' }}>
-                {item.label}
-              </span>
-            </div>
-          ))}
-        </div>
       </div>
 
       <div className="auth-form-side">
