@@ -106,6 +106,55 @@ export const api = {
     }>(sessionId ? `/api/chat/history?session_id=${encodeURIComponent(sessionId)}` : '/api/chat/history'),
 
   clearChatHistory: () => apiFetch<{ ok: boolean; session_id: string }>('/api/chat/history', { method: 'DELETE' }),
+
+  createGroupOrder: (restaurant_id?: string) =>
+    apiFetch<{
+      code: string;
+      restaurant_id: string;
+      restaurant_name: string;
+      share_path: string;
+    }>('/api/groups', {
+      method: 'POST',
+      body: JSON.stringify({ restaurant_id }),
+    }),
+
+  getGroupOrder: (code: string) =>
+    apiFetch<{
+      code: string;
+      restaurant_id: string;
+      restaurant_name: string;
+      subtotal: number;
+      items: {
+        added_by: string;
+        dish_id: string;
+        dish_name: string;
+        unit_price: number;
+        quantity: number;
+        veg_type: string;
+      }[];
+      menu: {
+        id: string;
+        name: string;
+        veg_type: string;
+        jain_friendly: boolean;
+        spice_level: number;
+        allergens: string[];
+        price: number;
+        rating: number;
+      }[];
+    }>(`/api/groups/${encodeURIComponent(code)}`),
+
+  addGroupOrderItem: (code: string, payload: { added_by: string; dish_id: string; quantity?: number }) =>
+    apiFetch<{ code: string; items: any[]; subtotal: number }>(
+      `/api/groups/${encodeURIComponent(code)}/items`,
+      { method: 'POST', body: JSON.stringify(payload) }
+    ),
+
+  syncGroupOrder: (code: string) =>
+    apiFetch<{ cart: CartSummary; skipped: { dish_name: string; reason: string }[] }>(
+      `/api/groups/${encodeURIComponent(code)}/sync`,
+      { method: 'POST' }
+    ),
 };
 
 export interface StreamHandlers {

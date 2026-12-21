@@ -129,5 +129,16 @@ function initSchema(db: DatabaseSync): void {
       updated_at TEXT NOT NULL,
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
+
+    CREATE TABLE IF NOT EXISTS group_orders (
+      code TEXT PRIMARY KEY,
+      host_user_id TEXT NOT NULL,
+      restaurant_id TEXT NOT NULL,
+      restaurant_name TEXT NOT NULL,
+      items_json TEXT NOT NULL DEFAULT '[]',
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (host_user_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (restaurant_id) REFERENCES restaurants(id)
+    );
   `);
 }

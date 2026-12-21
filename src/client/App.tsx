@@ -584,6 +584,22 @@ export default function App() {
     );
   }
 
+  if (path.startsWith('/group/')) {
+    const code = path.slice('/group/'.length).split('/')[0].toUpperCase();
+    return (
+      <GroupOrderPage
+        code={code}
+        signedInUser={user}
+        onBack={() => navigate(user ? '/chat' : '/home')}
+        onSynced={async (newCart) => {
+          setCart(newCart);
+          setSideTab('cart');
+          navigate('/chat');
+        }}
+      />
+    );
+  }
+
   // Protected routes redirect to /login if signed out
   const isProtected = path === '/chat' || path === '/orders' || path === '/profile';
   if (isProtected && !user) {
@@ -691,6 +707,16 @@ export default function App() {
 
           <button className="btn" onClick={() => navigate('/profile')}>
             <Settings size={15} /> Profile
+          </button>
+
+          <button
+            className="btn"
+            onClick={async () => {
+              const g = await api.createGroupOrder(cart?.restaurant_id || undefined);
+              navigate(g.share_path);
+            }}
+          >
+            Group Order
           </button>
 
           <button
@@ -2437,25 +2463,7 @@ function AuthSetupPage({
 
               <div className="field">
                 <label>Allergens to Block Automatically</label>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, marginTop: 2 }}>
-                  {ALLERGENS.map((a) => {
-                    const active = allergens.includes(a);
-                    return (
-                      <button
-                        type="button"
-                        key={a}
-                        className={`chip ${active ? 'selected' : ''}`}
-                        onClick={() =>
-                          setAllergens((prev) =>
-                            active ? prev.filter((x) => x !== a) : [...prev, a]
-                          )
-                        }
-                      >
-                        {a.replace('_', ' ')}
-                      </button>
-                    );
-                  })}
-                </div>
+                <AllergenPicker allergens={allergens} onChange={setAllergens} />
               </div>
             </>
           )}
@@ -2497,6 +2505,261 @@ function AuthSetupPage({
             <Sparkles size={13} color="#4f8f29" /> Continue with Demo Account
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function GroupOrderPage({
+  code,
+  signedInUser,
+  onBack,
+  onSynced,
+}: {
+  code: string;
+  signedInUser: UserProfile | null;
+  onBack: () => void;
+  onSynced: (cart: CartSummary) => Promise<void>;
+}) {
+  const [data, setData] = useState<Awaited<ReturnType<typeof api.getGroupOrder>> | null>(null);
+  const [friendName, setFriendName] = useState(signedInUser?.name || '');
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const load = async () => {
+    try {
+      setError(null);
+      setData(await api.getGroupOrder(code));
+    } catch (err: any) {
+      setError(err.message);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, [code]);
+
+  const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/group/${code}` : `/group/${code}`;
+
+  return (
+    <div style={{ minHeight: '100vh', background: '#f6f8f3', padding: '20px 24px 48px' }}>
+      <div style={{ maxWidth: 1080, margin: '0 auto' }}>
+        <div
+          className="topbar"
+          style={{ margin: '0 0 20px', borderRadius: 20 }}
+        >
+          <button type="button" className="wordmark" onClick={onBack}>
+            <img src="/images/logo-twiggy-genie.png" alt="Twiggy Genie" style={{ height: 34, width: 'auto' }} />
+          </button>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <span className="pill accent">Group #{code}</span>
+            <button
+              className="btn"
+              onClick={() => {
+                navigator.clipboard.writeText(shareUrl);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1800);
+              }}
+            >
+              <Copy size={14} /> {copied ? 'Link Copied!' : 'Copy Share Link'}
+            </button>
+            <button className="btn" onClick={onBack}>
+              ← Back
+            </button>
+          </div>
+        </div>
+
+        {error && (
+          <div className="card" style={{ borderColor: '#fecaca', background: '#fef2f2', color: '#b91c1c', marginBottom: 14 }}>
+            {error}
+          </div>
+        )}
+        {notice && (
+          <div className="card" style={{ borderColor: '#c5deac', background: '#eaf4df', color: '#2f6114', marginBottom: 14 }}>
+            {notice}
+          </div>
+        )}
+
+        {data && (
+          <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 0.85fr', gap: 20, alignItems: 'start' }}>
+            <div className="card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, gap: 12, flexWrap: 'wrap' }}>
+                <div>
+                  <h2 style={{ margin: 0, fontSize: 20 }}>{data.restaurant_name}</h2>
+                  <div style={{ fontSize: 12.5, color: '#6e7867' }}>
+                    Share this link with friends so they can add their dishes below.
+                  </div>
+                </div>
+                <input
+                  value={friendName}
+                  onChange={(e) => setFriendName(e.target.value)}
+                  placeholder="Your name (e.g. Rahul)"
+                  style={{
+                    padding: '8px 12px',
+                    borderRadius: 8,
+                    border: '1px solid #c9d4bc',
+                    fontSize: 13,
+                    minWidth: 180,
+                  }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {data.menu.map((dish) => (
+                  <div key={dish.id} className="cart-item-row">
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontWeight: 600, fontSize: 14 }}>{dish.name}</div>
+                      <div style={{ fontSize: 12, color: '#6e7867' }}>
+                        {dish.veg_type} {dish.jain_friendly ? '· Jain' : ''} · Spice {dish.spice_level}/5
+                        {dish.allergens.length > 0 ? ` · Contains: ${dish.allergens.join(', ')}` : ''}
+                      </div>
+                    </div>
+                    <strong style={{ fontSize: 14 }}>₹{dish.price}</strong>
+                    <button
+                      className="btn btn-primary"
+                      style={{ padding: '6px 12px', fontSize: 12 }}
+                      onClick={async () => {
+                        await api.addGroupOrderItem(code, {
+                          added_by: friendName.trim() || 'Friend',
+                          dish_id: dish.id,
+                          quantity: 1,
+                        });
+                        setNotice(`Added ${dish.name} as ${friendName.trim() || 'Friend'}!`);
+                        await load();
+                      }}
+                    >
+                      + Add
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="card">
+              <h3 style={{ margin: '0 0 10px', fontSize: 16 }}>
+                Group Cart ({data.items.reduce((s, i) => s + i.quantity, 0)})
+              </h3>
+              {data.items.length === 0 ? (
+                <p style={{ fontSize: 13, color: '#6e7867', margin: 0 }}>
+                  No items yet. Add a dish from the menu!
+                </p>
+              ) : (
+                <>
+                  {data.items.map((item, idx) => (
+                    <div key={`${item.dish_id}_${item.added_by}_${idx}`} className="cart-item-row">
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontWeight: 600, fontSize: 13.5 }}>{item.dish_name}</div>
+                        <div style={{ fontSize: 11.5, color: '#6e7867' }}>
+                          Added by <strong>{item.added_by}</strong> · Qty {item.quantity}
+                        </div>
+                      </div>
+                      <strong style={{ fontSize: 13.5 }}>₹{item.unit_price * item.quantity}</strong>
+                    </div>
+                  ))}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: 15, marginTop: 12, paddingTop: 10, borderTop: '1px solid #e1e8d8' }}>
+                    <span>Group Subtotal</span>
+                    <span>₹{data.subtotal}</span>
+                  </div>
+                  {signedInUser && (
+                    <button
+                      className="btn btn-glossy"
+                      style={{ width: '100%', marginTop: 12 }}
+                      onClick={async () => {
+                        const res = await api.syncGroupOrder(code);
+                        if (res.skipped.length > 0) {
+                          setNotice(
+                            `Synced safe items to your cart. Blocked ${res.skipped.length} item(s) due to your diet/allergen guardrails.`
+                          );
+                        }
+                        await onSynced(res.cart);
+                      }}
+                    >
+                      Sync to My Cart &amp; Checkout
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function AllergenPicker({
+  allergens,
+  onChange,
+}: {
+  allergens: string[];
+  onChange: React.Dispatch<React.SetStateAction<string[]>>;
+}) {
+  const [custom, setCustom] = useState('');
+  const extraAllergens = allergens.filter((a) => !ALLERGENS.includes(a));
+
+  const addCustom = () => {
+    const items = custom
+      .split(',')
+      .map((s) => s.trim().toLowerCase().replace(/\s+/g, '_'))
+      .filter(Boolean);
+    if (items.length === 0) return;
+    onChange((prev) => Array.from(new Set([...prev, ...items])));
+    setCustom('');
+  };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 2 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
+        {ALLERGENS.map((a) => {
+          const active = allergens.includes(a);
+          return (
+            <button
+              type="button"
+              key={a}
+              className={`chip ${active ? 'selected' : ''}`}
+              onClick={() =>
+                onChange((prev) => (active ? prev.filter((x) => x !== a) : [...prev, a]))
+              }
+            >
+              {a.replace('_', ' ')}
+            </button>
+          );
+        })}
+        {extraAllergens.map((a) => (
+          <button
+            type="button"
+            key={a}
+            className="chip selected"
+            title="Click to remove"
+            onClick={() => onChange((prev) => prev.filter((x) => x !== a))}
+          >
+            {a.replace(/_/g, ' ')} ×
+          </button>
+        ))}
+      </div>
+      <div style={{ display: 'flex', gap: 7 }}>
+        <input
+          type="text"
+          value={custom}
+          onChange={(e) => setCustom(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              addCustom();
+            }
+          }}
+          placeholder="Other allergen (e.g. sesame, mustard, mushroom)"
+          style={{ flex: 1, padding: '7px 11px', fontSize: 13 }}
+        />
+        <button
+          type="button"
+          className="btn"
+          style={{ padding: '7px 12px', fontSize: 12.5 }}
+          onClick={addCustom}
+        >
+          + Add
+        </button>
       </div>
     </div>
   );
@@ -2602,26 +2865,8 @@ function ProfilePage({
             </div>
           </div>
           <div className="field">
-            <label>Allergens</label>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
-              {ALLERGENS.map((a) => {
-                const active = allergens.includes(a);
-                return (
-                  <button
-                    type="button"
-                    key={a}
-                    className={`chip ${active ? 'selected' : ''}`}
-                    onClick={() =>
-                      setAllergens((prev) =>
-                        active ? prev.filter((x) => x !== a) : [...prev, a]
-                      )
-                    }
-                  >
-                    {a.replace('_', ' ')}
-                  </button>
-                );
-              })}
-            </div>
+            <label>Allergens to Block Automatically</label>
+            <AllergenPicker allergens={allergens} onChange={setAllergens} />
           </div>
           <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
             <button type="button" className="btn" onClick={onBack}>

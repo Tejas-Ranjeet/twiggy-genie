@@ -7,6 +7,7 @@ import { seedDatabase } from './seed.js';
 import { authRouter } from './routes/authRoutes.js';
 import { commerceRouter } from './routes/commerceRoutes.js';
 import { chatRouter } from './routes/chatRoutes.js';
+import { groupRouter } from './routes/groupRoutes.js';
 import { mcpRouter } from './mcp/http.js';
 
 export function createApp() {
@@ -42,6 +43,7 @@ export function createApp() {
   app.use('/api', authRouter);
   app.use('/api', commerceRouter);
   app.use('/api', chatRouter);
+  app.use('/api', groupRouter);
 
   // MCP Streamable HTTP endpoint
   app.use('/mcp', mcpRouter);

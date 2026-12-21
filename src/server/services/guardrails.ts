@@ -45,13 +45,24 @@ export function checkDishAllergens(
   }
   const normalizedUser = userAllergens.map((a) => a.toLowerCase().trim()).filter(Boolean);
   const dishAllergens = (dish.allergens || []).map((a) => a.toLowerCase().trim());
+  const nameLower = (dish.name || '').toLowerCase();
 
-  const conflicts = dishAllergens.filter((a) => normalizedUser.includes(a));
-  if (conflicts.length > 0) {
+  const conflicts = new Set<string>();
+  for (const a of dishAllergens) {
+    if (normalizedUser.includes(a)) conflicts.add(a);
+  }
+  for (const u of normalizedUser) {
+    const label = u.replace(/_/g, ' ');
+    if (label.length >= 3 && nameLower.includes(label)) {
+      conflicts.add(u);
+    }
+  }
+  if (conflicts.size > 0) {
+    const list = Array.from(conflicts);
     return {
       ok: false,
-      conflicts,
-      reason: `Allergen violation: "${dish.name}" contains ${conflicts.join(', ')}, which matches your allergen profile.`,
+      conflicts: list,
+      reason: `Allergen violation: "${dish.name}" contains ${list.join(', ')}, which matches your allergen profile.`,
     };
   }
   return { ok: true, conflicts: [] };

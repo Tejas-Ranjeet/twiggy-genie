@@ -71,6 +71,22 @@ function saveSession(
   ).run(JSON.stringify(messages.slice(-40)), pendingConfirmationId, new Date().toISOString(), sessionId);
 }
 
+const GENERIC_GREETINGS = /^(hi+|hello+|hey+|hlo+|yo+|sup+|namaste|hola|good\s*(morning|afternoon|evening|night)|test|ok|okay|thanks?|thank\s*you)[!.?\s]*$/i;
+
+function deriveSessionTitle(msgs: ChatTurnMessage[]): string {
+  if (msgs.length === 0) return 'New conversation';
+  const userMsgs = msgs.filter((m) => m.role === 'user');
+  const meaningful = userMsgs.find((m) => {
+    const t = m.content.trim();
+    return t.length > 3 && !GENERIC_GREETINGS.test(t) && !/^\d+$/.test(t);
+  });
+  const chosen = meaningful?.content.trim() || userMsgs[0]?.content.trim() || '';
+  if (!chosen) return 'New conversation';
+  const clean = chosen.replace(/\s+/g, ' ');
+  const capped = clean.length > 52 ? `${clean.slice(0, 49).trim()}…` : clean;
+  return capped.charAt(0).toUpperCase() + capped.slice(1);
+}
+
 // List all saved chat sessions for the user
 chatRouter.get('/chat/sessions', (req: AuthenticatedRequest, res) => {
   const db = getDb();
@@ -80,10 +96,9 @@ chatRouter.get('/chat/sessions', (req: AuthenticatedRequest, res) => {
 
   const sessions = rows.map((r) => {
     const msgs: ChatTurnMessage[] = JSON.parse(r.messages_json || '[]');
-    const firstUser = msgs.find((m) => m.role === 'user');
     return {
       id: r.id,
-      title: firstUser ? firstUser.content.slice(0, 60) : 'New conversation',
+      title: deriveSessionTitle(msgs),
       message_count: msgs.length,
       updated_at: r.updated_at,
     };
