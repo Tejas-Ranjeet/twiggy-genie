@@ -1365,12 +1365,6 @@ function LandingView({
 
       {/* How Twiggy Genie Works */}
       <section id="how-it-works" className="tg-section tg-section-center">
-        <div style={{ marginBottom: 12 }}>
-          <div className="hero-badge" style={{ marginBottom: 0 }}>
-            <Sparkles size={12} /> <strong style={{ color: '#161b13' }}>How It Works</strong>
-          </div>
-        </div>
-
         <h2 className="tg-h2" style={{ fontSize: 36, display: 'inline-flex', alignItems: 'flex-start', justifyContent: 'center', gap: 4 }}>
           <span>
             How{' '}
