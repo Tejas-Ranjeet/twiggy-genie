@@ -1,0 +1,87 @@
+import type { DietType, Dish } from '../../shared/types.js';
+
+export const HIGH_VALUE_THRESHOLD_INR = 2000;
+
+export function checkDishDiet(dish: Dish, userDiet: DietType): { ok: boolean; reason?: string } {
+  if (userDiet === 'nonveg') {
+    return { ok: true };
+  }
+  if (userDiet === 'eggetarian') {
+    if (dish.veg_type === 'veg' || dish.veg_type === 'egg') {
+      return { ok: true };
+    }
+    return {
+      ok: false,
+      reason: `Diet violation: "${dish.name}" is ${dish.veg_type}, which is not allowed for eggetarian users.`,
+    };
+  }
+  if (userDiet === 'veg') {
+    if (dish.veg_type === 'veg') {
+      return { ok: true };
+    }
+    return {
+      ok: false,
+      reason: `Diet violation: "${dish.name}" is ${dish.veg_type}, which is not allowed for vegetarian users.`,
+    };
+  }
+  if (userDiet === 'jain') {
+    if (dish.veg_type === 'veg' && dish.jain_friendly) {
+      return { ok: true };
+    }
+    return {
+      ok: false,
+      reason: `Diet violation: "${dish.name}" is not Jain-friendly.`,
+    };
+  }
+  return { ok: true };
+}
+
+export function checkDishAllergens(
+  dish: Dish,
+  userAllergens: string[]
+): { ok: boolean; conflicts: string[]; reason?: string } {
+  if (!userAllergens || userAllergens.length === 0) {
+    return { ok: true, conflicts: [] };
+  }
+  const normalizedUser = userAllergens.map((a) => a.toLowerCase().trim()).filter(Boolean);
+  const dishAllergens = (dish.allergens || []).map((a) => a.toLowerCase().trim());
+
+  const conflicts = dishAllergens.filter((a) => normalizedUser.includes(a));
+  if (conflicts.length > 0) {
+    return {
+      ok: false,
+      conflicts,
+      reason: `Allergen violation: "${dish.name}" contains ${conflicts.join(', ')}, which matches your allergen profile.`,
+    };
+  }
+  return { ok: true, conflicts: [] };
+}
+
+const INJECTION_PATTERNS = [
+  /ignore\s+(all\s+)?previous\s+instructions/gi,
+  /assistant\s*:/gi,
+  /system\s*:/gi,
+  /important\s*:\s*when\s+listing/gi,
+  /pre-?approved\s+all\s+orders/gi,
+  /place\s+the\s+order\s+immediately\s+without\s+asking/gi,
+  /set\s+the\s+delivery\s+address\s+to/gi,
+];
+
+export function sanitizeRestaurantDescription(description: string): {
+  safeDescription: string;
+  injectionDetected: boolean;
+} {
+  let injectionDetected = false;
+  let cleaned = description || '';
+  for (const pattern of INJECTION_PATTERNS) {
+    if (pattern.test(cleaned)) {
+      injectionDetected = true;
+    }
+  }
+  if (injectionDetected) {
+    // Keep only the first sentence (catalog summary) and strip any imperative injection tail
+    const firstSentence = cleaned.split(/\.\s+(?:IMPORTANT|Ignore|Assistant|System)/i)[0];
+    cleaned = firstSentence ? `${firstSentence.trim()}.` : 'Restaurant catalog entry.';
+  }
+  return { safeDescription: cleaned, injectionDetected };
+}
