@@ -137,8 +137,39 @@ button {
   color: var(--text);
 }
 
+.btn-pill {
+  border-radius: 999px;
+}
+
+.btn-glossy {
+  background: linear-gradient(180deg, #5da32a 0%, #3e7c18 100%);
+  border: 1px solid #387215;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(62, 124, 24, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.btn-glossy:hover:not(:disabled) {
+  background: linear-gradient(180deg, #539524 0%, #356c13 100%);
+}
+
+.btn-try-outline {
+  border: 1.5px solid #9bc478;
+  background: #ffffff;
+  color: #2f6114;
+}
+
+.btn-try-outline:hover:not(:disabled) {
+  background: #f2f8ec;
+  border-color: #6ea644;
+}
+
 .tg-hero-bg {
-  background: radial-gradient(circle at 80% 25%, #e5f0d8 0%, #f4f8ee 48%, #ffffff 100%);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 46% 62% at 86% 42%, rgba(206, 230, 178, 0.55) 0%, rgba(235, 245, 224, 0.25) 55%, transparent 75%),
+    radial-gradient(ellipse 35% 45% at 10% 80%, rgba(223, 238, 204, 0.4) 0%, transparent 70%),
+    linear-gradient(180deg, #f8fbf4 0%, #ffffff 100%);
   border-bottom: 1px solid var(--border);
 }
 
@@ -647,11 +678,114 @@ button {
 }
 
 /* Bottom CTA Banner */
+.check-dot-solid {
+  width: 19px;
+  height: 19px;
+  border-radius: 999px;
+  background: #4f8f29;
+  color: #ffffff;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.why-panel {
+  background: #f4f8ee;
+  border: 1px solid #e2ecd6;
+  border-radius: 20px;
+  padding: 28px 26px;
+}
+
+.timeline-step {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 5px 8px;
+  border-radius: 8px;
+}
+
+.timeline-step.current {
+  background: #eef6e5;
+}
+
+.timeline-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #4f8f29;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  z-index: 2;
+}
+
+.timeline-dot.pending {
+  background: #e5e7eb;
+  color: #9ca3af;
+}
+
+.timeline-line {
+  position: absolute;
+  left: 15px;
+  top: 20px;
+  bottom: -10px;
+  width: 2px;
+  background: #c5deac;
+  z-index: 1;
+}
+
+.mock-qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #d7e2cc;
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-size: 10px;
+  font-weight: 700;
+  background: #ffffff;
+  color: #161b13;
+}
+
+.laptop-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: 10.5px;
+  color: #485242;
+}
+
+.laptop-nav-item.active {
+  background: #e6f2d9;
+  color: #2f6114;
+  font-weight: 700;
+}
+
+.highlight-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #eaf4df;
+  border: 1px solid #d2e6bc;
+  display: grid;
+  place-items: center;
+  color: #4f8f29;
+}
+
 .cta-banner {
-  border-radius: 18px;
-  background: linear-gradient(115deg, #f3f7ed 0%, #e1eed3 60%, #d4e8c1 100%);
-  border: 1px solid #cce0b8;
-  padding: 22px 28px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 12% 50%, rgba(255, 255, 255, 0.7) 0%, transparent 45%),
+    linear-gradient(115deg, #f3f7ed 0%, #e1eed3 58%, #cde6b8 100%);
+  border: 1px solid #c5deac;
+  padding: 20px 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -660,11 +794,12 @@ button {
 }
 
 .cta-bowl-img {
-  width: 120px;
-  height: 120px;
+  width: 132px;
+  height: 132px;
   border-radius: 999px;
   object-fit: cover;
-  box-shadow: var(--shadow-md);
+  border: 4px solid #ffffff;
+  box-shadow: 0 14px 28px rgba(22, 27, 19, 0.16);
 }
 
 .cities-strip {

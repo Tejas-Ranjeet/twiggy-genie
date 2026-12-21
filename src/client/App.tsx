@@ -9,8 +9,10 @@ import {
   Code2,
   Copy,
   Cpu,
+  Github,
   Layers,
   Link2,
+  Linkedin,
   Loader2,
   LogOut,
   MapPin,
@@ -18,6 +20,7 @@ import {
   Mic,
   MicOff,
   Package,
+  Pencil,
   Send,
   Settings,
   ShieldCheck,
@@ -30,6 +33,7 @@ import {
   Volume2,
   VolumeX,
   Wrench,
+  Youtube,
 } from 'lucide-react';
 import { api, getStoredToken, setStoredToken, streamChat } from './api';
 import type { CartSummary, DietType, Order, ToolTraceItem, UserProfile } from '../shared/types';
@@ -885,11 +889,11 @@ function LandingView({
           </div>
 
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-            <button className="btn" onClick={() => launchDemo()} disabled={loading}>
+            <button className="btn btn-try-outline btn-pill" onClick={() => launchDemo()} disabled={loading}>
               <Sparkles size={14} color="#4f8f29" /> Try Genie
             </button>
             <button
-              className="btn btn-primary"
+              className="btn btn-glossy btn-pill"
               onClick={() => (signedInUser ? onBackToApp() : setShowAuthModal(true))}
             >
               <User size={14} /> {signedInUser ? signedInUser.name : 'Login / Sign Up'}
@@ -918,19 +922,24 @@ function LandingView({
 
             <ul className="hero-checks">
               <li>
-                <CheckCircle2 size={17} color="#4f8f29" /> Natural language ordering
+                <span className="check-dot-solid"><Check size={12} strokeWidth={3} /></span>
+                Natural language ordering
               </li>
               <li>
-                <CheckCircle2 size={17} color="#4f8f29" /> Diet, allergen &amp; budget-aware
+                <span className="check-dot-solid"><Check size={12} strokeWidth={3} /></span>
+                Diet, allergen &amp; budget-aware
               </li>
               <li>
-                <CheckCircle2 size={17} color="#4f8f29" /> Built on Model Context Protocol (MCP)
+                <span className="check-dot-solid"><Check size={12} strokeWidth={3} /></span>
+                <span>
+                  Built on Model Context Protocol <strong style={{ color: '#4f8f29' }}>(MCP)</strong>
+                </span>
               </li>
             </ul>
 
             <div className="hero-cta-group">
               <button
-                className="btn btn-primary btn-lg"
+                className="btn btn-glossy btn-lg"
                 onClick={() => launchDemo()}
                 disabled={loading}
               >
@@ -950,23 +959,55 @@ function LandingView({
               </div>
               <div>
                 <div style={{ fontWeight: 700, fontSize: 13 }}>Twiggy Genie</div>
-                <div style={{ fontSize: 11, color: '#6e7867' }}>● AI Food Agent</div>
+                <div style={{ fontSize: 11, color: '#4f8f29', fontWeight: 600 }}>● AI Food Agent</div>
               </div>
             </div>
 
             <div className="mockup-body">
               <div className="mockup-chat">
-                <div className="mock-user-msg">
-                  Order something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm
-                  vegetarian.
+                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'flex-end', gap: 6 }}>
+                  <div className="mock-user-msg">
+                    Order something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm
+                    vegetarian.
+                  </div>
+                  <div
+                    style={{
+                      width: 22,
+                      height: 22,
+                      borderRadius: 999,
+                      background: '#4f8f29',
+                      color: '#fff',
+                      display: 'grid',
+                      placeItems: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <User size={12} />
+                  </div>
                 </div>
 
-                <div className="mock-bot-msg">
-                  <div style={{ fontWeight: 600, color: '#161b13', marginBottom: 4 }}>
-                    Found great options for you!
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 6 }}>
+                  <div
+                    style={{
+                      width: 22,
+                      height: 22,
+                      borderRadius: 999,
+                      background: '#4f8f29',
+                      color: '#fff',
+                      display: 'grid',
+                      placeItems: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Sparkles size={11} />
                   </div>
-                  I've picked 2 vegetarian dishes under ₹300, no peanuts, and can be delivered in
-                  ~28 mins. Would you like to add these to your cart?
+                  <div className="mock-bot-msg">
+                    <div style={{ fontWeight: 700, color: '#161b13', marginBottom: 4 }}>
+                      Found great options for you!
+                    </div>
+                    I've picked 2 vegetarian dishes under ₹300, no peanuts, and can be delivered in
+                    ~28 mins. Would you like to add these to your cart?
+                  </div>
                 </div>
 
                 <div className="mock-dish-row">
@@ -979,7 +1020,7 @@ function LandingView({
                   </div>
                   <strong style={{ fontSize: 12 }}>₹249</strong>
                   <span className="mock-check-box">
-                    <Check size={11} />
+                    <Check size={11} strokeWidth={3} />
                   </span>
                 </div>
 
@@ -991,7 +1032,7 @@ function LandingView({
                   </div>
                   <strong style={{ fontSize: 12 }}>₹199</strong>
                   <span className="mock-check-box">
-                    <Check size={11} />
+                    <Check size={11} strokeWidth={3} />
                   </span>
                 </div>
 
@@ -1001,17 +1042,17 @@ function LandingView({
                     style={{ padding: '5px 10px', fontSize: 11 }}
                     onClick={() => launchDemo()}
                   >
-                    Edit
+                    <Pencil size={11} /> Edit
                   </button>
                   <button
                     className="btn"
                     style={{ padding: '5px 10px', fontSize: 11 }}
                     onClick={() => launchDemo()}
                   >
-                    View Cart (2)
+                    <ShoppingBag size={11} /> View Cart (2)
                   </button>
                   <button
-                    className="btn btn-primary"
+                    className="btn btn-glossy"
                     style={{ padding: '5px 12px', fontSize: 11, marginLeft: 'auto' }}
                     onClick={() =>
                       launchDemo(
@@ -1030,35 +1071,43 @@ function LandingView({
                     style={{
                       display: 'flex',
                       justifyContent: 'space-between',
+                      alignItems: 'center',
                       fontWeight: 700,
                       marginBottom: 10,
+                      paddingBottom: 6,
+                      borderBottom: '1px solid #e1e8d8',
                     }}
                   >
-                    <span>Your Cart (2)</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                      <ShoppingBag size={12} color="#4f8f29" /> Your Cart (2)
+                    </span>
+                    <Trash2 size={12} color="#6e7867" />
                   </div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <img
                         src="/images/dish-dosa.jpg"
                         alt=""
-                        style={{ width: 26, height: 26, borderRadius: 6, objectFit: 'cover' }}
+                        style={{ width: 28, height: 28, borderRadius: 6, objectFit: 'cover' }}
                       />
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontWeight: 600, fontSize: 11 }}>Paneer Tikka Bowl</div>
-                        <div style={{ color: '#6e7867', fontSize: 10 }}>₹249 × 1</div>
+                        <div style={{ fontWeight: 700, fontSize: 10.5 }}>Paneer Tikka Bowl</div>
+                        <div style={{ color: '#6e7867', fontSize: 9.5 }}>₹249 × 1</div>
                       </div>
+                      <span className="mock-qty-stepper">− 1 +</span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <img
                         src="/images/dish-biryani.jpg"
                         alt=""
-                        style={{ width: 26, height: 26, borderRadius: 6, objectFit: 'cover' }}
+                        style={{ width: 28, height: 28, borderRadius: 6, objectFit: 'cover' }}
                       />
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontWeight: 600, fontSize: 11 }}>Veg Hakka Noodles</div>
-                        <div style={{ color: '#6e7867', fontSize: 10 }}>₹199 × 1</div>
+                        <div style={{ fontWeight: 700, fontSize: 10.5 }}>Veg Hakka Noodles</div>
+                        <div style={{ color: '#6e7867', fontSize: 9.5 }}>₹199 × 1</div>
                       </div>
+                      <span className="mock-qty-stepper">− 1 +</span>
                     </div>
                   </div>
                 </div>
@@ -1087,7 +1136,7 @@ function LandingView({
                     </div>
                   </div>
                   <button
-                    className="btn btn-primary"
+                    className="btn btn-glossy"
                     style={{ width: '100%', marginTop: 10, padding: '7px', fontSize: 11.5 }}
                     onClick={() => launchDemo()}
                   >
@@ -1108,21 +1157,28 @@ function LandingView({
           </span>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
             <span className="ai-pill-card">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#161b13" strokeWidth="1.8">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M8.5 9.5L15.5 14.5M15.5 9.5L8.5 14.5M12 6.5V17.5" />
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#161b13" strokeWidth="1.7">
+                <path d="M12 2.8c2.2 0 4.1 1.3 4.9 3.2 2 .1 3.7 1.4 4.3 3.4.6 2-.1 4.1-1.7 5.4.5 2-.1 4.1-1.7 5.4-1.6 1.2-3.8 1.3-5.5.2-1.8 1.1-4 1-5.5-.2-1.6-1.3-2.2-3.4-1.7-5.4-1.6-1.3-2.3-3.4-1.7-5.4.6-2 2.3-3.3 4.3-3.4.8-1.9 2.7-3.2 4.9-3.2z" />
+                <circle cx="12" cy="12" r="3" />
               </svg>
               ChatGPT
             </span>
             <span className="ai-pill-card">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#d97706" strokeWidth="2.2" strokeLinecap="round">
-                <path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9" />
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#d97757" strokeWidth="2.3" strokeLinecap="round">
+                <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M7.5 4.2l9 15.6M16.5 4.2l-9 15.6" />
               </svg>
               Claude
             </span>
             <span className="ai-pill-card">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="#3b82f6">
-                <path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2L12 2z" />
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+                <defs>
+                  <linearGradient id="gemGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#4285f4" />
+                    <stop offset="50%" stopColor="#a855f7" />
+                    <stop offset="100%" stopColor="#f59e0b" />
+                  </linearGradient>
+                </defs>
+                <path d="M12 1.5l2.6 7.9L22.5 12l-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6L12 1.5z" fill="url(#gemGrad)" />
               </svg>
               Gemini
             </span>
@@ -1130,7 +1186,11 @@ function LandingView({
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span style={{ fontSize: 13, color: '#6e7867' }}>via</span>
             <span className="ai-pill-card" style={{ borderColor: '#cce2b6', background: '#f4f8ee' }}>
-              <Link2 size={15} color="#4f8f29" /> MCP{' '}
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4f8f29" strokeWidth="2">
+                <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" />
+                <path d="M8 12l4-4 4 4-4 4-4-4z" />
+              </svg>
+              MCP{' '}
               <span style={{ fontWeight: 500, color: '#6e7867', fontSize: 11.5 }}>
                 Model Context Protocol
               </span>
@@ -1192,34 +1252,34 @@ function LandingView({
       {/* Why Twiggy Genie? */}
       <section id="why" className="tg-section" style={{ paddingTop: 12 }}>
         <div className="why-split">
-          <div>
+          <div className="why-panel">
             <h2 className="tg-h2" style={{ marginBottom: 22 }}>
               Why <em>Twiggy Genie</em>?
             </h2>
             <div className="why-list">
               <div className="why-item">
-                <CheckCircle2 size={18} color="#4f8f29" style={{ marginTop: 2, flexShrink: 0 }} />
+                <span className="check-dot-solid" style={{ marginTop: 2 }}><Check size={12} strokeWidth={3} /></span>
                 <div>
                   <h4>MCP-Native Integration</h4>
                   <p>Order from any MCP-capable AI assistant.</p>
                 </div>
               </div>
               <div className="why-item">
-                <CheckCircle2 size={18} color="#4f8f29" style={{ marginTop: 2, flexShrink: 0 }} />
+                <span className="check-dot-solid" style={{ marginTop: 2 }}><Check size={12} strokeWidth={3} /></span>
                 <div>
                   <h4>Personalized &amp; Safe</h4>
                   <p>Respects your diet, allergens and budget.</p>
                 </div>
               </div>
               <div className="why-item">
-                <CheckCircle2 size={18} color="#4f8f29" style={{ marginTop: 2, flexShrink: 0 }} />
+                <span className="check-dot-solid" style={{ marginTop: 2 }}><Check size={12} strokeWidth={3} /></span>
                 <div>
                   <h4>Multi-turn &amp; Flexible</h4>
                   <p>Edit, add, remove or swap items naturally.</p>
                 </div>
               </div>
               <div className="why-item">
-                <CheckCircle2 size={18} color="#4f8f29" style={{ marginTop: 2, flexShrink: 0 }} />
+                <span className="check-dot-solid" style={{ marginTop: 2 }}><Check size={12} strokeWidth={3} /></span>
                 <div>
                   <h4>Transparent &amp; Reliable</h4>
                   <p>See tool calls, cart preview and live order status.</p>
@@ -1239,43 +1299,86 @@ function LandingView({
                         genie
                       </span>
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, color: '#485242' }}>
-                      <strong style={{ color: '#3d731e' }}>Chat with Genie</strong>
-                      <span>Restaurants</span>
-                      <span>Orders</span>
-                      <span>Cart (4)</span>
-                      <span>Profile</span>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <div className="laptop-nav-item active">
+                        <MessageSquare size={11} /> Chat with Genie
+                      </div>
+                      <div className="laptop-nav-item">
+                        <Store size={11} /> Restaurants
+                      </div>
+                      <div className="laptop-nav-item">
+                        <Package size={11} /> Orders
+                      </div>
+                      <div className="laptop-nav-item" style={{ justifyContent: 'space-between' }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                          <ShoppingBag size={11} /> Cart
+                        </span>
+                        <span style={{ background: '#4f8f29', color: '#fff', borderRadius: 999, fontSize: 9, padding: '1px 5px', fontWeight: 700 }}>
+                          2
+                        </span>
+                      </div>
+                      <div className="laptop-nav-item">
+                        <User size={11} /> Profile
+                      </div>
                     </div>
                   </div>
 
-                  <div style={{ padding: 10, borderRight: '1px solid #e1e8d8', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <div style={{ fontWeight: 700, borderBottom: '1px solid #e1e8d8', paddingBottom: 5 }}>
-                      Genie Chat <span style={{ color: '#6e7867', fontWeight: 500 }}>· AI Food Agent</span>
+                  <div style={{ padding: 10, borderRight: '1px solid #e1e8d8', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, borderBottom: '1px solid #e1e8d8', paddingBottom: 5 }}>
+                        <span style={{ width: 18, height: 18, borderRadius: 999, background: '#4f8f29', color: '#fff', display: 'grid', placeItems: 'center' }}>
+                          <Sparkles size={10} />
+                        </span>
+                        Genie Chat <span style={{ color: '#6e7867', fontWeight: 500, fontSize: 10 }}>· AI Food Agent</span>
+                      </div>
+                      <div style={{ alignSelf: 'flex-end', background: '#eaf4df', padding: '6px 8px', borderRadius: 8, maxWidth: '88%' }}>
+                        Make it two and swap the paneer for something less spicy.
+                      </div>
+                      <div style={{ background: '#f8faf5', border: '1px solid #e1e8d8', padding: '7px 8px', borderRadius: 8 }}>
+                        <strong>Sure! Updated your cart:</strong>
+                        <div>• 2 × Veg Hakka Noodles (Spicy)</div>
+                        <div>• 2 × Veg Korma Bowl (Mild)</div>
+                        <div style={{ marginTop: 4, fontWeight: 700 }}>Total: ₹796</div>
+                        <div style={{ marginBottom: 6 }}>Shall I place the order?</div>
+                        <div style={{ display: 'flex', gap: 5 }}>
+                          <span style={{ padding: '3px 7px', border: '1px solid #c9d4bc', borderRadius: 5, fontSize: 9.5, background: '#fff', fontWeight: 600 }}>
+                            Edit Cart
+                          </span>
+                          <span style={{ padding: '3px 8px', background: '#4f8f29', color: '#fff', borderRadius: 5, fontSize: 9.5, fontWeight: 700 }}>
+                            Place Order
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                    <div style={{ alignSelf: 'flex-end', background: '#eaf4df', padding: '6px 8px', borderRadius: 8 }}>
-                      Make it two and swap the paneer for something less spicy.
-                    </div>
-                    <div style={{ background: '#f8faf5', border: '1px solid #e1e8d8', padding: '7px 8px', borderRadius: 8 }}>
-                      <strong>Sure! Updated your cart:</strong>
-                      <div>• 2 × Veg Hakka Noodles (Spicy)</div>
-                      <div>• 2 × Veg Korma Bowl (Mild)</div>
-                      <div style={{ marginTop: 4, fontWeight: 700 }}>Total: ₹796</div>
-                      <div>Shall I place the order?</div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, border: '1px solid #dce5d1', borderRadius: 999, padding: '4px 6px 4px 10px', background: '#ffffff' }}>
+                      <span style={{ flex: 1, fontSize: 10, color: '#9ca3af' }}>Type a message...</span>
+                      <Mic size={11} color="#6e7867" />
+                      <span style={{ width: 18, height: 18, borderRadius: 999, background: '#4f8f29', color: '#fff', display: 'grid', placeItems: 'center' }}>
+                        <Send size={9} />
+                      </span>
                     </div>
                   </div>
 
-                  <div style={{ padding: 10 }}>
+                  <div style={{ padding: 10, background: '#fcfdfb' }}>
                     <div style={{ fontWeight: 700, marginBottom: 8 }}>Your Cart (4)</div>
-                    <div style={{ marginBottom: 6 }}>
-                      <div style={{ fontWeight: 600 }}>Veg Hakka Noodles</div>
-                      <div style={{ color: '#6e7867' }}>₹199 × 2 = ₹398</div>
+                    <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 8 }}>
+                      <img src="/images/dish-biryani.jpg" alt="" style={{ width: 24, height: 24, borderRadius: 5, objectFit: 'cover' }} />
+                      <div>
+                        <div style={{ fontWeight: 600, fontSize: 10 }}>Veg Hakka Noodles</div>
+                        <div style={{ color: '#6e7867', fontSize: 9 }}>₹199 × 2 = ₹398</div>
+                      </div>
                     </div>
-                    <div style={{ marginBottom: 10 }}>
-                      <div style={{ fontWeight: 600 }}>Veg Korma Bowl</div>
-                      <div style={{ color: '#6e7867' }}>₹199 × 2 = ₹398</div>
+                    <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 10 }}>
+                      <img src="/images/dish-dosa.jpg" alt="" style={{ width: 24, height: 24, borderRadius: 5, objectFit: 'cover' }} />
+                      <div>
+                        <div style={{ fontWeight: 600, fontSize: 10 }}>Veg Korma Bowl</div>
+                        <div style={{ color: '#6e7867', fontSize: 9 }}>₹199 × 2 = ₹398</div>
+                      </div>
                     </div>
-                    <div style={{ borderTop: '1px solid #e1e8d8', paddingTop: 6, fontWeight: 700 }}>
-                      Total: ₹796
+                    <div style={{ borderTop: '1px solid #e1e8d8', paddingTop: 6, fontWeight: 800, display: 'flex', justifyContent: 'space-between' }}>
+                      <span>Total</span>
+                      <span>₹796</span>
                     </div>
                   </div>
                 </div>
@@ -1283,38 +1386,52 @@ function LandingView({
               <div className="laptop-base" />
             </div>
 
-            <div className="phone-frame">
+            <div className="phone-frame" style={{ position: 'relative' }}>
+              <svg width="22" height="22" viewBox="0 0 26 26" fill="none" style={{ position: 'absolute', top: -18, right: -16 }}>
+                <path d="M5 10L2 4M13 8L15 2M19 14L25 11" stroke="#4f8f29" strokeWidth="2.4" strokeLinecap="round" />
+              </svg>
               <div className="phone-notch" />
-              <div style={{ fontWeight: 700, marginBottom: 10 }}>Order #TG12847</div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <CheckCircle2 size={14} color="#4f8f29" /> <span>Placed</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <CheckCircle2 size={14} color="#4f8f29" /> <span>Accepted</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <CheckCircle2 size={14} color="#4f8f29" /> <span>Preparing</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, color: '#3d731e' }}>
-                  <CheckCircle2 size={14} color="#4f8f29" /> <span>Out for Delivery</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#9ca3af' }}>
-                  <CheckCircle2 size={14} color="#d1d5db" /> <span>Delivered</span>
-                </div>
+              <div style={{ fontWeight: 800, fontSize: 11.5, marginBottom: 10 }}>Order #TG12847</div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                {[
+                  { label: 'Placed', time: '11:42 AM', done: true, current: false },
+                  { label: 'Accepted', time: '11:44 AM', done: true, current: false },
+                  { label: 'Preparing', time: '11:48 AM', done: true, current: false },
+                  { label: 'Out for Delivery', time: '12:05 PM', done: true, current: true },
+                  { label: 'Delivered', time: '', done: false, current: false },
+                ].map((s, idx, arr) => (
+                  <div key={s.label} className={`timeline-step ${s.current ? 'current' : ''}`}>
+                    {idx < arr.length - 1 && <div className="timeline-line" />}
+                    <span className={`timeline-dot ${s.done ? '' : 'pending'}`}>
+                      {s.done && <Check size={9} strokeWidth={3} />}
+                    </span>
+                    <div>
+                      <div style={{ fontWeight: s.current ? 700 : 600, fontSize: 10.5, color: s.current ? '#2f6114' : s.done ? '#161b13' : '#9ca3af' }}>
+                        {s.label}
+                      </div>
+                      {s.time && <div style={{ fontSize: 9, color: '#6e7867' }}>{s.time}</div>}
+                    </div>
+                  </div>
+                ))}
               </div>
+
               <div
                 style={{
-                  marginTop: 12,
+                  marginTop: 10,
                   padding: '6px 8px',
-                  borderRadius: 8,
+                  borderRadius: 10,
                   background: '#eaf4df',
-                  textAlign: 'center',
-                  fontWeight: 700,
-                  color: '#3d731e',
+                  border: '1px solid #cce2b6',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  fontWeight: 800,
+                  color: '#2f6114',
                 }}
               >
-                ETA ~ 17 min
+                <Bike size={14} color="#4f8f29" /> ETA ~ 17 min
               </div>
             </div>
           </div>
@@ -1328,22 +1445,22 @@ function LandingView({
         </h2>
         <div className="highlights-grid">
           <div className="highlight-card">
-            <Store size={22} color="#4f8f29" />
+            <div className="highlight-icon-box"><Store size={20} /></div>
             <h4>Complete Commerce API</h4>
             <p>Restaurants, menus, carts, orders and a live status simulator.</p>
           </div>
           <div className="highlight-card">
-            <Link2 size={22} color="#4f8f29" />
+            <div className="highlight-icon-box"><Link2 size={20} /></div>
             <h4>Twiggy MCP Server</h4>
-            <p>Remote (Streamable HTTP), per-user auth, 8 typed tool functions.</p>
+            <p>Remote (Streamable HTTP), per-user auth, 8 tool functions.</p>
           </div>
           <div className="highlight-card">
-            <Bot size={22} color="#4f8f29" />
+            <div className="highlight-icon-box"><Bot size={20} /></div>
             <h4>Genie Web Agent</h4>
             <p>Conversational ordering with visible tool calls and cart preview.</p>
           </div>
           <div className="highlight-card">
-            <BarChart3 size={22} color="#4f8f29" />
+            <div className="highlight-icon-box"><BarChart3 size={20} /></div>
             <h4>Evaluations &amp; Guardrails</h4>
             <p>25+ intent tests, constraint checks (diet, allergens, budget), and metrics.</p>
           </div>
@@ -1354,7 +1471,7 @@ function LandingView({
       <section className="tg-section" style={{ paddingTop: 8, paddingBottom: 36 }}>
         <div className="cta-banner">
           <div style={{ display: 'flex', alignItems: 'center', gap: 22, flexWrap: 'wrap' }}>
-            <img src="/images/dish-salad.jpg" alt="Fresh bowl" className="cta-bowl-img" />
+            <img src="/images/dish-biryani.jpg" alt="Fresh bowl" className="cta-bowl-img" />
             <div>
               <h2 className="tg-h2" style={{ marginBottom: 4 }}>
                 Try <em>Twiggy Genie</em> Today
@@ -1365,7 +1482,7 @@ function LandingView({
             </div>
           </div>
           <button
-            className="btn btn-primary btn-lg"
+            className="btn btn-glossy btn-lg"
             onClick={() => launchDemo()}
             disabled={loading}
           >
@@ -1377,13 +1494,16 @@ function LandingView({
       {/* Serving 6 Cities */}
       <div id="cities" className="cities-strip">
         <div className="cities-inner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, fontSize: 15 }}>
-            <MapPin size={18} color="#4f8f29" /> Serving 6 Cities
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, fontSize: 15, paddingRight: 18, borderRight: '1px solid #d7e2cc' }}>
+            <MapPin size={18} color="#161b13" /> Serving 6 Cities
           </div>
-          <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 26, flexWrap: 'wrap', alignItems: 'center' }}>
             {CITIES.map((c) => (
               <span key={c} className="city-pill-item">
-                <MapPin size={13} color="#6e7867" /> {c}
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c5c3e" strokeWidth="1.6">
+                  <path d="M3 21h18M5 21V9l7-4 7 4v12M9 21v-6h6v6M9 11h1M14 11h1" />
+                </svg>
+                {c}
               </span>
             ))}
           </div>
@@ -1399,15 +1519,9 @@ function LandingView({
           </span>
         </div>
         <div style={{ display: 'flex', gap: 22, flexWrap: 'wrap', fontSize: 13, color: '#485242' }}>
-          <a href="#home" style={{ color: 'inherit', textDecoration: 'none' }}>
-            Home
-          </a>
-          <a href="#cities" style={{ color: 'inherit', textDecoration: 'none' }}>
-            Restaurants
-          </a>
-          <a href="#how-it-works" style={{ color: 'inherit', textDecoration: 'none' }}>
-            How It Works
-          </a>
+          <a href="#home" style={{ color: 'inherit', textDecoration: 'none' }}>Home</a>
+          <a href="#cities" style={{ color: 'inherit', textDecoration: 'none' }}>Restaurants</a>
+          <a href="#how-it-works" style={{ color: 'inherit', textDecoration: 'none' }}>How It Works</a>
           <a
             href="#mcp"
             style={{ color: 'inherit', textDecoration: 'none' }}
@@ -1418,22 +1532,20 @@ function LandingView({
           >
             MCP API
           </a>
-          <a href="#highlights" style={{ color: 'inherit', textDecoration: 'none' }}>
-            Developer
+          <a href="#highlights" style={{ color: 'inherit', textDecoration: 'none' }}>Developer</a>
+          <a href="#why" style={{ color: 'inherit', textDecoration: 'none' }}>About</a>
+        </div>
+        <div style={{ display: 'flex', gap: 14, alignItems: 'center', color: '#161b13' }}>
+          <a href="https://github.com/Tejas-Ranjeet/twiggy-genie" target="_blank" rel="noreferrer" style={{ color: 'inherit' }} aria-label="GitHub">
+            <Github size={18} />
           </a>
-          <a href="#why" style={{ color: 'inherit', textDecoration: 'none' }}>
-            About
+          <a href="https://www.linkedin.com" target="_blank" rel="noreferrer" style={{ color: 'inherit' }} aria-label="LinkedIn">
+            <Linkedin size={18} />
+          </a>
+          <a href="https://www.youtube.com" target="_blank" rel="noreferrer" style={{ color: 'inherit' }} aria-label="YouTube">
+            <Youtube size={18} />
           </a>
         </div>
-        <a
-          href="https://github.com/Tejas-Ranjeet/twiggy-genie"
-          target="_blank"
-          rel="noreferrer"
-          className="btn"
-          style={{ textDecoration: 'none', padding: '6px 12px', fontSize: 12 }}
-        >
-          GitHub
-        </a>
       </footer>
 
       {showMcpModal && (
