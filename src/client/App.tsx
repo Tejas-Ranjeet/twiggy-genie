@@ -1024,7 +1024,7 @@ function LandingView({
             <a href="#home" className="tg-nav-link active">
               Home
             </a>
-            <a href="#cities" className="tg-nav-link">
+            <a href="#highlights" className="tg-nav-link">
               Restaurants
             </a>
             <a href="#how-it-works" className="tg-nav-link">
@@ -1675,7 +1675,7 @@ function LandingView({
         </div>
         <div style={{ display: 'flex', gap: 22, flexWrap: 'wrap', fontSize: 13, color: '#485242' }}>
           <a href="#home" style={{ color: 'inherit', textDecoration: 'none' }}>Home</a>
-          <a href="#cities" style={{ color: 'inherit', textDecoration: 'none' }}>Restaurants</a>
+          <a href="#highlights" style={{ color: 'inherit', textDecoration: 'none' }}>Restaurants</a>
           <a href="#how-it-works" style={{ color: 'inherit', textDecoration: 'none' }}>How It Works</a>
           <a
             href="#mcp"
