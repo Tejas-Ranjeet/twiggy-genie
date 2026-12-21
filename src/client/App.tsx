@@ -157,8 +157,14 @@ function FormattedMessage({ content }: { content: string }) {
       continue;
     }
 
-    // Markdown table
-    if (line.startsWith('|') && i + 1 < lines.length && /^\|[\s\-:|]+\|$/.test(lines[i + 1].trim())) {
+    // Markdown table (handles ASCII hyphen, en-dash, em-dash, non-breaking hyphen)
+    if (
+      line.startsWith('|') &&
+      i + 1 < lines.length &&
+      /^\|?[\s\-–—‑:|]+\|?$/.test(lines[i + 1].trim()) &&
+      lines[i + 1].includes('|') &&
+      /[\-–—‑]/.test(lines[i + 1])
+    ) {
       const headers = line
         .split('|')
         .slice(1, -1)

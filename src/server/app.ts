@@ -49,12 +49,13 @@ export function createApp() {
   // Serve built frontend in production if present
   const clientDist = path.resolve(process.cwd(), 'dist', 'client');
   if (fs.existsSync(clientDist)) {
-    app.use(express.static(clientDist));
+    app.use(express.static(clientDist, { index: false }));
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api') || req.path.startsWith('/mcp')) {
         next();
         return;
       }
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
       res.sendFile(path.join(clientDist, 'index.html'));
     });
   }
