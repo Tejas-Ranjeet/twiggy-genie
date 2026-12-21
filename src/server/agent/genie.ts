@@ -89,12 +89,18 @@ STRICT RULES:
 8. CLEAN FORMATTING: Use concise, scannable formatting with clean Markdown tables (for comparisons or order previews) and short bullet lists.`;
 }
 
-const FALLBACK_MODELS = ['qwen/qwen3.8-27b', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
+const GEMINI_FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+const GROQ_FALLBACK_MODELS = ['openai/gpt-oss-20b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-120b'];
+
+interface LlmTarget {
+  client: OpenAI;
+  model: string;
+  provider: string;
+}
 
 function isExplicitOrderConfirmation(message: string): boolean {
   const m = message.trim().toLowerCase();
   if (!m || m.length > 80) return false;
-  // Reject edits / additions / numbers / negatives immediately
   if (/^\d+$/.test(m)) return false;
   if (/\b(no|cancel|wait|change|swap|add|more|also|remove|less|make it|another|instead)\b/.test(m)) {
     return false;
@@ -102,19 +108,36 @@ function isExplicitOrderConfirmation(message: string): boolean {
   return /\b(yes|yep|yeah|yup|confirm|confirmed|place\s*(the\s*)?order|order\s*it|go\s*ahead|proceed|checkout|book\s*it|haan|ha+|kar\s*do|theek\s*hai|done|ok\s*place|sure\s*,?\s*place)\b/.test(m);
 }
 
-function createLlmClient(): { client: OpenAI; model: string; models: string[] } {
-  const apiKey = process.env.LLM_API_KEY || process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY;
-  if (!apiKey) {
+function getLlmTargets(): LlmTarget[] {
+  const targets: LlmTarget[] = [];
+
+  const primaryKey = process.env.LLM_API_KEY || process.env.OPENAI_API_KEY;
+  const primaryBase = process.env.LLM_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta/openai/';
+  const primaryModel = process.env.LLM_MODEL || 'gemini-3.5-flash-lite';
+
+  if (primaryKey) {
+    const primaryClient = new OpenAI({ apiKey: primaryKey, baseURL: primaryBase, maxRetries: 1 });
+    const isGemini = primaryBase.includes('generativelanguage.googleapis.com');
+    const isGroq = primaryBase.includes('api.groq.com');
+    const fallbacks = isGemini ? GEMINI_FALLBACK_MODELS : isGroq ? GROQ_FALLBACK_MODELS : [];
+    const models = [primaryModel, ...fallbacks.filter((m) => m !== primaryModel)];
+    for (const m of models) {
+      targets.push({ client: primaryClient, model: m, provider: isGemini ? 'gemini' : isGroq ? 'groq' : 'custom' });
+    }
+  }
+
+  const groqKey = process.env.GROQ_API_KEY;
+  if (groqKey && groqKey !== primaryKey) {
+    const groqClient = new OpenAI({ apiKey: groqKey, baseURL: 'https://api.groq.com/openai/v1', maxRetries: 1 });
+    for (const m of GROQ_FALLBACK_MODELS) {
+      targets.push({ client: groqClient, model: m, provider: 'groq' });
+    }
+  }
+
+  if (targets.length === 0) {
     throw new Error('Missing LLM_API_KEY or GROQ_API_KEY environment variable.');
   }
-  const baseURL = process.env.LLM_BASE_URL || 'https://api.groq.com/openai/v1';
-  const primary = process.env.LLM_MODEL || 'openai/gpt-oss-20b';
-  const models = [primary, ...FALLBACK_MODELS.filter((m) => m !== primary)];
-  return {
-    client: new OpenAI({ apiKey, baseURL, maxRetries: 1 }),
-    model: primary,
-    models,
-  };
+  return targets;
 }
 
 export async function runGenieTurn(
@@ -154,7 +177,7 @@ export async function runGenieTurn(
       },
     }));
 
-    const { client, models } = createLlmClient();
+    const targets = getLlmTargets();
     const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
       { role: 'system', content: buildSystemPrompt(user, hasPriorPreview) },
       ...history.slice(-10).map((m) => ({ role: m.role, content: m.content })),
@@ -169,10 +192,10 @@ export async function runGenieTurn(
     for (let step = 0; step < MAX_TURNS; step++) {
       let response: OpenAI.Chat.Completions.ChatCompletion | null = null;
       let lastErr: unknown = null;
-      for (const candidateModel of models) {
+      for (const target of targets) {
         try {
-          response = await client.chat.completions.create({
-            model: candidateModel,
+          response = await target.client.chat.completions.create({
+            model: target.model,
             messages,
             tools: openAiTools,
             tool_choice: 'auto',
@@ -181,8 +204,8 @@ export async function runGenieTurn(
           break;
         } catch (err: any) {
           lastErr = err;
-          if (err?.status === 429) {
-            continue; // fall back to next available Groq model
+          if (err?.status === 429 || err?.status === 503 || err?.status === 404) {
+            continue; // fall back to next model / provider
           }
           throw err;
         }
