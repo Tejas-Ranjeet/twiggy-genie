@@ -26,6 +26,19 @@ export function createApp() {
     });
   });
 
+  app.get('/api/featured', (req, res) => {
+    const city = typeof req.query.city === 'string' && req.query.city.trim() ? req.query.city.trim() : 'Bengaluru';
+    const cuisine = typeof req.query.cuisine === 'string' && req.query.cuisine.trim() && req.query.cuisine !== 'All'
+      ? req.query.cuisine.trim()
+      : null;
+
+    const sql = cuisine
+      ? 'SELECT id, name, city, cuisine, rating, open_hours, price_band FROM restaurants WHERE is_open = 1 AND LOWER(city) = LOWER(?) AND LOWER(cuisine) = LOWER(?) ORDER BY rating DESC LIMIT 4'
+      : 'SELECT id, name, city, cuisine, rating, open_hours, price_band FROM restaurants WHERE is_open = 1 AND LOWER(city) = LOWER(?) ORDER BY rating DESC LIMIT 4';
+    const rows = cuisine ? db.prepare(sql).all(city, cuisine) : db.prepare(sql).all(city);
+    res.json({ restaurants: rows });
+  });
+
   app.use('/api', authRouter);
   app.use('/api', commerceRouter);
   app.use('/api', chatRouter);

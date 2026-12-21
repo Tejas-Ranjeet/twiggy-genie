@@ -96,44 +96,22 @@ const CUISINE_TILES = [
   { label: 'Desserts', icon: '🧁' },
 ];
 
-const TRENDING_RESTAURANTS = [
-  {
-    name: 'Chaat Hub',
-    city: 'Bengaluru',
-    cuisine: 'South Indian',
-    rating: '4.7 (2.1k)',
-    eta: '20–25 min',
-    promo: 'Free Delivery',
-    image: '/images/rest-1.jpg',
-  },
-  {
-    name: 'Desi Tadka',
-    city: 'Bengaluru',
-    cuisine: 'North Indian',
-    rating: '4.5 (3.4k)',
-    eta: '25–30 min',
-    promo: '20% OFF',
-    image: '/images/rest-2.jpg',
-  },
-  {
-    name: 'Green Leaf Cafe',
-    city: 'Bengaluru',
-    cuisine: 'Healthy',
-    rating: '4.6 (1.8k)',
-    eta: '20–25 min',
-    promo: 'Jain Friendly',
-    image: '/images/rest-3.jpg',
-  },
-  {
-    name: 'Royal Biryani Point',
-    city: 'Bengaluru',
-    cuisine: 'Biryani',
-    rating: '4.4 (2.6k)',
-    eta: '30–35 min',
-    promo: 'Top Rated',
-    image: '/images/rest-4.jpg',
-  },
+const RESTAURANT_IMAGES = [
+  '/images/rest-1.jpg',
+  '/images/rest-2.jpg',
+  '/images/rest-3.jpg',
+  '/images/rest-4.jpg',
 ];
+
+interface FeaturedRestaurant {
+  id: string;
+  name: string;
+  city: string;
+  cuisine: string;
+  rating: number;
+  open_hours: string;
+  price_band: number;
+}
 
 const QUICK_PROMPTS = [
   'Order something spicy under ₹300 arriving in 30 mins',
@@ -799,18 +777,22 @@ function LandingView({
   const [loading, setLoading] = useState(false);
   const [evalToken, setEvalToken] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
+  const [featured, setFeatured] = useState<FeaturedRestaurant[]>([]);
 
   const dish = FEATURED_DISHES[dishIdx];
 
-  const filteredRestaurants = TRENDING_RESTAURANTS.filter((r) => {
-    const matchesCuisine = selectedCuisine === 'All' || r.cuisine === selectedCuisine;
-    const matchesSearch =
-      !navSearch.trim() ||
-      r.name.toLowerCase().includes(navSearch.toLowerCase()) ||
-      r.cuisine.toLowerCase().includes(navSearch.toLowerCase());
-    return matchesCuisine && matchesSearch;
+  useEffect(() => {
+    const params = new URLSearchParams({ city: selectedCity, cuisine: selectedCuisine });
+    fetch(`/api/featured?${params.toString()}`)
+      .then((r) => r.json())
+      .then((d) => setFeatured(d.restaurants || []))
+      .catch(() => setFeatured([]));
+  }, [selectedCity, selectedCuisine]);
+
+  const filteredRestaurants = featured.filter((r) => {
+    if (!navSearch.trim()) return true;
+    const q = navSearch.toLowerCase();
+    return r.name.toLowerCase().includes(q) || r.cuisine.toLowerCase().includes(q);
   });
 
   const launchDemo = async (prefillPrompt?: string) => {
@@ -1145,38 +1127,29 @@ function LandingView({
           </div>
 
           <div className="restaurants-grid">
-            {filteredRestaurants.map((r) => (
+            {filteredRestaurants.map((r, idx) => (
               <div
-                key={r.name}
+                key={r.id}
                 className="rest-card"
                 onClick={() =>
-                  launchDemo(`Show me safe dishes from ${r.cuisine} restaurants in ${selectedCity}`)
+                  launchDemo(`Show me the safe menu for ${r.name} (${r.id}) in ${r.city}`)
                 }
               >
                 <div className="rest-img-wrap">
-                  <img src={r.image} alt={r.name} />
-                  <button
-                    type="button"
-                    className="rest-heart-btn"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                    }}
-                  >
-                    <Heart size={14} />
-                  </button>
+                  <img src={RESTAURANT_IMAGES[idx % RESTAURANT_IMAGES.length]} alt={r.name} />
                 </div>
                 <div className="rest-card-body">
                   <h4>{r.name}</h4>
                   <div className="rest-meta">
                     <Star size={13} fill="#eab308" color="#eab308" />
-                    <strong>{r.rating}</strong>
+                    <strong>{r.rating.toFixed(1)}</strong>
                     <span>·</span>
-                    <span>{r.eta}</span>
+                    <span>{r.open_hours}</span>
                   </div>
                   <div className="rest-cuisine">
-                    {r.cuisine} · {selectedCity}
+                    {r.cuisine} · {r.city}
                   </div>
-                  <span className="promo-tag">{r.promo}</span>
+                  <span className="promo-tag">Open Now · {'₹'.repeat(r.price_band)}</span>
                 </div>
               </div>
             ))}
@@ -1279,80 +1252,46 @@ ${mcpUrl}`}
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="site-footer">
-        <div className="footer-grid">
-          <div>
-            <div className="wordmark" style={{ marginBottom: 10 }}>
+      {/* Minimal Footer */}
+      <footer className="site-footer" style={{ padding: '24px 32px' }}>
+        <div
+          style={{
+            maxWidth: 1140,
+            margin: '0 auto',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 14,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <div className="wordmark" style={{ fontSize: 20 }}>
               <span>twiggy</span>
-              <span className="wordmark-script">genie</span>
+              <span className="wordmark-script" style={{ fontSize: 24 }}>
+                genie
+              </span>
             </div>
-            <p style={{ margin: 0, fontSize: 12.5, color: '#76806e', maxWidth: 220 }}>
-              Discover great food, top restaurants, and safe AI ordering across 6 Indian cities.
-            </p>
+            <span style={{ fontSize: 12.5, color: '#76806e' }}>
+              AI Food Ordering over MCP · 6 Cities · 120 Restaurants · 3,000 Dishes
+            </span>
           </div>
-          <div className="footer-col">
-            <h5>Company</h5>
-            <a href="#discover">Discover</a>
-            <a href="#restaurants">Top Cities</a>
-            <a href="#services">How It Works</a>
-          </div>
-          <div className="footer-col">
-            <h5>Services</h5>
-            <a href="#discover" onClick={() => launchDemo()}>
-              Order Food
+          <div style={{ display: 'flex', gap: 18, fontSize: 12.5, color: '#4e5648' }}>
+            <a href="#services" style={{ color: 'inherit', textDecoration: 'none' }}>
+              How It Works
             </a>
-            <a href="#mcp-connect">MCP API</a>
-            <a href="#services">Guardrails</a>
-          </div>
-          <div className="footer-col">
-            <h5>Cities</h5>
-            {CITIES.slice(0, 4).map((c) => (
-              <a
-                key={c}
-                href="#restaurants"
-                onClick={() => setSelectedCity(c)}
-              >
-                {c}
-              </a>
-            ))}
-          </div>
-          <div className="footer-col">
-            <h5>Get updates & offers</h5>
-            <form
-              style={{ display: 'flex', gap: 6 }}
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (newsletterEmail.trim()) setSubscribed(true);
-              }}
+            <a href="#mcp-connect" style={{ color: 'inherit', textDecoration: 'none' }}>
+              MCP API
+            </a>
+            <a
+              href="https://github.com/Tejas-Ranjeet/twiggy-genie"
+              target="_blank"
+              rel="noreferrer"
+              style={{ color: 'inherit', textDecoration: 'none' }}
             >
-              <input
-                type="email"
-                placeholder="Enter your email"
-                value={newsletterEmail}
-                onChange={(e) => setNewsletterEmail(e.target.value)}
-                style={{
-                  flex: 1,
-                  padding: '8px 10px',
-                  borderRadius: 8,
-                  border: '1px solid #cdd5c2',
-                  fontSize: 12.5,
-                }}
-              />
-              <button className="btn btn-primary" style={{ padding: '8px 12px' }}>
-                <ArrowRight size={14} />
-              </button>
-            </form>
-            {subscribed && (
-              <div style={{ fontSize: 11.5, color: '#548330', marginTop: 6 }}>
-                Subscribed!
-              </div>
-            )}
+              GitHub
+            </a>
           </div>
-        </div>
-        <div className="footer-bottom">
-          <span>© 2026 Twiggy Genie. All rights reserved.</span>
-          <span>Terms of Service · Privacy Policy · MCP Specification</span>
         </div>
       </footer>
 
