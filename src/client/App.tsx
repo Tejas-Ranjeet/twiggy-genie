@@ -125,6 +125,124 @@ const QUICK_PROMPTS = [
   'Something nice',
 ];
 
+function renderInlineMarkdown(text: string): React.ReactNode[] {
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return <strong key={idx}>{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith('`') && part.endsWith('`')) {
+      return (
+        <code key={idx} className="md-inline-code">
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    if (part.startsWith('*') && part.endsWith('*')) {
+      return <em key={idx}>{part.slice(1, -1)}</em>;
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
+function FormattedMessage({ content }: { content: string }) {
+  const lines = content.split('\n');
+  const blocks: React.ReactNode[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i].trim();
+    if (!line) {
+      i++;
+      continue;
+    }
+
+    // Markdown table
+    if (line.startsWith('|') && i + 1 < lines.length && /^\|[\s\-:|]+\|$/.test(lines[i + 1].trim())) {
+      const headers = line
+        .split('|')
+        .slice(1, -1)
+        .map((c) => c.trim());
+      const rows: string[][] = [];
+      i += 2;
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        rows.push(
+          lines[i]
+            .trim()
+            .split('|')
+            .slice(1, -1)
+            .map((c) => c.trim())
+        );
+        i++;
+      }
+      blocks.push(
+        <div key={`tbl_${blocks.length}`} className="md-table-wrap">
+          <table className="md-table">
+            <thead>
+              <tr>
+                {headers.map((h, hi) => (
+                  <th key={hi}>{renderInlineMarkdown(h)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, ri) => (
+                <tr key={ri}>
+                  {row.map((cell, ci) => (
+                    <td key={ci}>{renderInlineMarkdown(cell)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+      continue;
+    }
+
+    // Bullet list
+    if (/^[-•*]\s+/.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && /^[-•*]\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^[-•*]\s+/, ''));
+        i++;
+      }
+      blocks.push(
+        <ul key={`ul_${blocks.length}`}>
+          {items.map((it, ii) => (
+            <li key={ii}>{renderInlineMarkdown(it)}</li>
+          ))}
+        </ul>
+      );
+      continue;
+    }
+
+    // Paragraph
+    const paraLines: string[] = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() !== '' &&
+      !lines[i].trim().startsWith('|') &&
+      !/^[-•*]\s+/.test(lines[i].trim())
+    ) {
+      paraLines.push(lines[i].trim());
+      i++;
+    }
+    blocks.push(
+      <p key={`p_${blocks.length}`}>
+        {paraLines.map((pl, pi) => (
+          <React.Fragment key={pi}>
+            {pi > 0 && <br />}
+            {renderInlineMarkdown(pl)}
+          </React.Fragment>
+        ))}
+      </p>
+    );
+  }
+
+  return <div className="md-content">{blocks}</div>;
+}
+
 function getStatusMascot(status: string): string {
   if (status === 'OUT_FOR_DELIVERY') return MASCOT.onTheWay;
   if (status === 'DELIVERED') return MASCOT.delivered;
@@ -688,7 +806,9 @@ export default function App() {
                         );
                       })()
                     ) : (
-                      <div className="msg-bubble">{m.content}</div>
+                      <div className="msg-bubble">
+                        <FormattedMessage content={m.content} />
+                      </div>
                     )}
                   </div>
                 ) : (

@@ -83,7 +83,9 @@ STRICT RULES:
    - ${hasPriorPreview ? 'A preview was already shown in an earlier turn. Only call place_order if the user clearly confirmed (e.g. "yes", "confirm", "haan", "order it").' : 'No preview has been shown yet in this conversation — DO NOT call place_order in this turn.'}
    - HIGH-VALUE GUARDRAIL (> ₹2,000): If \`preview_order\` indicates \`requires_high_value_confirmation: true\` (total > ₹2,000), explicitly highlight the total amount and ask the user to confirm AGAIN specifically for the high-value order before calling \`place_order\` with \`confirm_high_value: true\`.
 5. MULTI-TURN EDITS: Handle edits like "make it two", "remove X", or "swap for something less spicy" by updating the cart with \`add_to_cart\` (quantity=0 removes) and calling \`preview_order\` again.
-6. HINGLISH & VOICE FRIENDLY: If the user writes in Hinglish (e.g. "kuch spicy veg mangao"), respond naturally in friendly Hinglish/English. Keep replies concise, structured, and easy to read.`;
+6. HINGLISH & VOICE FRIENDLY: If the user writes in Hinglish (e.g. "kuch spicy veg mangao"), respond naturally in friendly Hinglish/English. Keep replies concise, structured, and easy to read.
+7. CATALOG ACCURACY: Restaurant names can be misleading (e.g. "Sweet Corner 85" may serve South Indian savory food). ALWAYS judge a dish by its **dish name** and **cuisine**, never by the restaurant name. Never recommend savory items (like Idli Sambar, Medu Vada, Dosa, Upma) as sweets or desserts. For cake/sweet/dessert requests, call \`search_restaurants\` with \`cuisine: "Desserts"\`.
+8. CLEAN FORMATTING: Use concise, scannable formatting with clean Markdown tables (for comparisons or order previews) and short bullet lists.`;
 }
 
 function createLlmClient(): { client: OpenAI; model: string } {
