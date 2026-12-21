@@ -1161,33 +1161,21 @@ function LandingView({
           <div className="eco-divider" />
 
           <div className="ai-brand-row">
-            <span className="ai-brand-item">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#161b13" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 2.4a4.2 4.2 0 0 1 3.7 2.2 4.2 4.2 0 0 1 4.1 2.5 4.2 4.2 0 0 1-.4 4.1 4.2 4.2 0 0 1-1.3 4.3 4.2 4.2 0 0 1-4.1 1.3 4.2 4.2 0 0 1-4.3 1.4 4.2 4.2 0 0 1-3.4-2.8 4.2 4.2 0 0 1-3.2-3.5 4.2 4.2 0 0 1 1.5-4 4.2 4.2 0 0 1 1.4-4.2 4.2 4.2 0 0 1 4.2-1.1A4.2 4.2 0 0 1 12 2.4z" />
-                <path d="M12 7.5v9M8 9.8l8 4.4M16 9.8l-8 4.4" />
-              </svg>
-              ChatGPT
-            </span>
-            <span className="ai-brand-item">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#df6430" strokeWidth="2.1" strokeLinecap="round">
-                <path d="M12 2.5v19M2.5 12h19M5.3 5.3l13.4 13.4M18.7 5.3L5.3 18.7M8.3 3.2l7.4 17.6M20.8 8.3L3.2 15.7M15.7 3.2L8.3 20.8M20.8 15.7L3.2 8.3" />
-              </svg>
-              Claude
-            </span>
-            <span className="ai-brand-item">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-                <defs>
-                  <linearGradient id="gemGradEco" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#34a853" />
-                    <stop offset="38%" stopColor="#4285f4" />
-                    <stop offset="72%" stopColor="#fbbc05" />
-                    <stop offset="100%" stopColor="#ea4335" />
-                  </linearGradient>
-                </defs>
-                <path d="M12 1.2c.6 5.6 5.2 10.2 10.8 10.8-5.6.6-10.2 5.2-10.8 10.8-.6-5.6-5.2-10.2-10.8-10.8 5.6-.6 10.2-5.2 10.8-10.8z" fill="url(#gemGradEco)" />
-              </svg>
-              Gemini
-            </span>
+            <img
+              src="/images/logo-chatgpt.png"
+              alt="ChatGPT"
+              style={{ height: 32, width: 'auto', objectFit: 'contain', mixBlendMode: 'multiply' }}
+            />
+            <img
+              src="/images/logo-claude.png"
+              alt="Claude"
+              style={{ height: 32, width: 'auto', objectFit: 'contain', mixBlendMode: 'multiply' }}
+            />
+            <img
+              src="/images/logo-gemini.png"
+              alt="Gemini"
+              style={{ height: 30, width: 'auto', objectFit: 'contain', mixBlendMode: 'multiply' }}
+            />
           </div>
 
           <div className="eco-divider" />
