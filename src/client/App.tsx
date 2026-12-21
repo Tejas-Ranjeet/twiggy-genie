@@ -1152,48 +1152,56 @@ function LandingView({
       {/* Works with your favourite AI assistants */}
       <div className="ecosystem-bar">
         <div className="ecosystem-inner">
-          <span style={{ fontSize: 13.5, fontWeight: 600, color: '#485242' }}>
-            Works with your favourite AI assistants
+          <span className="eco-label">
+            Works with your
+            <br />
+            favourite AI assistants
           </span>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <span className="ai-pill-card">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#161b13" strokeWidth="1.7">
-                <path d="M12 2.8c2.2 0 4.1 1.3 4.9 3.2 2 .1 3.7 1.4 4.3 3.4.6 2-.1 4.1-1.7 5.4.5 2-.1 4.1-1.7 5.4-1.6 1.2-3.8 1.3-5.5.2-1.8 1.1-4 1-5.5-.2-1.6-1.3-2.2-3.4-1.7-5.4-1.6-1.3-2.3-3.4-1.7-5.4.6-2 2.3-3.3 4.3-3.4.8-1.9 2.7-3.2 4.9-3.2z" />
-                <circle cx="12" cy="12" r="3" />
+
+          <div className="eco-divider" />
+
+          <div className="ai-brand-row">
+            <span className="ai-brand-item">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#161b13" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 2.4a4.2 4.2 0 0 1 3.7 2.2 4.2 4.2 0 0 1 4.1 2.5 4.2 4.2 0 0 1-.4 4.1 4.2 4.2 0 0 1-1.3 4.3 4.2 4.2 0 0 1-4.1 1.3 4.2 4.2 0 0 1-4.3 1.4 4.2 4.2 0 0 1-3.4-2.8 4.2 4.2 0 0 1-3.2-3.5 4.2 4.2 0 0 1 1.5-4 4.2 4.2 0 0 1 1.4-4.2 4.2 4.2 0 0 1 4.2-1.1A4.2 4.2 0 0 1 12 2.4z" />
+                <path d="M12 7.5v9M8 9.8l8 4.4M16 9.8l-8 4.4" />
               </svg>
               ChatGPT
             </span>
-            <span className="ai-pill-card">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#d97757" strokeWidth="2.3" strokeLinecap="round">
-                <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M7.5 4.2l9 15.6M16.5 4.2l-9 15.6" />
+            <span className="ai-brand-item">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#df6430" strokeWidth="2.1" strokeLinecap="round">
+                <path d="M12 2.5v19M2.5 12h19M5.3 5.3l13.4 13.4M18.7 5.3L5.3 18.7M8.3 3.2l7.4 17.6M20.8 8.3L3.2 15.7M15.7 3.2L8.3 20.8M20.8 15.7L3.2 8.3" />
               </svg>
               Claude
             </span>
-            <span className="ai-pill-card">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+            <span className="ai-brand-item">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
                 <defs>
-                  <linearGradient id="gemGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#4285f4" />
-                    <stop offset="50%" stopColor="#a855f7" />
-                    <stop offset="100%" stopColor="#f59e0b" />
+                  <linearGradient id="gemGradEco" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#34a853" />
+                    <stop offset="38%" stopColor="#4285f4" />
+                    <stop offset="72%" stopColor="#fbbc05" />
+                    <stop offset="100%" stopColor="#ea4335" />
                   </linearGradient>
                 </defs>
-                <path d="M12 1.5l2.6 7.9L22.5 12l-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6L12 1.5z" fill="url(#gemGrad)" />
+                <path d="M12 1.2c.6 5.6 5.2 10.2 10.8 10.8-5.6.6-10.2 5.2-10.8 10.8-.6-5.6-5.2-10.2-10.8-10.8 5.6-.6 10.2-5.2 10.8-10.8z" fill="url(#gemGradEco)" />
               </svg>
               Gemini
             </span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ fontSize: 13, color: '#6e7867' }}>via</span>
-            <span className="ai-pill-card" style={{ borderColor: '#cce2b6', background: '#f4f8ee' }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4f8f29" strokeWidth="2">
-                <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" />
-                <path d="M8 12l4-4 4 4-4 4-4-4z" />
-              </svg>
-              MCP{' '}
-              <span style={{ fontWeight: 500, color: '#6e7867', fontSize: 11.5 }}>
-                Model Context Protocol
-              </span>
+
+          <div className="eco-divider" />
+
+          <div className="eco-mcp-group">
+            <span style={{ fontSize: 13.5, color: '#6e7867', fontWeight: 500 }}>via</span>
+            <svg width="30" height="30" viewBox="0 0 28 28" fill="none" stroke="#4f8f29" strokeWidth="2.1" strokeLinejoin="round">
+              <polygon points="14 2 26 14 14 26 2 14 14 2" />
+              <polygon points="14 7 21 14 14 21 7 14 14 7" />
+              <polygon points="14 11 17 14 14 17 11 14 14 11" />
+            </svg>
+            <span style={{ fontSize: 17, fontWeight: 800, color: '#161b13' }}>MCP</span>
+            <span style={{ fontSize: 12.5, color: '#6e7867', fontWeight: 500 }}>
+              Model Context Protocol
             </span>
           </div>
         </div>
