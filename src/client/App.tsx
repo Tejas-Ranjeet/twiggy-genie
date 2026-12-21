@@ -124,10 +124,33 @@ const QUICK_PROMPTS = [
   'Something nice',
 ];
 
+function getStatusMascot(status: string): string {
+  if (status === 'OUT_FOR_DELIVERY') return '/images/mascot-delivery.png';
+  if (status === 'DELIVERED') return '/images/mascot-enjoy.png';
+  return '/images/mascot-placed.png';
+}
+
+function getActiveToolMascot(toolTrace?: ToolTraceItem[]): { img: string; label: string } {
+  const last = toolTrace?.[toolTrace.length - 1];
+  if (!last) return { img: '/images/mascot-thinking.png', label: 'Thinking...' };
+  if (last.tool === 'search_restaurants' || last.tool === 'get_menu') {
+    return { img: '/images/mascot-searching.png', label: 'Searching Restaurants...' };
+  }
+  if (last.tool === 'add_to_cart' || last.tool === 'view_cart') {
+    return { img: '/images/mascot-cart.png', label: 'Adding to Cart...' };
+  }
+  if (last.tool === 'place_order') {
+    return { img: '/images/mascot-placed.png', label: 'Order Placed!' };
+  }
+  return { img: '/images/mascot-thinking.png', label: 'Thinking...' };
+}
+
 export default function App() {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [showLanding, setShowLanding] = useState(false);
+  const [showAuthPage, setShowAuthPage] = useState(false);
+  const [authInitialMode, setAuthInitialMode] = useState<'login' | 'signup'>('login');
   const [messages, setMessages] = useState<UiMessage[]>([]);
   const [cart, setCart] = useState<CartSummary | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -164,6 +187,7 @@ export default function App() {
       }))
     );
     setShowLanding(false);
+    setShowAuthPage(false);
   };
 
   useEffect(() => {
@@ -386,6 +410,7 @@ export default function App() {
     setCart(null);
     setOrders([]);
     setShowLanding(false);
+    setShowAuthPage(false);
   };
 
   if (authLoading) {
@@ -396,11 +421,25 @@ export default function App() {
     );
   }
 
+  if (showAuthPage) {
+    return (
+      <AuthSetupPage
+        initialMode={authInitialMode}
+        onBack={() => setShowAuthPage(false)}
+        onSuccess={loadWorkspace}
+      />
+    );
+  }
+
   if (!user || showLanding) {
     return (
       <LandingView
         signedInUser={user}
         onBackToApp={() => setShowLanding(false)}
+        onOpenAuth={(mode) => {
+          setAuthInitialMode(mode);
+          setShowAuthPage(true);
+        }}
         onSuccess={loadWorkspace}
         onQuickOrderPrompt={(prompt) => {
           setInput(prompt);
@@ -487,22 +526,34 @@ export default function App() {
           <div className="chat-messages">
             {messages.length === 0 && (
               <div className="empty-state">
+                <img
+                  src="/images/mascot-hero.png"
+                  alt="Twiggy Genie mascot"
+                  style={{ width: 150, height: 'auto', mixBlendMode: 'multiply', marginBottom: 8 }}
+                />
                 <div
                   style={{
                     fontFamily: "'Caveat', cursive",
                     fontSize: 32,
-                    color: '#548330',
+                    color: '#3d731e',
                     marginBottom: 4,
                   }}
                 >
-                  Fresh & Ready, {user.name}
+                  Fresh &amp; Ready, {user.name}!
                 </div>
-                <p style={{ margin: 0, color: '#4e5648', fontSize: 14 }}>
-                  Ask for food in <strong>{user.city}</strong>. Your{' '}
+                <p style={{ margin: '0 0 14px', color: '#485242', fontSize: 14 }}>
+                  Tell me what you're craving in <strong>{user.city}</strong>. Your{' '}
                   <strong>{user.diet}</strong> diet
                   {user.allergens.length > 0 ? ` and ${user.allergens.join(', ')} allergy` : ''}{' '}
-                  guardrails are enforced on every item.
+                  guardrails are active on every order.
                 </p>
+                <div style={{ display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span className="pill accent">Diet: {user.diet}</span>
+                  <span className="pill">Budget: ₹{user.default_budget}</span>
+                  <span className="pill">
+                    Allergens: {user.allergens.length > 0 ? user.allergens.join(', ') : 'none'}
+                  </span>
+                </div>
               </div>
             )}
 
@@ -537,9 +588,30 @@ export default function App() {
                   </details>
                 )}
 
-                <div className="msg-bubble">
-                  {m.content || (m.streaming ? 'Checking restaurants & menus...' : '')}
-                </div>
+                {m.role === 'assistant' ? (
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                    <img
+                      src="/images/mascot-hero.png"
+                      alt="Genie"
+                      className="mascot-avatar-sm"
+                    />
+                    {m.streaming && !m.content ? (
+                      (() => {
+                        const state = getActiveToolMascot(m.toolTrace);
+                        return (
+                          <div className="mascot-status-pill">
+                            <img src={state.img} alt={state.label} />
+                            <span>{state.label}</span>
+                          </div>
+                        );
+                      })()
+                    ) : (
+                      <div className="msg-bubble">{m.content}</div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="msg-bubble">{m.content}</div>
+                )}
               </div>
             ))}
             <div ref={chatEndRef} />
@@ -701,19 +773,28 @@ export default function App() {
             ) : (
               orders.map((ord) => (
                 <div key={ord.id} className="card">
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      marginBottom: 6,
-                    }}
-                  >
-                    <strong style={{ fontSize: 13 }}>{ord.id}</strong>
-                    <span className={`status-badge status-${ord.status}`}>{ord.status}</span>
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 8 }}>
+                    <img
+                      src={getStatusMascot(ord.status)}
+                      alt={ord.status}
+                      className="order-mascot-thumb"
+                    />
+                    <div style={{ flex: 1 }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          marginBottom: 2,
+                        }}
+                      >
+                        <strong style={{ fontSize: 13 }}>{ord.id}</strong>
+                        <span className={`status-badge status-${ord.status}`}>{ord.status}</span>
+                      </div>
+                      <div style={{ fontSize: 13, fontWeight: 600 }}>{ord.restaurant_name}</div>
+                    </div>
                   </div>
-                  <div style={{ fontSize: 13.5, fontWeight: 600 }}>{ord.restaurant_name}</div>
-                  <div style={{ fontSize: 12.5, color: '#76806e', margin: '4px 0 10px' }}>
+                  <div style={{ fontSize: 12.5, color: '#6e7867', margin: '0 0 10px' }}>
                     {ord.items.map((i) => `${i.quantity}× ${i.dish_name}`).join(', ')}
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
@@ -755,11 +836,13 @@ export default function App() {
 function LandingView({
   signedInUser,
   onBackToApp,
+  onOpenAuth,
   onSuccess,
   onQuickOrderPrompt,
 }: {
   signedInUser: UserProfile | null;
   onBackToApp: () => void;
+  onOpenAuth: (mode: 'login' | 'signup') => void;
   onSuccess: () => Promise<void>;
   onQuickOrderPrompt: (prompt: string) => void;
 }) {
@@ -894,7 +977,7 @@ function LandingView({
             </button>
             <button
               className="btn btn-glossy btn-pill"
-              onClick={() => (signedInUser ? onBackToApp() : setShowAuthModal(true))}
+              onClick={() => (signedInUser ? onBackToApp() : onOpenAuth('login'))}
             >
               <User size={14} /> {signedInUser ? signedInUser.name : 'Login / Sign Up'}
             </button>
@@ -954,9 +1037,11 @@ function LandingView({
 
           <div className="mockup-window">
             <div className="mockup-header">
-              <div className="mockup-avatar">
-                <Sparkles size={15} />
-              </div>
+              <img
+                src="/images/mascot-hero.png"
+                alt="Twiggy Genie"
+                className="mascot-avatar-sm"
+              />
               <div>
                 <div style={{ fontWeight: 700, fontSize: 13 }}>Twiggy Genie</div>
                 <div style={{ fontSize: 11, color: '#4f8f29', fontWeight: 600 }}>● AI Food Agent</div>
@@ -1723,6 +1808,316 @@ function LandingView({
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function AuthSetupPage({
+  initialMode,
+  onBack,
+  onSuccess,
+}: {
+  initialMode: 'login' | 'signup';
+  onBack: () => void;
+  onSuccess: () => Promise<void>;
+}) {
+  const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
+  const [email, setEmail] = useState(initialMode === 'login' ? 'demo@twiggy.in' : '');
+  const [password, setPassword] = useState(initialMode === 'login' ? 'demo1234' : '');
+  const [name, setName] = useState('');
+  const [city, setCity] = useState('Bengaluru');
+  const [address, setAddress] = useState('');
+  const [diet, setDiet] = useState<DietType>('veg');
+  const [allergens, setAllergens] = useState<string[]>(['peanut']);
+  const [budget, setBudget] = useState(500);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      const res =
+        mode === 'login'
+          ? await api.login(email, password)
+          : await api.signup({
+              email,
+              password,
+              name: name || 'Twiggy User',
+              city,
+              address,
+              diet,
+              allergens,
+              default_budget: budget,
+            });
+      setStoredToken(res.token);
+      await onSuccess();
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const quickDemo = async () => {
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await api.login('demo@twiggy.in', 'demo1234');
+      setStoredToken(res.token);
+      await onSuccess();
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="auth-fullpage">
+      <div className="auth-mascot-side">
+        <button
+          type="button"
+          className="wordmark"
+          onClick={onBack}
+          style={{ marginBottom: 20, fontSize: 28 }}
+        >
+          <span>twiggy</span>
+          <span className="wordmark-script" style={{ fontSize: 34 }}>
+            genie
+          </span>
+        </button>
+
+        <img
+          src="/images/mascot-hero.png"
+          alt="Twiggy Genie Mascot"
+          className="auth-mascot-img"
+        />
+
+        <h2 style={{ margin: '0 0 8px', fontSize: 22, fontWeight: 800 }}>
+          Safe, Personalized Ordering
+        </h2>
+        <p style={{ margin: 0, fontSize: 13.5, color: '#485242', maxWidth: 340 }}>
+          Set your diet, allergens, city, and budget once. Twiggy Genie enforces them in backend
+          code on every single order.
+        </p>
+      </div>
+
+      <div className="auth-form-side">
+        <button
+          type="button"
+          onClick={onBack}
+          style={{
+            background: 'none',
+            border: 'none',
+            color: '#4f8f29',
+            fontWeight: 600,
+            fontSize: 13,
+            alignSelf: 'flex-start',
+            padding: 0,
+            marginBottom: 16,
+          }}
+        >
+          ← Back to Home
+        </button>
+
+        <h1 style={{ margin: '0 0 4px', fontSize: 26, fontWeight: 800 }}>
+          {mode === 'login' ? 'Welcome back' : 'Create Account & Setup Profile'}
+        </h1>
+        <p style={{ margin: '0 0 20px', fontSize: 13.5, color: '#6e7867' }}>
+          {mode === 'login'
+            ? 'Sign in to continue ordering with Twiggy Genie.'
+            : 'Fill in your dietary preferences and delivery details to protect every order.'}
+        </p>
+
+        <div className="auth-tabs" style={{ marginBottom: 18 }}>
+          <button
+            type="button"
+            className={`auth-tab ${mode === 'login' ? 'active' : ''}`}
+            onClick={() => {
+              setMode('login');
+              setError(null);
+            }}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            className={`auth-tab ${mode === 'signup' ? 'active' : ''}`}
+            onClick={() => {
+              setMode('signup');
+              setError(null);
+              if (email === 'demo@twiggy.in') {
+                setEmail('');
+                setPassword('');
+              }
+            }}
+          >
+            Setup Profile (Sign Up)
+          </button>
+        </div>
+
+        {error && (
+          <div
+            style={{
+              background: '#fef2f2',
+              border: '1px solid #fecaca',
+              color: '#b91c1c',
+              padding: '9px 12px',
+              borderRadius: 8,
+              fontSize: 13,
+              marginBottom: 14,
+            }}
+          >
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={submit}>
+          {mode === 'signup' && (
+            <div className="field">
+              <label>Full Name</label>
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Tejas Ranjeet"
+                required
+              />
+            </div>
+          )}
+
+          <div style={{ display: 'grid', gridTemplateColumns: mode === 'signup' ? '1fr 1fr' : '1fr', gap: 12 }}>
+            <div className="field">
+              <label>Email</label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                required
+              />
+            </div>
+            <div className="field">
+              <label>Password</label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                required
+              />
+            </div>
+          </div>
+
+          {mode === 'signup' && (
+            <>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div className="field">
+                  <label>City</label>
+                  <select value={city} onChange={(e) => setCity(e.target.value)}>
+                    {CITIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="field">
+                  <label>Diet Preference</label>
+                  <select value={diet} onChange={(e) => setDiet(e.target.value as DietType)}>
+                    <option value="veg">Vegetarian</option>
+                    <option value="jain">Jain (No Onion/Garlic)</option>
+                    <option value="eggetarian">Eggetarian</option>
+                    <option value="nonveg">Non-Veg</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 12 }}>
+                <div className="field">
+                  <label>Delivery Address</label>
+                  <input
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="Street, Area, Landmark"
+                    required
+                  />
+                </div>
+                <div className="field">
+                  <label>Default Budget (₹)</label>
+                  <input
+                    type="number"
+                    min={50}
+                    value={budget}
+                    onChange={(e) => setBudget(Number(e.target.value))}
+                  />
+                </div>
+              </div>
+
+              <div className="field">
+                <label>Allergens to Block Automatically</label>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, marginTop: 2 }}>
+                  {ALLERGENS.map((a) => {
+                    const active = allergens.includes(a);
+                    return (
+                      <button
+                        type="button"
+                        key={a}
+                        className={`chip ${active ? 'selected' : ''}`}
+                        onClick={() =>
+                          setAllergens((prev) =>
+                            active ? prev.filter((x) => x !== a) : [...prev, a]
+                          )
+                        }
+                      >
+                        {a.replace('_', ' ')}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          )}
+
+          <button
+            className="btn btn-glossy btn-lg"
+            style={{ width: '100%', marginTop: 6 }}
+            disabled={loading}
+          >
+            {loading
+              ? 'Please wait...'
+              : mode === 'login'
+                ? 'Sign In'
+                : 'Save Profile & Start Ordering'}
+          </button>
+        </form>
+
+        <div
+          style={{
+            marginTop: 16,
+            paddingTop: 16,
+            borderTop: '1px solid #e1e8d8',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 10,
+            flexWrap: 'wrap',
+          }}
+        >
+          <span style={{ fontSize: 12.5, color: '#6e7867' }}>
+            Want to explore immediately?
+          </span>
+          <button
+            type="button"
+            className="btn btn-try-outline"
+            onClick={quickDemo}
+            disabled={loading}
+          >
+            <Sparkles size={13} color="#4f8f29" /> Continue with Demo Account
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

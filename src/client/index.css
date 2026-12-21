@@ -1323,6 +1323,98 @@ button {
   border: 1px solid #bbf7d0;
 }
 
+/* Full-page Auth & Profile Setup View */
+.auth-fullpage {
+  min-height: 100vh;
+  background: linear-gradient(125deg, #f3f8ec 0%, #e7f2da 45%, #ffffff 45.2%, #ffffff 100%);
+  display: grid;
+  grid-template-columns: 0.95fr 1.15fr;
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .auth-fullpage {
+    grid-template-columns: 1fr;
+    background: #f6f9f2;
+  }
+  .auth-mascot-side {
+    display: none;
+  }
+}
+
+.auth-mascot-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 48px;
+  text-align: center;
+}
+
+.auth-mascot-img {
+  width: min(320px, 75%);
+  height: auto;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  margin-bottom: 16px;
+}
+
+.auth-form-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 36px 56px;
+  max-width: 620px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+@media (max-width: 600px) {
+  .auth-form-side {
+    padding: 24px 20px;
+  }
+}
+
+.mascot-avatar-sm {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  object-fit: cover;
+  object-position: top center;
+  background: #eaf4df;
+  border: 1.5px solid #c5deac;
+  flex-shrink: 0;
+}
+
+.mascot-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #d7e5c8;
+  box-shadow: var(--shadow-sm);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green-dark);
+}
+
+.mascot-status-pill img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.order-mascot-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  flex-shrink: 0;
+}
+
 .status-CANCELLED {
   background: var(--red-soft);
   color: var(--red);
