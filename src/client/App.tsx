@@ -515,8 +515,11 @@ export default function App() {
           onClick={() => navigate('/home')}
           title="Back to home"
         >
-          <span>twiggy</span>
-          <span className="wordmark-script">genie</span>
+          <img
+            src="/images/logo-twiggy-genie.png"
+            alt="Twiggy Genie"
+            style={{ height: 34, width: 'auto', display: 'block' }}
+          />
         </button>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -1019,8 +1022,11 @@ function LandingView({
             className="wordmark"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           >
-            <span>twiggy</span>
-            <span className="wordmark-script">genie</span>
+            <img
+              src="/images/logo-twiggy-genie.png"
+              alt="Twiggy Genie"
+              style={{ height: 38, width: 'auto', display: 'block' }}
+            />
           </button>
 
           <div className="tg-nav-links">
@@ -1459,11 +1465,12 @@ function LandingView({
               <div className="laptop-frame">
                 <div className="laptop-grid">
                   <div style={{ padding: 10, borderRight: '1px solid #e1e8d8', background: '#fafcf8' }}>
-                    <div className="wordmark" style={{ fontSize: 13, marginBottom: 12 }}>
-                      <span>twiggy</span>
-                      <span className="wordmark-script" style={{ fontSize: 16 }}>
-                        genie
-                      </span>
+                    <div className="wordmark" style={{ marginBottom: 12 }}>
+                      <img
+                        src="/images/logo-twiggy-genie.png"
+                        alt="Twiggy Genie"
+                        style={{ height: 20, width: 'auto', display: 'block' }}
+                      />
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                       <div className="laptop-nav-item active">
@@ -1670,11 +1677,12 @@ function LandingView({
 
       {/* Footer */}
       <footer className="tg-footer" style={{ borderTop: '1px solid #e1e8d8' }}>
-        <div className="wordmark" style={{ fontSize: 20 }}>
-          <span>twiggy</span>
-          <span className="wordmark-script" style={{ fontSize: 25 }}>
-            genie
-          </span>
+        <div className="wordmark">
+          <img
+            src="/images/logo-twiggy-genie.png"
+            alt="Twiggy Genie"
+            style={{ height: 32, width: 'auto', display: 'block' }}
+          />
         </div>
         <div style={{ display: 'flex', gap: 22, flexWrap: 'wrap', fontSize: 13, color: '#485242' }}>
           <a href="#home" style={{ color: 'inherit', textDecoration: 'none' }}>Home</a>
@@ -1966,12 +1974,13 @@ function AuthSetupPage({
           type="button"
           className="wordmark"
           onClick={onBack}
-          style={{ marginBottom: 20, fontSize: 28 }}
+          style={{ marginBottom: 20 }}
         >
-          <span>twiggy</span>
-          <span className="wordmark-script" style={{ fontSize: 34 }}>
-            genie
-          </span>
+          <img
+            src="/images/logo-twiggy-genie.png"
+            alt="Twiggy Genie"
+            style={{ height: 48, width: 'auto', display: 'block' }}
+          />
         </button>
 
         <img
