@@ -902,8 +902,13 @@ function LandingView({
             <div className="hero-badge">
               <Sparkles size={13} /> GenAI + MCP Powered
             </div>
-            <h1 className="hero-brand-title">
-              Twiggy <span>Genie</span>
+            <h1 className="hero-brand-title" style={{ display: 'inline-flex', alignItems: 'flex-start', gap: 6 }}>
+              <span>
+                Twiggy <span style={{ color: '#4f8f29' }}>Genie</span>
+              </span>
+              <svg width="26" height="26" viewBox="0 0 26 26" fill="none" style={{ marginTop: -4 }}>
+                <path d="M5 10L2 4M13 8L15 2M19 14L25 11" stroke="#4f8f29" strokeWidth="2.4" strokeLinecap="round" />
+              </svg>
             </h1>
             <h2 className="hero-sub-title">Order Food from Any AI Assistant</h2>
             <p className="hero-copy">
@@ -1102,9 +1107,25 @@ function LandingView({
             Works with your favourite AI assistants
           </span>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <span className="ai-pill-card">ChatGPT</span>
-            <span className="ai-pill-card">Claude</span>
-            <span className="ai-pill-card">Gemini</span>
+            <span className="ai-pill-card">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#161b13" strokeWidth="1.8">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M8.5 9.5L15.5 14.5M15.5 9.5L8.5 14.5M12 6.5V17.5" />
+              </svg>
+              ChatGPT
+            </span>
+            <span className="ai-pill-card">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#d97706" strokeWidth="2.2" strokeLinecap="round">
+                <path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9" />
+              </svg>
+              Claude
+            </span>
+            <span className="ai-pill-card">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="#3b82f6">
+                <path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2L12 2z" />
+              </svg>
+              Gemini
+            </span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span style={{ fontSize: 13, color: '#6e7867' }}>via</span>
@@ -1208,58 +1229,62 @@ function LandingView({
           </div>
 
           <div className="device-showcase">
-            <div className="laptop-frame">
-              <div className="laptop-grid">
-                <div style={{ padding: 10, borderRight: '1px solid #e1e8d8', background: '#fafcf8' }}>
-                  <div className="wordmark" style={{ fontSize: 13, marginBottom: 12 }}>
-                    <span>twiggy</span>
-                    <span className="wordmark-script" style={{ fontSize: 16 }}>
-                      genie
-                    </span>
+            <div className="laptop-wrap">
+              <div className="laptop-frame">
+                <div className="laptop-grid">
+                  <div style={{ padding: 10, borderRight: '1px solid #e1e8d8', background: '#fafcf8' }}>
+                    <div className="wordmark" style={{ fontSize: 13, marginBottom: 12 }}>
+                      <span>twiggy</span>
+                      <span className="wordmark-script" style={{ fontSize: 16 }}>
+                        genie
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, color: '#485242' }}>
+                      <strong style={{ color: '#3d731e' }}>Chat with Genie</strong>
+                      <span>Restaurants</span>
+                      <span>Orders</span>
+                      <span>Cart (4)</span>
+                      <span>Profile</span>
+                    </div>
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, color: '#485242' }}>
-                    <strong style={{ color: '#3d731e' }}>Chat with Genie</strong>
-                    <span>Restaurants</span>
-                    <span>Orders</span>
-                    <span>Cart (4)</span>
-                    <span>Profile</span>
-                  </div>
-                </div>
 
-                <div style={{ padding: 10, borderRight: '1px solid #e1e8d8', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <div style={{ fontWeight: 700, borderBottom: '1px solid #e1e8d8', paddingBottom: 5 }}>
-                    Genie Chat <span style={{ color: '#6e7867', fontWeight: 500 }}>· AI Food Agent</span>
+                  <div style={{ padding: 10, borderRight: '1px solid #e1e8d8', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ fontWeight: 700, borderBottom: '1px solid #e1e8d8', paddingBottom: 5 }}>
+                      Genie Chat <span style={{ color: '#6e7867', fontWeight: 500 }}>· AI Food Agent</span>
+                    </div>
+                    <div style={{ alignSelf: 'flex-end', background: '#eaf4df', padding: '6px 8px', borderRadius: 8 }}>
+                      Make it two and swap the paneer for something less spicy.
+                    </div>
+                    <div style={{ background: '#f8faf5', border: '1px solid #e1e8d8', padding: '7px 8px', borderRadius: 8 }}>
+                      <strong>Sure! Updated your cart:</strong>
+                      <div>• 2 × Veg Hakka Noodles (Spicy)</div>
+                      <div>• 2 × Veg Korma Bowl (Mild)</div>
+                      <div style={{ marginTop: 4, fontWeight: 700 }}>Total: ₹796</div>
+                      <div>Shall I place the order?</div>
+                    </div>
                   </div>
-                  <div style={{ alignSelf: 'flex-end', background: '#eaf4df', padding: '6px 8px', borderRadius: 8 }}>
-                    Make it two and swap the paneer for something less spicy.
-                  </div>
-                  <div style={{ background: '#f8faf5', border: '1px solid #e1e8d8', padding: '7px 8px', borderRadius: 8 }}>
-                    <strong>Sure! Updated your cart:</strong>
-                    <div>• 2 × Veg Hakka Noodles (Spicy)</div>
-                    <div>• 2 × Veg Korma Bowl (Mild)</div>
-                    <div style={{ marginTop: 4, fontWeight: 700 }}>Total: ₹796</div>
-                    <div>Shall I place the order?</div>
-                  </div>
-                </div>
 
-                <div style={{ padding: 10 }}>
-                  <div style={{ fontWeight: 700, marginBottom: 8 }}>Your Cart (4)</div>
-                  <div style={{ marginBottom: 6 }}>
-                    <div style={{ fontWeight: 600 }}>Veg Hakka Noodles</div>
-                    <div style={{ color: '#6e7867' }}>₹199 × 2 = ₹398</div>
-                  </div>
-                  <div style={{ marginBottom: 10 }}>
-                    <div style={{ fontWeight: 600 }}>Veg Korma Bowl</div>
-                    <div style={{ color: '#6e7867' }}>₹199 × 2 = ₹398</div>
-                  </div>
-                  <div style={{ borderTop: '1px solid #e1e8d8', paddingTop: 6, fontWeight: 700 }}>
-                    Total: ₹796
+                  <div style={{ padding: 10 }}>
+                    <div style={{ fontWeight: 700, marginBottom: 8 }}>Your Cart (4)</div>
+                    <div style={{ marginBottom: 6 }}>
+                      <div style={{ fontWeight: 600 }}>Veg Hakka Noodles</div>
+                      <div style={{ color: '#6e7867' }}>₹199 × 2 = ₹398</div>
+                    </div>
+                    <div style={{ marginBottom: 10 }}>
+                      <div style={{ fontWeight: 600 }}>Veg Korma Bowl</div>
+                      <div style={{ color: '#6e7867' }}>₹199 × 2 = ₹398</div>
+                    </div>
+                    <div style={{ borderTop: '1px solid #e1e8d8', paddingTop: 6, fontWeight: 700 }}>
+                      Total: ₹796
+                    </div>
                   </div>
                 </div>
               </div>
+              <div className="laptop-base" />
             </div>
 
             <div className="phone-frame">
+              <div className="phone-notch" />
               <div style={{ fontWeight: 700, marginBottom: 10 }}>Order #TG12847</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
