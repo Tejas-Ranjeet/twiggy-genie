@@ -1,9 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowDownRight,
+  ArrowRight,
+  Bike,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Copy,
   Heart,
   Loader2,
@@ -12,14 +15,18 @@ import {
   Mic,
   MicOff,
   Package,
+  PlayCircle,
   Plus,
+  Search,
   Send,
   Settings,
   ShieldCheck,
   ShoppingBag,
+  Star,
   Terminal,
   Trash2,
   User,
+  Utensils,
   Volume2,
   VolumeX,
   Wrench,
@@ -41,14 +48,22 @@ const ALLERGENS = ['peanut', 'tree_nut', 'dairy', 'gluten', 'soy', 'egg', 'shell
 const FEATURED_DISHES = [
   {
     name: 'Green Goddess Salad Bowl',
+    kitchen: 'The Healthy Kitchen',
+    rating: '4.6 (1.2k)',
+    eta: '30–35 min',
+    delivery: 'Free Delivery',
     description:
-      'Crisp garden greens, cherry tomatoes, toasted seeds, and fresh herb dressing — vegetarian and peanut-free.',
+      'Discover the best restaurants, explore diverse cuisines, and get your favourite food delivered fast.',
     price: 260,
     image: '/images/dish-salad.jpg',
     prompt: 'Order a healthy vegetarian salad bowl under 300 with no peanuts',
   },
   {
     name: 'Mysore Masala Dosa',
+    kitchen: 'Chaat Hub 1',
+    rating: '4.7 (1.8k)',
+    eta: '20–25 min',
+    delivery: 'Free Delivery',
     description:
       'Crispy golden fermented crepe with spiced potato masala, fresh coconut chutney, and hot sambar.',
     price: 240,
@@ -57,11 +72,66 @@ const FEATURED_DISHES = [
   },
   {
     name: 'Hyderabadi Veg Biryani',
+    kitchen: 'Royal Corner 4',
+    rating: '4.5 (2.1k)',
+    eta: '25–30 min',
+    delivery: 'Free Delivery',
     description:
       'Fragrant basmati rice slow-cooked with saffron, mint, whole spices, and cool cucumber raita.',
     price: 295,
     image: '/images/dish-biryani.jpg',
     prompt: 'Order a veg biryani under 320 arriving quickly',
+  },
+];
+
+const CUISINE_TILES = [
+  { label: 'All', icon: '🥗' },
+  { label: 'North Indian', icon: '🍛' },
+  { label: 'South Indian', icon: '🥞' },
+  { label: 'Chinese', icon: '🍜' },
+  { label: 'Biryani', icon: '🍲' },
+  { label: 'Street Food', icon: '🌮' },
+  { label: 'Healthy', icon: '🥑' },
+  { label: 'Seafood', icon: '🍤' },
+  { label: 'Desserts', icon: '🧁' },
+];
+
+const TRENDING_RESTAURANTS = [
+  {
+    name: 'Chaat Hub',
+    city: 'Bengaluru',
+    cuisine: 'South Indian',
+    rating: '4.7 (2.1k)',
+    eta: '20–25 min',
+    promo: 'Free Delivery',
+    image: '/images/rest-1.jpg',
+  },
+  {
+    name: 'Desi Tadka',
+    city: 'Bengaluru',
+    cuisine: 'North Indian',
+    rating: '4.5 (3.4k)',
+    eta: '25–30 min',
+    promo: '20% OFF',
+    image: '/images/rest-2.jpg',
+  },
+  {
+    name: 'Green Leaf Cafe',
+    city: 'Bengaluru',
+    cuisine: 'Healthy',
+    rating: '4.6 (1.8k)',
+    eta: '20–25 min',
+    promo: 'Jain Friendly',
+    image: '/images/rest-3.jpg',
+  },
+  {
+    name: 'Royal Biryani Point',
+    city: 'Bengaluru',
+    cuisine: 'Biryani',
+    rating: '4.4 (2.6k)',
+    eta: '30–35 min',
+    promo: 'Top Rated',
+    image: '/images/rest-4.jpg',
   },
 ];
 
@@ -712,6 +782,9 @@ function LandingView({
   onQuickOrderPrompt: (prompt: string) => void;
 }) {
   const [dishIdx, setDishIdx] = useState(0);
+  const [selectedCity, setSelectedCity] = useState(signedInUser?.city || 'Bengaluru');
+  const [selectedCuisine, setSelectedCuisine] = useState('All');
+  const [navSearch, setNavSearch] = useState('');
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [email, setEmail] = useState('demo@twiggy.in');
@@ -726,8 +799,19 @@ function LandingView({
   const [loading, setLoading] = useState(false);
   const [evalToken, setEvalToken] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
 
   const dish = FEATURED_DISHES[dishIdx];
+
+  const filteredRestaurants = TRENDING_RESTAURANTS.filter((r) => {
+    const matchesCuisine = selectedCuisine === 'All' || r.cuisine === selectedCuisine;
+    const matchesSearch =
+      !navSearch.trim() ||
+      r.name.toLowerCase().includes(navSearch.toLowerCase()) ||
+      r.cuisine.toLowerCase().includes(navSearch.toLowerCase());
+    return matchesCuisine && matchesSearch;
+  });
 
   const launchDemo = async (prefillPrompt?: string) => {
     if (prefillPrompt) onQuickOrderPrompt(prefillPrompt);
@@ -752,7 +836,12 @@ function LandingView({
     const res = await fetch('/api/eval/token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ diet: 'veg', allergens: ['peanut'], city: 'Bengaluru', budget: 500 }),
+      body: JSON.stringify({
+        diet: 'veg',
+        allergens: ['peanut'],
+        city: selectedCity,
+        budget: 500,
+      }),
     });
     const data = await res.json();
     if (data.token) {
@@ -796,212 +885,366 @@ function LandingView({
     <div className="editorial-landing">
       <div className="hero-viewport">
         <nav className="editorial-nav">
-        <button type="button" className="wordmark" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-          <span>twiggy</span>
-          <span className="wordmark-script">genie</span>
-        </button>
-
-        <div className="editorial-links">
-          <a href="#discover" className="editorial-link active">
-            Discover
-          </a>
-          <a href="#cities" className="editorial-link">
-            Top Cities
-          </a>
-          <a href="#services" className="editorial-link">
-            Services
-          </a>
-          <a href="#mcp-connect" className="editorial-link">
-            MCP API
-          </a>
-        </div>
-
-        <div className="nav-icon-group">
-          <a href="#cities" className="icon-circle-btn" title="Top Cities">
-            <Heart size={16} />
-          </a>
-          <button
-            className="icon-circle-btn"
-            onClick={() => launchDemo()}
-            title="Open Genie Cart & Chat"
-          >
-            <ShoppingBag size={16} />
-          </button>
-          <button
-            className="icon-circle-btn"
-            onClick={() => (signedInUser ? onBackToApp() : setShowAuthModal(true))}
-            title={signedInUser ? `Signed in as ${signedInUser.name}` : 'Sign In / Sign Up'}
-            style={
-              signedInUser
-                ? { background: '#6da344', color: '#fff', borderColor: '#6da344' }
-                : undefined
-            }
-          >
-            <User size={16} />
-          </button>
-        </div>
-      </nav>
-
-      <section id="discover" className="editorial-hero">
-        <div>
-          <h1 className="stacked-headline">
-            <span className="headline-super">SUPER</span>
-            <span className="headline-script">Delicious</span>
-            <span className="headline-fresh">FRESH FOOD</span>
-          </h1>
-
-          <p className="hero-desc">{dish.description}</p>
-
-          <div className="hero-cta-row">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <button
-              className="btn btn-primary btn-lg"
-              onClick={() => launchDemo()}
-              disabled={loading}
+              type="button"
+              className="wordmark"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             >
-              {signedInUser ? 'Open Genie Chat' : loading ? 'Opening...' : 'Order your Food'}
-              <ArrowDownRight size={16} />
+              <span>twiggy</span>
+              <span className="wordmark-script">genie</span>
             </button>
-            <a
-              href="#services"
-              className="btn btn-soft btn-lg"
-              style={{ textDecoration: 'none' }}
-            >
-              How It Works
+
+            <div className="city-select-pill">
+              <MapPin size={14} color="#548330" />
+              <select value={selectedCity} onChange={(e) => setSelectedCity(e.target.value)}>
+                {CITIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="editorial-links">
+            <a href="#discover" className="editorial-link active">
+              Discover
+            </a>
+            <a href="#restaurants" className="editorial-link">
+              Top Cities
+            </a>
+            <a href="#services" className="editorial-link">
+              Services
+            </a>
+            <a href="#mcp-connect" className="editorial-link">
+              MCP API
             </a>
           </div>
 
-          <div className="meta-strip">
-            <span>6 Cities</span>
-            <span>·</span>
-            <span>120 Restaurants</span>
-            <span>·</span>
-            <span>3,000 Dishes</span>
-            <span>·</span>
-            <button
-              type="button"
-              onClick={() => setShowAuthModal(true)}
-              style={{
-                background: 'none',
-                border: 'none',
-                padding: 0,
-                color: '#548330',
-                fontWeight: 600,
-                fontSize: 13,
+          <div className="nav-icon-group">
+            <form
+              className="nav-search-box"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (navSearch.trim()) {
+                  launchDemo(`Find ${navSearch.trim()} in ${selectedCity}`);
+                }
               }}
             >
-              Sign In / Register
-            </button>
-          </div>
-        </div>
+              <Search size={14} color="#76806e" />
+              <input
+                value={navSearch}
+                onChange={(e) => setNavSearch(e.target.value)}
+                placeholder="Search restaurants, dishes..."
+              />
+            </form>
 
-        <div className="plate-stage">
-          <div className="plate-carousel-wrap">
+            <a href="#restaurants" className="icon-circle-btn" title="Trending Restaurants">
+              <Heart size={16} />
+            </a>
             <button
-              className="carousel-arrow prev"
-              aria-label="Previous dish"
-              onClick={() =>
-                setDishIdx((i) => (i - 1 + FEATURED_DISHES.length) % FEATURED_DISHES.length)
+              className="icon-circle-btn"
+              style={{ position: 'relative' }}
+              onClick={() => launchDemo()}
+              title="Open Genie Cart & Chat"
+            >
+              <ShoppingBag size={16} />
+              <span className="cart-badge-dot">0</span>
+            </button>
+            <button
+              className="icon-circle-btn"
+              onClick={() => (signedInUser ? onBackToApp() : setShowAuthModal(true))}
+              title={signedInUser ? `Signed in as ${signedInUser.name}` : 'Sign In / Sign Up'}
+              style={
+                signedInUser
+                  ? { background: '#6da344', color: '#fff', borderColor: '#6da344' }
+                  : undefined
               }
             >
-              <ChevronLeft size={18} />
+              <User size={16} />
             </button>
+          </div>
+        </nav>
 
-            <div className="plate-circle">
-              <div className="plate-inner">
-                <img src={dish.image} alt={dish.name} />
+        <section id="discover" className="editorial-hero">
+          <div>
+            <h1 className="stacked-headline">
+              <span className="headline-super">SUPER</span>
+              <span className="headline-script">Delicious</span>
+              <span className="headline-fresh">FRESH FOOD</span>
+            </h1>
+
+            <p className="hero-desc">{dish.description}</p>
+
+            <div className="hero-cta-row">
+              <button
+                className="btn btn-primary btn-lg"
+                onClick={() => launchDemo()}
+                disabled={loading}
+              >
+                {signedInUser ? 'Open Genie Chat' : loading ? 'Opening...' : 'Explore Restaurants'}
+                <ArrowRight size={16} />
+              </button>
+              <a
+                href="#services"
+                className="btn btn-soft btn-lg"
+                style={{ textDecoration: 'none' }}
+              >
+                <PlayCircle size={16} color="#548330" /> How It Works
+              </a>
+            </div>
+
+            <div className="stats-icons-row">
+              <div className="stat-icon-item">
+                <div className="stat-icon-box">
+                  <MapPin size={18} />
+                </div>
+                <div>
+                  <strong>6</strong>
+                  <span>Cities</span>
+                </div>
+              </div>
+              <div className="stat-icon-item">
+                <div className="stat-icon-box">
+                  <Utensils size={18} />
+                </div>
+                <div>
+                  <strong>120+</strong>
+                  <span>Restaurants</span>
+                </div>
+              </div>
+              <div className="stat-icon-item">
+                <div className="stat-icon-box">
+                  <Package size={18} />
+                </div>
+                <div>
+                  <strong>3,000+</strong>
+                  <span>Dishes</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="plate-stage">
+            <div className="plate-carousel-wrap">
+              <button
+                className="carousel-arrow prev"
+                aria-label="Previous dish"
+                onClick={() =>
+                  setDishIdx((i) => (i - 1 + FEATURED_DISHES.length) % FEATURED_DISHES.length)
+                }
+              >
+                <ChevronLeft size={18} />
+              </button>
+
+              <div className="plate-circle">
+                <div className="plate-inner">
+                  <img src={dish.image} alt={dish.name} />
+                </div>
+              </div>
+
+              <button
+                className="carousel-arrow next"
+                aria-label="Next dish"
+                onClick={() => setDishIdx((i) => (i + 1) % FEATURED_DISHES.length)}
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
+
+            <div className="floating-dish-card">
+              <div className="dish-card-top">
+                <div>
+                  <div className="dish-card-title">{dish.name}</div>
+                  <div className="dish-card-sub">
+                    <span>{dish.kitchen}</span>
+                    <span>·</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#1b1f18', fontWeight: 600 }}>
+                      <Star size={12} fill="#eab308" color="#eab308" /> {dish.rating}
+                    </span>
+                  </div>
+                </div>
+                <div style={{ textAlign: 'right' }}>
+                  <Heart size={15} color="#76806e" style={{ marginBottom: 4 }} />
+                  <div className="dish-price-tag">₹{dish.price}</div>
+                </div>
+              </div>
+
+              <div className="dish-card-bottom">
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <Clock size={13} /> {dish.eta}
+                </span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <Bike size={13} /> {dish.delivery}
+                </span>
+                <button
+                  className="add-pill-btn"
+                  onClick={() => launchDemo(dish.prompt)}
+                >
+                  Add <Plus size={13} />
+                </button>
               </div>
             </div>
 
-            <button
-              className="carousel-arrow next"
-              aria-label="Next dish"
-              onClick={() => setDishIdx((i) => (i + 1) % FEATURED_DISHES.length)}
-            >
-              <ChevronRight size={18} />
-            </button>
-          </div>
-
-          <div className="floating-dish-card">
-            <div>
-              <div className="dish-card-title">{dish.name}</div>
-              <div className="dish-card-desc">{dish.description}</div>
-            </div>
-            <div className="dish-card-action">
-              <button
-                className="plus-circle-btn"
-                title={`Ask Genie for ${dish.name}`}
-                onClick={() => launchDemo(dish.prompt)}
-              >
-                <Plus size={16} />
-              </button>
-              <span className="dish-price-tag">₹{dish.price}</span>
+            <div className="carousel-dots">
+              {FEATURED_DISHES.map((d, i) => (
+                <button
+                  key={d.name}
+                  className={`carousel-dot ${i === dishIdx ? 'active' : ''}`}
+                  onClick={() => setDishIdx(i)}
+                  aria-label={`Show ${d.name}`}
+                />
+              ))}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
       </div>
 
-      <section id="services" className="editorial-section">
+      {/* Popular Cuisines */}
+      <section className="editorial-section">
         <div className="section-inner">
-          <div className="section-kicker">How It Works</div>
-          <h2 className="section-title">Fresh food ordering with code-enforced safety</h2>
-
-          <div className="feature-grid">
-            <div className="feature-card">
-              <ShieldCheck size={22} color="#548330" />
-              <h4>Diet & Allergen Guardrails</h4>
-              <p>
-                Every item is checked in backend code against your Veg, Jain, Eggetarian, or
-                Non-Veg profile and allergen list before it can ever enter your cart.
-              </p>
-            </div>
-            <div className="feature-card">
-              <Wrench size={22} color="#548330" />
-              <h4>Two-Step Order Confirmation</h4>
-              <p>
-                <code>preview_order</code> generates a short-lived <code>confirmation_id</code>{' '}
-                required by <code>place_order</code>, with extra confirmation above ₹2,000.
-              </p>
-            </div>
-            <div className="feature-card">
-              <Package size={22} color="#548330" />
-              <h4>Live Kitchen Simulator</h4>
-              <p>
-                Calculates real delivery ETA from prep time and distance, blocks closed kitchens,
-                and pushes live <code>PLACED → DELIVERED</code> updates into chat.
-              </p>
-            </div>
+          <div className="section-header-row">
+            <h2>Popular Cuisines</h2>
+            <button
+              className="view-all-link"
+              onClick={() => {
+                setSelectedCuisine('All');
+                launchDemo();
+              }}
+            >
+              View All <ArrowRight size={14} />
+            </button>
           </div>
-        </div>
-      </section>
-
-      <section id="cities" className="editorial-section tinted">
-        <div className="section-inner">
-          <div className="section-kicker">Top Cities</div>
-          <h2 className="section-title">120 curated kitchens across 6 Indian cities</h2>
-          <div className="cities-row">
-            {CITIES.map((c) => (
-              <span key={c} className="city-badge">
-                {c}
-              </span>
+          <div className="cuisines-grid">
+            {CUISINE_TILES.map((c) => (
+              <button
+                key={c.label}
+                className={`cuisine-tile ${selectedCuisine === c.label ? 'active' : ''}`}
+                onClick={() => setSelectedCuisine(c.label)}
+              >
+                <div className="cuisine-icon-circle">{c.icon}</div>
+                <span>{c.label}</span>
+              </button>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="mcp-connect" className="editorial-section">
+      {/* Trending Restaurants */}
+      <section id="restaurants" className="editorial-section tinted">
         <div className="section-inner">
-          <div className="mcp-box">
+          <div className="section-header-row">
+            <h2>
+              Trending Restaurants in{' '}
+              <span style={{ color: '#548330' }}>{selectedCity}</span>
+            </h2>
+            <button className="view-all-link" onClick={() => launchDemo()}>
+              View All <ArrowRight size={14} />
+            </button>
+          </div>
+
+          <div className="restaurants-grid">
+            {filteredRestaurants.map((r) => (
+              <div
+                key={r.name}
+                className="rest-card"
+                onClick={() =>
+                  launchDemo(`Show me safe dishes from ${r.cuisine} restaurants in ${selectedCity}`)
+                }
+              >
+                <div className="rest-img-wrap">
+                  <img src={r.image} alt={r.name} />
+                  <button
+                    type="button"
+                    className="rest-heart-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                    }}
+                  >
+                    <Heart size={14} />
+                  </button>
+                </div>
+                <div className="rest-card-body">
+                  <h4>{r.name}</h4>
+                  <div className="rest-meta">
+                    <Star size={13} fill="#eab308" color="#eab308" />
+                    <strong>{r.rating}</strong>
+                    <span>·</span>
+                    <span>{r.eta}</span>
+                  </div>
+                  <div className="rest-cuisine">
+                    {r.cuisine} · {selectedCity}
+                  </div>
+                  <span className="promo-tag">{r.promo}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How Twiggy Genie Works */}
+      <section id="services" className="editorial-section">
+        <div className="section-inner">
+          <div className="how-card">
+            <h2 style={{ margin: '0 0 6px', fontSize: 24 }}>
+              How <em style={{ fontFamily: "'Caveat', cursive", fontSize: 30, color: '#548330' }}>Twiggy Genie</em> Works
+            </h2>
+            <p style={{ margin: 0, fontSize: 13.5, color: '#76806e' }}>
+              Get your favourite food safely in just a few simple steps.
+            </p>
+
+            <div className="how-steps-row">
+              <div className="how-step">
+                <div className="how-step-icon">
+                  <MapPin size={24} />
+                </div>
+                <h4>Select Location</h4>
+                <p>Choose your city, diet, and allergen guardrails.</p>
+              </div>
+              <ArrowRight size={20} color="#9ca3af" className="how-arrow" />
+              <div className="how-step">
+                <div className="how-step-icon">
+                  <Utensils size={24} />
+                </div>
+                <h4>Browse & Order</h4>
+                <p>Ask Genie or any MCP assistant to build & preview your cart.</p>
+              </div>
+              <ArrowRight size={20} color="#9ca3af" className="how-arrow" />
+              <div className="how-step">
+                <div className="how-step-icon">
+                  <Bike size={24} />
+                </div>
+                <h4>Track in Real-Time</h4>
+                <p>Live SSE updates from PLACED to DELIVERED.</p>
+              </div>
+              <ArrowRight size={20} color="#9ca3af" className="how-arrow" />
+              <div className="how-step">
+                <div className="how-step-icon">
+                  <ShieldCheck size={24} />
+                </div>
+                <h4>Verified Safe</h4>
+                <p>Diet, allergen, budget & injection checks enforced in code.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* MCP Banner */}
+      <section id="mcp-connect" className="editorial-section tinted">
+        <div className="section-inner">
+          <div className="mcp-banner">
             <div>
-              <div className="section-kicker">MCP Streamable HTTP</div>
-              <h3 style={{ margin: '0 0 8px', fontSize: 21 }}>
-                Order from Claude Desktop, Cursor, or MCP Inspector
-              </h3>
-              <p style={{ margin: '0 0 16px', fontSize: 13.5, color: '#4e5648' }}>
-                Generate an isolated user bearer token via <code>POST /api/eval/token</code> and
-                connect to <code>{mcpUrl}</code>.
+              <h2 style={{ margin: '0 0 8px', fontSize: 24 }}>
+                Connect the <em style={{ fontFamily: "'Caveat', cursive", fontSize: 30 }}>Twiggy Genie</em> MCP
+              </h2>
+              <p style={{ margin: '0 0 18px', fontSize: 13.5, color: '#273022' }}>
+                Order from Claude Desktop, Cursor, or MCP Inspector with per-user Bearer auth and
+                two-step order confirmation.
               </p>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 <button className="btn btn-primary" onClick={generateQuickEvalToken}>
                   <Terminal size={14} /> Generate Test Token
                 </button>
@@ -1027,14 +1270,91 @@ function LandingView({
             <div className="code-box">
               {`curl -X POST ${origin}/api/eval/token \\
   -H "Content-Type: application/json" \\
-  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+  -d '{"diet":"veg","allergens":["peanut"],"city":"${selectedCity}","budget":500}'
 
-# MCP Endpoint
+# Streamable HTTP MCP Endpoint
 ${mcpUrl}`}
             </div>
           </div>
         </div>
       </section>
+
+      {/* Footer */}
+      <footer className="site-footer">
+        <div className="footer-grid">
+          <div>
+            <div className="wordmark" style={{ marginBottom: 10 }}>
+              <span>twiggy</span>
+              <span className="wordmark-script">genie</span>
+            </div>
+            <p style={{ margin: 0, fontSize: 12.5, color: '#76806e', maxWidth: 220 }}>
+              Discover great food, top restaurants, and safe AI ordering across 6 Indian cities.
+            </p>
+          </div>
+          <div className="footer-col">
+            <h5>Company</h5>
+            <a href="#discover">Discover</a>
+            <a href="#restaurants">Top Cities</a>
+            <a href="#services">How It Works</a>
+          </div>
+          <div className="footer-col">
+            <h5>Services</h5>
+            <a href="#discover" onClick={() => launchDemo()}>
+              Order Food
+            </a>
+            <a href="#mcp-connect">MCP API</a>
+            <a href="#services">Guardrails</a>
+          </div>
+          <div className="footer-col">
+            <h5>Cities</h5>
+            {CITIES.slice(0, 4).map((c) => (
+              <a
+                key={c}
+                href="#restaurants"
+                onClick={() => setSelectedCity(c)}
+              >
+                {c}
+              </a>
+            ))}
+          </div>
+          <div className="footer-col">
+            <h5>Get updates & offers</h5>
+            <form
+              style={{ display: 'flex', gap: 6 }}
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (newsletterEmail.trim()) setSubscribed(true);
+              }}
+            >
+              <input
+                type="email"
+                placeholder="Enter your email"
+                value={newsletterEmail}
+                onChange={(e) => setNewsletterEmail(e.target.value)}
+                style={{
+                  flex: 1,
+                  padding: '8px 10px',
+                  borderRadius: 8,
+                  border: '1px solid #cdd5c2',
+                  fontSize: 12.5,
+                }}
+              />
+              <button className="btn btn-primary" style={{ padding: '8px 12px' }}>
+                <ArrowRight size={14} />
+              </button>
+            </form>
+            {subscribed && (
+              <div style={{ fontSize: 11.5, color: '#548330', marginTop: 6 }}>
+                Subscribed!
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>© 2026 Twiggy Genie. All rights reserved.</span>
+          <span>Terms of Service · Privacy Policy · MCP Specification</span>
+        </div>
+      </footer>
 
       {showAuthModal && (
         <div className="modal-backdrop" onClick={() => setShowAuthModal(false)}>
