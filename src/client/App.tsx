@@ -794,7 +794,8 @@ function LandingView({
 
   return (
     <div className="editorial-landing">
-      <nav className="editorial-nav">
+      <div className="hero-viewport">
+        <nav className="editorial-nav">
         <button type="button" className="wordmark" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
           <span>twiggy</span>
           <span className="wordmark-script">genie</span>
@@ -906,7 +907,9 @@ function LandingView({
             </button>
 
             <div className="plate-circle">
-              <img src={dish.image} alt={dish.name} />
+              <div className="plate-inner">
+                <img src={dish.image} alt={dish.name} />
+              </div>
             </div>
 
             <button
@@ -936,6 +939,7 @@ function LandingView({
           </div>
         </div>
       </section>
+      </div>
 
       <section id="services" className="editorial-section">
         <div className="section-inner">
