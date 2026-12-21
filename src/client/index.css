@@ -177,10 +177,15 @@ button {
 }
 
 .tg-nav {
-  width: 100%;
+  width: calc(100% - 32px);
   max-width: 1320px;
-  margin: 0 auto;
-  padding: 18px 34px;
+  margin: 14px auto 0;
+  padding: 12px 24px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: 0 8px 24px rgba(22, 27, 19, 0.05);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1096,9 +1101,12 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 22px;
+  margin: 10px 14px 0;
+  padding: 10px 20px;
   background: #ffffff;
-  border-bottom: 1px solid var(--border);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 6px 18px rgba(22, 27, 19, 0.04);
   gap: 12px;
   flex-wrap: wrap;
 }
