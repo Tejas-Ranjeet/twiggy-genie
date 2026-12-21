@@ -1164,17 +1164,17 @@ function LandingView({
             <img
               src="/images/logo-chatgpt.png"
               alt="ChatGPT"
-              style={{ height: 32, width: 'auto', objectFit: 'contain', mixBlendMode: 'multiply' }}
+              style={{ height: 30, width: 'auto', objectFit: 'contain', mixBlendMode: 'multiply' }}
             />
             <img
               src="/images/logo-claude.png"
               alt="Claude"
-              style={{ height: 32, width: 'auto', objectFit: 'contain', mixBlendMode: 'multiply' }}
+              style={{ height: 26, width: 'auto', objectFit: 'contain', mixBlendMode: 'multiply' }}
             />
             <img
               src="/images/logo-gemini.png"
               alt="Gemini"
-              style={{ height: 30, width: 'auto', objectFit: 'contain', mixBlendMode: 'multiply' }}
+              style={{ height: 28, width: 'auto', objectFit: 'contain', mixBlendMode: 'multiply' }}
             />
           </div>
 
