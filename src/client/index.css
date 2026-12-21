@@ -1412,6 +1412,19 @@ button {
   flex-shrink: 0;
 }
 
+@keyframes mascotFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.mascot-float {
+  animation: mascotFloat 3.2s ease-in-out infinite;
+}
+
 .status-CANCELLED {
   background: var(--red-soft);
   color: var(--red);

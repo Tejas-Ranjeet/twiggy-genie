@@ -36,6 +36,7 @@ import {
   Youtube,
 } from 'lucide-react';
 import { api, getStoredToken, setStoredToken, streamChat } from './api';
+import { MASCOT } from './mascots';
 import type { CartSummary, DietType, Order, ToolTraceItem, UserProfile } from '../shared/types';
 
 interface UiMessage {
@@ -125,24 +126,25 @@ const QUICK_PROMPTS = [
 ];
 
 function getStatusMascot(status: string): string {
-  if (status === 'OUT_FOR_DELIVERY') return '/images/mascot-delivery.png';
-  if (status === 'DELIVERED') return '/images/mascot-enjoy.png';
-  return '/images/mascot-placed.png';
+  if (status === 'OUT_FOR_DELIVERY') return MASCOT.onTheWay;
+  if (status === 'DELIVERED') return MASCOT.delivered;
+  if (status === 'CANCELLED') return MASCOT.error;
+  return MASCOT.orderPlaced;
 }
 
 function getActiveToolMascot(toolTrace?: ToolTraceItem[]): { img: string; label: string } {
   const last = toolTrace?.[toolTrace.length - 1];
-  if (!last) return { img: '/images/mascot-thinking.png', label: 'Thinking...' };
+  if (!last) return { img: MASCOT.thinking, label: 'Thinking...' };
   if (last.tool === 'search_restaurants' || last.tool === 'get_menu') {
-    return { img: '/images/mascot-searching.png', label: 'Searching Restaurants...' };
+    return { img: MASCOT.searching, label: 'Searching Restaurants...' };
   }
   if (last.tool === 'add_to_cart' || last.tool === 'view_cart') {
-    return { img: '/images/mascot-cart.png', label: 'Adding to Cart...' };
+    return { img: MASCOT.addingToCart, label: 'Adding to Cart...' };
   }
   if (last.tool === 'place_order') {
-    return { img: '/images/mascot-placed.png', label: 'Order Placed!' };
+    return { img: MASCOT.orderPlaced, label: 'Order Placed!' };
   }
-  return { img: '/images/mascot-thinking.png', label: 'Thinking...' };
+  return { img: MASCOT.thinking, label: 'Thinking...' };
 }
 
 function useRoute() {
@@ -582,7 +584,7 @@ export default function App() {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <img
-              src="/images/state-error.png"
+              src={MASCOT.error}
               alt="Error"
               style={{ width: 28, height: 28, objectFit: 'contain' }}
             />
@@ -603,9 +605,10 @@ export default function App() {
             {messages.length === 0 && (
               <div className="empty-state">
                 <img
-                  src="/images/mascot-hero.png"
+                  src={MASCOT.welcome}
                   alt="Twiggy Genie mascot"
-                  style={{ width: 150, height: 'auto', marginBottom: 8 }}
+                  className="mascot-float"
+                  style={{ width: 128, height: 'auto', marginBottom: 8 }}
                 />
                 <div
                   style={{
@@ -667,7 +670,7 @@ export default function App() {
                 {m.role === 'assistant' ? (
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
                     <img
-                      src="/images/mascot-hero.png"
+                      src={MASCOT.happy}
                       alt="Genie"
                       className="mascot-avatar-sm"
                     />
@@ -752,7 +755,7 @@ export default function App() {
               !cart || cart.items.length === 0 ? (
                 <div className="card" style={{ color: '#6e7867', fontSize: 13, textAlign: 'center', padding: '24px 16px' }}>
                   <img
-                    src="/images/state-empty-cart.png"
+                    src={MASCOT.emptyCart}
                     alt="Cart is empty"
                     style={{ width: 92, height: 'auto', marginBottom: 8 }}
                   />
@@ -851,7 +854,7 @@ export default function App() {
             ) : orders.length === 0 ? (
               <div className="card" style={{ color: '#6e7867', fontSize: 13, textAlign: 'center', padding: '24px 16px' }}>
                 <img
-                  src="/images/state-nothing-yet.png"
+                  src={MASCOT.nothingYet}
                   alt="No orders yet"
                   style={{ width: 92, height: 'auto', marginBottom: 8 }}
                 />
@@ -1115,7 +1118,7 @@ function LandingView({
           <div className="mockup-window">
             <div className="mockup-header">
               <img
-                src="/images/mascot-hero.png"
+                src={MASCOT.happy}
                 alt="Twiggy Genie"
                 className="mascot-avatar-sm"
               />
@@ -1972,9 +1975,9 @@ function AuthSetupPage({
         </button>
 
         <img
-          src="/images/mascot-hero.png"
+          src={MASCOT.welcome}
           alt="Twiggy Genie Mascot"
-          className="auth-mascot-img"
+          className="auth-mascot-img mascot-float"
         />
 
         <h2 style={{ margin: '0 0 8px', fontSize: 22, fontWeight: 800 }}>
@@ -1987,10 +1990,10 @@ function AuthSetupPage({
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, maxWidth: 360, width: '100%' }}>
           {[
-            { img: '/images/onboard-prefs.png', label: 'Set Preferences' },
-            { img: '/images/onboard-recs.png', label: 'Smart Picks' },
-            { img: '/images/onboard-ai.png', label: 'Any AI Client' },
-            { img: '/images/onboard-safe.png', label: 'Safe Ordering' },
+            { img: MASCOT.preferences, label: 'Set Preferences' },
+            { img: MASCOT.recommendations, label: 'Smart Picks' },
+            { img: MASCOT.aiAssistants, label: 'Any AI Client' },
+            { img: MASCOT.secure, label: 'Safe Ordering' },
           ].map((item) => (
             <div
               key={item.label}
@@ -2276,7 +2279,7 @@ function ProfilePage({
   return (
     <div className="auth-fullpage">
       <div className="auth-mascot-side">
-        <img src="/images/onboard-prefs.png" alt="Preferences" style={{ width: 170, height: 'auto', marginBottom: 18 }} />
+        <img src={MASCOT.preferences} alt="Preferences" style={{ width: 150, height: 'auto', marginBottom: 18 }} />
         <h2 style={{ margin: '0 0 8px', fontSize: 22, fontWeight: 800 }}>Your Guardrails Profile</h2>
         <p style={{ margin: 0, fontSize: 13.5, color: '#485242', maxWidth: 320 }}>
           Changes take effect immediately across both the Genie chat agent and the remote MCP server.
