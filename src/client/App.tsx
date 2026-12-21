@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Bot,
+  ArrowRight,
   CheckCircle2,
   Copy,
   Loader2,
   LogOut,
+  MapPin,
   Mic,
   MicOff,
   Package,
@@ -12,13 +13,11 @@ import {
   Settings,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
   Terminal,
   Trash2,
   Volume2,
   VolumeX,
   Wrench,
-  Zap,
 } from 'lucide-react';
 import { api, getStoredToken, setStoredToken, streamChat } from './api';
 import type { CartSummary, DietType, Order, ToolTraceItem, UserProfile } from '../shared/types';
@@ -44,6 +43,7 @@ const QUICK_PROMPTS = [
 export default function App() {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [showLanding, setShowLanding] = useState(false);
   const [messages, setMessages] = useState<UiMessage[]>([]);
   const [cart, setCart] = useState<CartSummary | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -79,6 +79,7 @@ export default function App() {
         content: m.content,
       }))
     );
+    setShowLanding(false);
   };
 
   useEffect(() => {
@@ -94,7 +95,6 @@ export default function App() {
       .finally(() => setAuthLoading(false));
   }, []);
 
-  // G3: Subscribe to live order updates over SSE using fetch
   useEffect(() => {
     if (!user) return;
     const token = getStoredToken();
@@ -130,13 +130,13 @@ export default function App() {
               {
                 id: `ord_evt_${Date.now()}_${updated.status}`,
                 role: 'system-event',
-                content: `Order ${updated.id} (${updated.restaurant_name}) is now ${updated.status.replace(/_/g, ' ')}`,
+                content: `Order ${updated.id} (${updated.restaurant_name}) · ${updated.status.replace(/_/g, ' ')}`,
               },
             ]);
           }
         }
       } catch {
-        // aborted or disconnected
+        // disconnected
       }
     })();
 
@@ -248,7 +248,7 @@ export default function App() {
     const SpeechRec =
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRec) {
-      setErrorBanner('Voice input is not supported in this browser. Try Chrome or Edge.');
+      setErrorBanner('Voice input requires Chrome or Edge.');
       return;
     }
     if (listening && recognitionRef.current) {
@@ -279,7 +279,7 @@ export default function App() {
       const preview = await api.previewOrder();
       if (preview.requires_high_value_confirmation) {
         const ok = window.confirm(
-          `High-value order: Total is ₹${preview.cart.total} (above ₹2,000). Confirm placing this order?`
+          `Order total is ₹${preview.cart.total} (exceeds ₹2,000). Confirm placing this order?`
         );
         if (!ok) return;
       }
@@ -301,32 +301,46 @@ export default function App() {
     setMessages([]);
     setCart(null);
     setOrders([]);
+    setShowLanding(false);
   };
 
   if (authLoading) {
     return (
-      <div className="auth-page">
-        <Loader2 className="spin" size={28} />
+      <div className="landing-page" style={{ display: 'grid', placeItems: 'center' }}>
+        <Loader2 size={28} color="#fc8019" />
       </div>
     );
   }
 
-  if (!user) {
-    return <AuthView onSuccess={loadWorkspace} />;
+  if (!user || showLanding) {
+    return (
+      <LandingView
+        signedInUser={user}
+        onBackToApp={() => setShowLanding(false)}
+        onSuccess={loadWorkspace}
+      />
+    );
   }
 
   return (
     <div className="app-shell">
       <header className="topbar">
-        <div className="brand">
-          <div className="brand-badge">TG</div>
+        <button
+          type="button"
+          className="brand"
+          style={{ background: 'none', border: 'none', padding: 0 }}
+          onClick={() => setShowLanding(true)}
+          title="View landing page"
+        >
+          <div className="brand-badge">T</div>
           <span>Twiggy Genie</span>
-          <span className="pill accent">MCP Powered</span>
-        </div>
+        </button>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <span className="pill">{user.city}</span>
-          <span className="pill">Diet: {user.diet}</span>
+          <span className="pill">
+            <MapPin size={12} /> {user.city}
+          </span>
+          <span className="pill accent">Diet: {user.diet}</span>
           <span className="pill">
             Allergens: {user.allergens.length > 0 ? user.allergens.join(', ') : 'none'}
           </span>
@@ -354,7 +368,7 @@ export default function App() {
             New Chat
           </button>
 
-          <button className="btn" onClick={handleLogout}>
+          <button className="btn" onClick={handleLogout} title="Log out">
             <LogOut size={15} />
           </button>
         </div>
@@ -363,21 +377,21 @@ export default function App() {
       {errorBanner && (
         <div
           style={{
-            background: 'rgba(239, 68, 68, 0.15)',
-            borderBottom: '1px solid rgba(239,68,68,0.4)',
+            background: '#fef2f2',
+            borderBottom: '1px solid #fecaca',
             padding: '8px 20px',
             fontSize: 13,
-            color: '#fca5a5',
+            color: '#b91c1c',
             display: 'flex',
             justifyContent: 'space-between',
           }}
         >
           <span>{errorBanner}</span>
           <button
-            style={{ background: 'none', border: 'none', color: '#fca5a5' }}
+            style={{ background: 'none', border: 'none', color: '#b91c1c', fontWeight: 600 }}
             onClick={() => setErrorBanner(null)}
           >
-            ✕
+            Dismiss
           </button>
         </div>
       )}
@@ -386,13 +400,16 @@ export default function App() {
         <section className="chat-pane">
           <div className="chat-messages">
             {messages.length === 0 && (
-              <div className="card" style={{ maxWidth: 560, margin: 'auto', textAlign: 'center' }}>
-                <Bot size={28} color="#fc8019" style={{ marginBottom: 8 }} />
-                <h3 style={{ margin: '0 0 6px' }}>Hi {user.name}, I'm Genie!</h3>
-                <p style={{ margin: 0, color: '#9ca3af', fontSize: 14 }}>
-                  Ask me to find food in {user.city} matching your <b>{user.diet}</b> diet
-                  {user.allergens.length > 0 ? ` (no ${user.allergens.join(', ')})` : ''}. Every
-                  search, cart edit, and order goes through Twiggy's live MCP server.
+              <div className="empty-state">
+                <div className="brand-badge" style={{ margin: '0 auto 12px' }}>
+                  T
+                </div>
+                <h3 style={{ margin: '0 0 6px', fontSize: 18 }}>Hi {user.name}</h3>
+                <p style={{ margin: 0, color: '#4b5563', fontSize: 14 }}>
+                  Tell me what you'd like to eat in <strong>{user.city}</strong>. Your{' '}
+                  <strong>{user.diet}</strong> diet
+                  {user.allergens.length > 0 ? ` and ${user.allergens.join(', ')} allergy` : ''}{' '}
+                  guardrails are active on every order.
                 </p>
               </div>
             )}
@@ -403,19 +420,19 @@ export default function App() {
                   <details className="tool-trace">
                     <summary>
                       <Wrench size={13} />
-                      {m.toolTrace.length} MCP tool call{m.toolTrace.length > 1 ? 's' : ''}
+                      {m.toolTrace.length} tool call{m.toolTrace.length > 1 ? 's' : ''}
                     </summary>
                     {m.toolTrace.map((t) => (
                       <div key={t.id} className="tool-item">
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                           <code>{t.tool}</code>
-                          <span style={{ color: '#9ca3af' }}>
+                          <span style={{ color: '#6b7280' }}>
                             {t.duration_ms ? `${t.duration_ms}ms` : 'running...'}
                           </span>
                         </div>
                         <pre className="tool-pre">{JSON.stringify(t.args, null, 2)}</pre>
                         {t.error ? (
-                          <pre className="tool-pre" style={{ color: '#fca5a5' }}>
+                          <pre className="tool-pre" style={{ color: '#b91c1c', background: '#fef2f2' }}>
                             Error: {t.error}
                           </pre>
                         ) : t.result !== undefined ? (
@@ -429,7 +446,7 @@ export default function App() {
                 )}
 
                 <div className="msg-bubble">
-                  {m.content || (m.streaming ? 'Thinking & calling MCP tools...' : '')}
+                  {m.content || (m.streaming ? 'Checking restaurants & menus...' : '')}
                 </div>
               </div>
             ))}
@@ -453,17 +470,16 @@ export default function App() {
           >
             <button
               type="button"
-              className="btn"
+              className={`btn ${listening ? 'btn-danger' : ''}`}
               onClick={toggleVoiceInput}
-              title="Voice ordering (Speech-to-Text)"
-              style={listening ? { borderColor: '#ef4444', color: '#fca5a5' } : undefined}
+              title="Voice input"
             >
               {listening ? <MicOff size={16} /> : <Mic size={16} />}
             </button>
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask Genie in English or Hinglish... (e.g., spicy veg under 300 in 30 mins)"
+              placeholder="Ask for a dish, cuisine, or budget in English or Hinglish..."
               disabled={sending}
             />
             <button type="submit" className="btn btn-primary" disabled={sending || !input.trim()}>
@@ -494,21 +510,23 @@ export default function App() {
           <div className="side-content">
             {sideTab === 'cart' ? (
               !cart || cart.items.length === 0 ? (
-                <div className="card" style={{ color: '#9ca3af', fontSize: 13 }}>
-                  Your cart is empty. Ask Genie to search restaurants and add dishes!
+                <div className="card" style={{ color: '#6b7280', fontSize: 13 }}>
+                  Your cart is empty. Ask Genie to search restaurants and add items.
                 </div>
               ) : (
                 <>
                   <div className="card">
-                    <div style={{ fontWeight: 600, marginBottom: 4 }}>{cart.restaurant_name}</div>
-                    <div style={{ fontSize: 12, color: '#9ca3af', marginBottom: 10 }}>
-                      Est. ETA: {cart.estimated_eta_minutes} mins · Deliver to {user.address}
+                    <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 2 }}>
+                      {cart.restaurant_name}
+                    </div>
+                    <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 10 }}>
+                      Est. {cart.estimated_eta_minutes} mins · {user.address}
                     </div>
                     {cart.items.map((item) => (
                       <div key={item.dish_id} className="cart-item-row">
                         <div style={{ flex: 1 }}>
-                          <div style={{ fontSize: 13, fontWeight: 500 }}>{item.dish_name}</div>
-                          <div style={{ fontSize: 12, color: '#9ca3af' }}>
+                          <div style={{ fontSize: 13.5, fontWeight: 500 }}>{item.dish_name}</div>
+                          <div style={{ fontSize: 12, color: '#6b7280' }}>
                             ₹{item.unit_price} · Spice {item.spice_level}/5
                           </div>
                         </div>
@@ -520,7 +538,7 @@ export default function App() {
                           >
                             -
                           </button>
-                          <span style={{ fontSize: 13 }}>{item.quantity}</span>
+                          <span style={{ fontSize: 13, fontWeight: 600 }}>{item.quantity}</span>
                           <button
                             onClick={async () =>
                               setCart(await api.setCartQuantity(item.dish_id, item.quantity + 1))
@@ -529,7 +547,14 @@ export default function App() {
                             +
                           </button>
                         </div>
-                        <div style={{ fontSize: 13, fontWeight: 600, minWidth: 48, textAlign: 'right' }}>
+                        <div
+                          style={{
+                            fontSize: 13.5,
+                            fontWeight: 600,
+                            minWidth: 48,
+                            textAlign: 'right',
+                          }}
+                        >
                           ₹{item.line_total}
                         </div>
                       </div>
@@ -537,12 +562,12 @@ export default function App() {
                   </div>
 
                   <div className="card" style={{ fontSize: 13 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                      <span style={{ color: '#9ca3af' }}>Subtotal</span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+                      <span style={{ color: '#6b7280' }}>Item total</span>
                       <span>₹{cart.subtotal}</span>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                      <span style={{ color: '#9ca3af' }}>Delivery fee</span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
+                      <span style={{ color: '#6b7280' }}>Delivery fee</span>
                       <span>{cart.delivery_fee === 0 ? 'FREE' : `₹${cart.delivery_fee}`}</span>
                     </div>
                     <div
@@ -551,11 +576,11 @@ export default function App() {
                         justifyContent: 'space-between',
                         fontWeight: 700,
                         fontSize: 15,
-                        paddingTop: 8,
+                        paddingTop: 10,
                         borderTop: '1px solid var(--border)',
                       }}
                     >
-                      <span>Total</span>
+                      <span>To pay</span>
                       <span>₹{cart.total}</span>
                     </div>
                   </div>
@@ -578,7 +603,7 @@ export default function App() {
                 </>
               )
             ) : orders.length === 0 ? (
-              <div className="card" style={{ color: '#9ca3af', fontSize: 13 }}>
+              <div className="card" style={{ color: '#6b7280', fontSize: 13 }}>
                 No orders placed yet.
               </div>
             ) : (
@@ -595,16 +620,16 @@ export default function App() {
                     <strong style={{ fontSize: 13 }}>{ord.id}</strong>
                     <span className={`status-badge status-${ord.status}`}>{ord.status}</span>
                   </div>
-                  <div style={{ fontSize: 13, fontWeight: 500 }}>{ord.restaurant_name}</div>
-                  <div style={{ fontSize: 12, color: '#9ca3af', margin: '4px 0 8px' }}>
+                  <div style={{ fontSize: 13.5, fontWeight: 600 }}>{ord.restaurant_name}</div>
+                  <div style={{ fontSize: 12.5, color: '#6b7280', margin: '4px 0 10px' }}>
                     {ord.items.map((i) => `${i.quantity}× ${i.dish_name}`).join(', ')}
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
-                    <span>Total: ₹{ord.total}</span>
+                    <span style={{ fontWeight: 600 }}>₹{ord.total}</span>
                     {ord.status !== 'DELIVERED' && ord.status !== 'CANCELLED' && (
                       <button
                         className="btn btn-danger"
-                        style={{ padding: '4px 8px', fontSize: 11 }}
+                        style={{ padding: '4px 10px', fontSize: 12 }}
                         onClick={async () => {
                           const updated = await api.cancelOrder(ord.id);
                           setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
@@ -635,7 +660,15 @@ export default function App() {
   );
 }
 
-function AuthView({ onSuccess }: { onSuccess: () => Promise<void> }) {
+function LandingView({
+  signedInUser,
+  onBackToApp,
+  onSuccess,
+}: {
+  signedInUser: UserProfile | null;
+  onBackToApp: () => void;
+  onSuccess: () => Promise<void>;
+}) {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [email, setEmail] = useState('demo@twiggy.in');
   const [password, setPassword] = useState('demo1234');
@@ -651,6 +684,10 @@ function AuthView({ onSuccess }: { onSuccess: () => Promise<void> }) {
   const [copied, setCopied] = useState(false);
 
   const loginDemo = async () => {
+    if (signedInUser) {
+      onBackToApp();
+      return;
+    }
     setError(null);
     setLoading(true);
     try {
@@ -704,256 +741,326 @@ function AuthView({ onSuccess }: { onSuccess: () => Promise<void> }) {
     }
   };
 
-  const mcpUrl =
-    typeof window !== 'undefined' ? `${window.location.origin}/mcp` : 'http://localhost:3000/mcp';
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000';
+  const mcpUrl = `${origin}/mcp`;
 
   return (
-    <div className="auth-page">
-      <nav className="landing-nav">
-        <div className="brand">
-          <div className="brand-badge">TG</div>
-          <span>Twiggy Genie</span>
-          <span className="pill accent">MCP Streamable HTTP</span>
-        </div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span className="pill">6 Cities</span>
-          <span className="pill">120 Restaurants</span>
-          <span className="pill">3,000 Dishes</span>
-          <button className="btn btn-primary" onClick={loginDemo} disabled={loading}>
-            <Zap size={14} /> Try Live Demo
-          </button>
-        </div>
-      </nav>
-
-      <main className="landing-container">
-        <section className="landing-hero">
-          <div>
-            <div className="hero-eyebrow">
-              <Sparkles size={13} /> India AI Open · Round 2 · Food Commerce over MCP
-            </div>
-            <h1 className="hero-title">
-              Order food from <span>any AI assistant</span>, safely over MCP.
-            </h1>
-            <p className="hero-sub">
-              Ask Genie in English, Hinglish, or voice: <em>"order something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm vegetarian"</em> — backed by code-level diet, allergen, budget, and prompt-injection guardrails.
-            </p>
-
-            <div className="hero-cta-row">
-              <button className="btn btn-primary btn-lg" onClick={loginDemo} disabled={loading}>
-                <Bot size={17} /> {loading ? 'Launching...' : 'Launch Genie Demo (1-Click)'}
-              </button>
-              <a
-                href="#mcp-connect"
-                className="btn btn-lg"
-                style={{ textDecoration: 'none' }}
-              >
-                <Terminal size={16} /> Connect via MCP
-              </a>
-            </div>
-
-            <div className="feature-grid">
-              <div className="feature-card">
-                <ShieldCheck size={18} color="#22c55e" />
-                <h4>Code-Level Guardrails</h4>
-                <p>
-                  Enforces Veg / Jain / Egg diets, blocks allergens, requires re-confirm above ₹2,000, and strips catalog prompt injections.
-                </p>
-              </div>
-              <div className="feature-card">
-                <Wrench size={18} color="#fc8019" />
-                <h4>8 Typed MCP Tools</h4>
-                <p>
-                  <code>search_restaurants</code>, <code>get_menu</code>, <code>add_to_cart</code>, <code>preview_order</code> → <code>place_order</code>, and live tracking.
-                </p>
-              </div>
-              <div className="feature-card">
-                <Sparkles size={18} color="#60a5fa" />
-                <h4>Streaming + Voice + SSE</h4>
-                <p>
-                  Live tool-call traces, past-order memory, Hinglish support, Web Speech voice ordering, and real-time order updates.
-                </p>
-              </div>
-            </div>
+    <div className="landing-page">
+      <header className="landing-header">
+        <nav className="landing-nav">
+          <div className="brand">
+            <div className="brand-badge">T</div>
+            <span>Twiggy Genie</span>
           </div>
 
-          <div className="auth-card" style={{ marginLeft: 'auto' }}>
-            <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-              <button
-                type="button"
-                className={`btn ${mode === 'login' ? 'btn-primary' : ''}`}
-                style={{ flex: 1 }}
-                onClick={() => setMode('login')}
-              >
-                Log In
+          <div className="nav-links">
+            <a href="#capabilities" className="nav-link">
+              Capabilities
+            </a>
+            <a href="#mcp-connect" className="nav-link">
+              MCP Integration
+            </a>
+          </div>
+
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            {signedInUser ? (
+              <button className="btn btn-primary" onClick={onBackToApp}>
+                Open App ({signedInUser.name}) <ArrowRight size={14} />
               </button>
-              <button
-                type="button"
-                className={`btn ${mode === 'signup' ? 'btn-primary' : ''}`}
-                style={{ flex: 1 }}
-                onClick={() => {
-                  setMode('signup');
-                  if (email === 'demo@twiggy.in') {
-                    setEmail('');
-                    setPassword('');
-                  }
-                }}
-              >
-                Sign Up
+            ) : (
+              <button className="btn btn-primary" onClick={loginDemo} disabled={loading}>
+                Try Demo <ArrowRight size={14} />
               </button>
+            )}
+          </div>
+        </nav>
+      </header>
+
+      <div className="landing-hero-wrap">
+        <div className="landing-container">
+          <section className="landing-hero">
+            <div>
+              <div className="hero-kicker">Model Context Protocol · Streamable HTTP</div>
+              <h1 className="hero-title">
+                Food delivery built for <span>every assistant</span> and your own web chat.
+              </h1>
+              <p className="hero-sub">
+                Search 120 restaurants and 3,000 dishes across 6 Indian cities, build carts, and
+                place confirmed orders from Claude, Cursor, or Genie — with diet, allergen, and
+                budget guardrails enforced in backend code.
+              </p>
+
+              <div className="hero-actions">
+                <button className="btn btn-primary btn-lg" onClick={loginDemo} disabled={loading}>
+                  {signedInUser ? 'Return to Genie Chat' : loading ? 'Signing in...' : 'Open Live Demo'}
+                  <ArrowRight size={16} />
+                </button>
+                <a href="#mcp-connect" className="btn btn-lg" style={{ textDecoration: 'none' }}>
+                  <Terminal size={16} /> Connect MCP Client
+                </a>
+              </div>
+
+              <div className="stats-row">
+                <div className="stat-item">
+                  <strong>6 Cities</strong>
+                  <span>Bengaluru, Mumbai, Delhi +3</span>
+                </div>
+                <div className="stat-item">
+                  <strong>3,000 Dishes</strong>
+                  <span>Veg, Jain, Egg & Non-Veg</span>
+                </div>
+                <div className="stat-item">
+                  <strong>8 MCP Tools</strong>
+                  <span>Typed Zod schemas & auth</span>
+                </div>
+              </div>
             </div>
 
-            {error && (
-              <div
-                style={{
-                  background: 'rgba(239,68,68,0.15)',
-                  color: '#fca5a5',
-                  padding: '8px 12px',
-                  borderRadius: 8,
-                  fontSize: 13,
-                  marginBottom: 12,
-                }}
-              >
-                {error}
-              </div>
-            )}
-
-            <form onSubmit={submit}>
-              {mode === 'signup' && (
-                <div className="field">
-                  <label>Name</label>
-                  <input value={name} onChange={(e) => setName(e.target.value)} required />
+            <div className="auth-card">
+              {signedInUser ? (
+                <div>
+                  <h3 style={{ margin: '0 0 6px', fontSize: 17 }}>Signed in as {signedInUser.name}</h3>
+                  <p style={{ margin: '0 0 18px', fontSize: 13, color: '#6b7280' }}>
+                    {signedInUser.city} · {signedInUser.diet} · Budget ₹{signedInUser.default_budget}
+                  </p>
+                  <button className="btn btn-primary" style={{ width: '100%' }} onClick={onBackToApp}>
+                    Continue to Genie Chat <ArrowRight size={15} />
+                  </button>
                 </div>
-              )}
-              <div className="field">
-                <label>Email</label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="field">
-                <label>Password</label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
-
-              {mode === 'signup' && (
+              ) : (
                 <>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                  <div className="auth-tabs">
+                    <button
+                      type="button"
+                      className={`auth-tab ${mode === 'login' ? 'active' : ''}`}
+                      onClick={() => setMode('login')}
+                    >
+                      Sign In
+                    </button>
+                    <button
+                      type="button"
+                      className={`auth-tab ${mode === 'signup' ? 'active' : ''}`}
+                      onClick={() => {
+                        setMode('signup');
+                        if (email === 'demo@twiggy.in') {
+                          setEmail('');
+                          setPassword('');
+                        }
+                      }}
+                    >
+                      Create Account
+                    </button>
+                  </div>
+
+                  {error && (
+                    <div
+                      style={{
+                        background: '#fef2f2',
+                        border: '1px solid #fecaca',
+                        color: '#b91c1c',
+                        padding: '8px 12px',
+                        borderRadius: 8,
+                        fontSize: 13,
+                        marginBottom: 12,
+                      }}
+                    >
+                      {error}
+                    </div>
+                  )}
+
+                  <form onSubmit={submit}>
+                    {mode === 'signup' && (
+                      <div className="field">
+                        <label>Full Name</label>
+                        <input value={name} onChange={(e) => setName(e.target.value)} required />
+                      </div>
+                    )}
                     <div className="field">
-                      <label>City</label>
-                      <select value={city} onChange={(e) => setCity(e.target.value)}>
-                        {CITIES.map((c) => (
-                          <option key={c} value={c}>
-                            {c}
-                          </option>
-                        ))}
-                      </select>
+                      <label>Email</label>
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                      />
                     </div>
                     <div className="field">
-                      <label>Diet</label>
-                      <select value={diet} onChange={(e) => setDiet(e.target.value as DietType)}>
-                        <option value="veg">Vegetarian</option>
-                        <option value="jain">Jain</option>
-                        <option value="eggetarian">Eggetarian</option>
-                        <option value="nonveg">Non-Veg</option>
-                      </select>
+                      <label>Password</label>
+                      <input
+                        type="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                      />
                     </div>
-                  </div>
 
-                  <div className="field">
-                    <label>Delivery Address (optional)</label>
-                    <input
-                      value={address}
-                      onChange={(e) => setAddress(e.target.value)}
-                      placeholder="Default city center if empty"
-                    />
-                  </div>
+                    {mode === 'signup' && (
+                      <>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                          <div className="field">
+                            <label>City</label>
+                            <select value={city} onChange={(e) => setCity(e.target.value)}>
+                              {CITIES.map((c) => (
+                                <option key={c} value={c}>
+                                  {c}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div className="field">
+                            <label>Diet</label>
+                            <select value={diet} onChange={(e) => setDiet(e.target.value as DietType)}>
+                              <option value="veg">Vegetarian</option>
+                              <option value="jain">Jain</option>
+                              <option value="eggetarian">Eggetarian</option>
+                              <option value="nonveg">Non-Veg</option>
+                            </select>
+                          </div>
+                        </div>
 
-                  <div className="field">
-                    <label>Default Budget (₹)</label>
-                    <input
-                      type="number"
-                      value={budget}
-                      onChange={(e) => setBudget(Number(e.target.value))}
-                    />
-                  </div>
+                        <div className="field">
+                          <label>Delivery Address (optional)</label>
+                          <input
+                            value={address}
+                            onChange={(e) => setAddress(e.target.value)}
+                            placeholder="Defaults to city center"
+                          />
+                        </div>
 
-                  <div className="field">
-                    <label>Allergens</label>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                      {ALLERGENS.map((a) => {
-                        const active = allergens.includes(a);
-                        return (
-                          <button
-                            type="button"
-                            key={a}
-                            className={`chip ${active ? 'btn-primary' : ''}`}
-                            onClick={() =>
-                              setAllergens((prev) =>
-                                active ? prev.filter((x) => x !== a) : [...prev, a]
-                              )
-                            }
-                          >
-                            {a}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                        <div className="field">
+                          <label>Default Budget (₹)</label>
+                          <input
+                            type="number"
+                            value={budget}
+                            onChange={(e) => setBudget(Number(e.target.value))}
+                          />
+                        </div>
+
+                        <div className="field">
+                          <label>Allergens</label>
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                            {ALLERGENS.map((a) => {
+                              const active = allergens.includes(a);
+                              return (
+                                <button
+                                  type="button"
+                                  key={a}
+                                  className={`chip ${active ? 'selected' : ''}`}
+                                  onClick={() =>
+                                    setAllergens((prev) =>
+                                      active ? prev.filter((x) => x !== a) : [...prev, a]
+                                    )
+                                  }
+                                >
+                                  {a}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </>
+                    )}
+
+                    <button className="btn btn-dark" style={{ width: '100%' }} disabled={loading}>
+                      {loading
+                        ? 'Signing in...'
+                        : mode === 'login'
+                          ? 'Sign In (Demo Pre-filled)'
+                          : 'Create Account'}
+                    </button>
+                  </form>
                 </>
               )}
+            </div>
+          </section>
+        </div>
+      </div>
 
-              <button className="btn btn-primary" style={{ width: '100%' }} disabled={loading}>
-                {loading
-                  ? 'Please wait...'
-                  : mode === 'login'
-                    ? 'Log In (Demo pre-filled)'
-                    : 'Create Account'}
-              </button>
-            </form>
-          </div>
-        </section>
+      <section id="capabilities" className="landing-container">
+        <h2 className="section-heading">Built for deterministic commerce</h2>
+        <p className="section-sub">
+          Every order passes through server-side validation before reaching the kitchen simulator.
+        </p>
 
-        <section id="mcp-connect" className="mcp-strip">
-          <div>
-            <h3 style={{ margin: '0 0 6px' }}>Connect Claude Desktop, Cursor, or MCP Inspector</h3>
-            <p style={{ margin: '0 0 12px', fontSize: 13, color: '#9ca3af' }}>
-              Mint an isolated user bearer token via <code>POST /api/eval/token</code> and point any Streamable HTTP MCP client to <code>{mcpUrl}</code>.
+        <div className="feature-grid">
+          <div className="feature-card">
+            <div className="feature-icon">
+              <ShieldCheck size={18} color="#15803d" />
+            </div>
+            <h4>Strict Diet & Allergen Gates</h4>
+            <p>
+              <code>add_to_cart</code> and <code>preview_order</code> reject incompatible Veg, Jain,
+              or Eggetarian dishes and allergen conflicts in backend code, regardless of prompt wording.
             </p>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <button className="btn btn-primary" onClick={generateQuickEvalToken}>
-                <Terminal size={14} /> Generate Test Bearer Token
-              </button>
-              {evalToken && (
-                <button
-                  className="btn"
-                  onClick={() => {
-                    navigator.clipboard.writeText(evalToken);
-                    setCopied(true);
-                  }}
-                >
-                  <Copy size={14} /> {copied ? 'Copied Token!' : 'Copy Token'}
+          </div>
+
+          <div className="feature-card">
+            <div className="feature-icon">
+              <Wrench size={18} color="#fc8019" />
+            </div>
+            <h4>Two-Step Confirmation IDs</h4>
+            <p>
+              <code>place_order</code> requires an unexpired, single-use <code>confirmation_id</code>{' '}
+              from <code>preview_order</code>, plus explicit re-confirmation for orders above ₹2,000.
+            </p>
+          </div>
+
+          <div className="feature-card">
+            <div className="feature-icon">
+              <Package size={18} color="#111827" />
+            </div>
+            <h4>Live Tracking & Closed-Store Rules</h4>
+            <p>
+              Calculates ETA from prep time + Haversine distance, blocks closed restaurants, and
+              streams <code>PLACED → DELIVERED</code> updates in real time.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="mcp-connect" className="mcp-section">
+        <div className="landing-container">
+          <div className="mcp-panel">
+            <div>
+              <h3 style={{ margin: '0 0 8px', fontSize: 19 }}>Connect an external MCP client</h3>
+              <p style={{ margin: '0 0 16px', fontSize: 13.5, color: '#4b5563' }}>
+                Generate a scoped Bearer token via <code>POST /api/eval/token</code> and connect
+                Claude Desktop, Cursor, or MCP Inspector to <code>{mcpUrl}</code>.
+              </p>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button className="btn btn-primary" onClick={generateQuickEvalToken}>
+                  <Terminal size={14} /> Generate Test Token
                 </button>
+                {evalToken && (
+                  <button
+                    className="btn"
+                    onClick={() => {
+                      navigator.clipboard.writeText(evalToken);
+                      setCopied(true);
+                    }}
+                  >
+                    <Copy size={14} /> {copied ? 'Copied' : 'Copy Token'}
+                  </button>
+                )}
+              </div>
+              {evalToken && (
+                <div className="code-box" style={{ marginTop: 12 }}>
+                  {`Authorization: Bearer ${evalToken}`}
+                </div>
               )}
             </div>
-            {evalToken && (
-              <div className="code-box" style={{ marginTop: 10 }}>
-                {`Authorization: Bearer ${evalToken}`}
-              </div>
-            )}
+
+            <div className="code-box">
+              {`curl -X POST ${origin}/api/eval/token \\
+  -H "Content-Type: application/json" \\
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+
+# Streamable HTTP MCP Endpoint
+${mcpUrl}`}
+            </div>
           </div>
-          <div className="code-box">
-            {`# Mint a scoped user token\ncurl -X POST ${typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000'}/api/eval/token \\\n  -H "Content-Type: application/json" \\\n  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'\n\n# MCP Endpoint (Streamable HTTP)\n${mcpUrl}`}
-          </div>
-        </section>
-      </main>
+        </div>
+      </section>
     </div>
   );
 }
@@ -994,7 +1101,7 @@ function ProfileModal({
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-        <h3 style={{ marginTop: 0 }}>Profile & Guardrails</h3>
+        <h3 style={{ marginTop: 0, fontSize: 17 }}>Profile & Guardrails</h3>
         <form onSubmit={save}>
           <div className="field">
             <label>City</label>
@@ -1036,7 +1143,7 @@ function ProfileModal({
                   <button
                     type="button"
                     key={a}
-                    className={`chip ${active ? 'btn-primary' : ''}`}
+                    className={`chip ${active ? 'selected' : ''}`}
                     onClick={() =>
                       setAllergens((prev) =>
                         active ? prev.filter((x) => x !== a) : [...prev, a]
