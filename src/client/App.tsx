@@ -333,7 +333,16 @@ export default function App() {
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const chatInputRef = useRef<HTMLInputElement | null>(null);
   const recognitionRef = useRef<any>(null);
+  const voiceTtsRef = useRef(false);
+
+  useEffect(() => {
+    voiceTtsRef.current = voiceTts;
+    if (!voiceTts && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  }, [voiceTts]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -443,18 +452,28 @@ export default function App() {
     return () => controller.abort();
   }, [user?.id]);
 
-  const speakText = (text: string) => {
-    if (!voiceTts || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  const speakText = (text: string, force = false) => {
+    if ((!force && !voiceTtsRef.current) || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      return;
+    }
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text.slice(0, 350));
+    // Strip markdown formatting/tables so speech output sounds natural
+    const clean = text
+      .replace(/\|[^\n]*\|/g, ' ')
+      .replace(/[#*_`~>-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 350);
+    if (!clean) return;
+    const utter = new SpeechSynthesisUtterance(clean);
     utter.lang = 'en-IN';
     window.speechSynthesis.speak(utter);
   };
 
-  const handleSend = async (textOverride?: string) => {
+  const handleSend = async (textOverride?: string, fromVoice = false) => {
     const text = (textOverride ?? input).trim();
     if (!text || sending) return;
-    if (!textOverride) setInput('');
+    setInput('');
     setErrorBanner(null);
     setSending(true);
 
@@ -528,7 +547,7 @@ export default function App() {
           if (res.tool_trace.some((t) => ['place_order', 'cancel_order', 'track_order'].includes(t.tool))) {
             api.getOrders().then((d) => setOrders(d.orders)).catch(() => {});
           }
-          speakText(res.reply);
+          speakText(res.reply, fromVoice);
           refreshSessions().catch(() => {});
         },
         onError: (msg) => {
@@ -549,6 +568,9 @@ export default function App() {
       );
     } finally {
       setSending(false);
+      requestAnimationFrame(() => {
+        chatInputRef.current?.focus();
+      });
     }
   };
 
@@ -559,6 +581,9 @@ export default function App() {
       setErrorBanner('Voice input requires Chrome or Edge.');
       return;
     }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
     if (listening && recognitionRef.current) {
       recognitionRef.current.stop();
       setListening(false);
@@ -566,16 +591,40 @@ export default function App() {
     }
     const rec = new SpeechRec();
     rec.lang = 'en-IN';
-    rec.interimResults = false;
+    rec.interimResults = true;
+    rec.continuous = false;
+    let sentFinal = false;
+
     rec.onresult = (e: any) => {
-      const transcript = e.results?.[0]?.[0]?.transcript;
-      if (transcript) {
-        setInput(transcript);
-        handleSend(transcript);
+      let interim = '';
+      let finalText = '';
+      for (let i = e.resultIndex || 0; i < (e.results?.length || 0); i++) {
+        const res = e.results[i];
+        const t = res?.[0]?.transcript || '';
+        if (res.isFinal) finalText += t;
+        else interim += t;
+      }
+      if (interim) {
+        setInput(interim);
+      }
+      if (finalText.trim() && !sentFinal) {
+        sentFinal = true;
+        setVoiceTts(true);
+        voiceTtsRef.current = true;
+        setListening(false);
+        handleSend(finalText.trim(), true);
       }
     };
-    rec.onerror = () => setListening(false);
-    rec.onend = () => setListening(false);
+    rec.onerror = (ev: any) => {
+      setListening(false);
+      if (ev?.error === 'not-allowed' || ev?.error === 'service-not-allowed') {
+        setErrorBanner('Microphone permission denied. Please allow mic access in your browser.');
+      }
+    };
+    rec.onend = () => {
+      setListening(false);
+      requestAnimationFrame(() => chatInputRef.current?.focus());
+    };
     recognitionRef.current = rec;
     setListening(true);
     rec.start();
@@ -1262,10 +1311,15 @@ export default function App() {
           <div className="ws-pill-input">
             <Sparkles size={17} color="#4f8f29" style={{ flexShrink: 0 }} />
             <input
+              ref={chatInputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask for a dish, cuisine, or budget in English or Hinglish..."
-              disabled={sending}
+              placeholder={
+                listening
+                  ? 'Listening... speak in English or Hinglish'
+                  : 'Ask for a dish, cuisine, or budget in English or Hinglish...'
+              }
+              readOnly={sending}
             />
             <button
               type="button"
