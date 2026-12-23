@@ -1745,12 +1745,14 @@ button {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  background: #f6fbf1 url('/images/chat-bg.jpg') center / cover no-repeat;
 }
 
 .empty-state {
   max-width: 520px;
   margin: auto;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(6px);
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 28px;
