@@ -695,10 +695,10 @@ export function cancelOrder(user: UserProfile, orderId: string): Order {
 }
 
 const LIFECYCLE_STEPS: { status: OrderStatus; delayMs: number }[] = [
-  { status: 'ACCEPTED', delayMs: 3000 },
-  { status: 'PREPARING', delayMs: 8000 },
-  { status: 'OUT_FOR_DELIVERY', delayMs: 15000 },
-  { status: 'DELIVERED', delayMs: 25000 },
+  { status: 'ACCEPTED', delayMs: 5000 },
+  { status: 'PREPARING', delayMs: 20000 },
+  { status: 'OUT_FOR_DELIVERY', delayMs: 45000 },
+  { status: 'DELIVERED', delayMs: 90000 },
 ];
 
 export function scheduleOrderLifecycle(orderId: string, userId: string): void {

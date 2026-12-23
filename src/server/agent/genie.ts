@@ -366,10 +366,17 @@ export async function runGenieTurn(
                 const confId = (parsedResult as { confirmation_id?: string }).confirmation_id;
                 if (confId) pendingConfirmationId = confId;
               }
-              if (toolName === 'place_order' && parsedResult && typeof parsedResult === 'object') {
-                placedOrder = parsedResult as Order;
-                pendingConfirmationId = null;
-                callbacks?.onOrder?.(placedOrder);
+              if (
+                (toolName === 'place_order' || toolName === 'cancel_order' || toolName === 'track_order') &&
+                parsedResult &&
+                typeof parsedResult === 'object'
+              ) {
+                const orderObj = parsedResult as Order;
+                if (toolName === 'place_order') {
+                  placedOrder = orderObj;
+                  pendingConfirmationId = null;
+                }
+                callbacks?.onOrder?.(orderObj);
               }
               if (toolName === 'add_to_cart' || toolName === 'view_cart' || toolName === 'place_order') {
                 callbacks?.onCart?.(viewCart(user));

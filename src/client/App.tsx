@@ -504,7 +504,11 @@ export default function App() {
         },
         onCart: (newCart) => setCart(newCart),
         onOrder: (newOrder) => {
-          setOrders((prev) => [newOrder, ...prev]);
+          setOrders((prev) =>
+            prev.some((o) => o.id === newOrder.id)
+              ? prev.map((o) => (o.id === newOrder.id ? newOrder : o))
+              : [newOrder, ...prev]
+          );
           setSideTab('orders');
         },
         onDone: (res) => {
@@ -521,6 +525,9 @@ export default function App() {
                 : m
             )
           );
+          if (res.tool_trace.some((t) => ['place_order', 'cancel_order', 'track_order'].includes(t.tool))) {
+            api.getOrders().then((d) => setOrders(d.orders)).catch(() => {});
+          }
           speakText(res.reply);
           refreshSessions().catch(() => {});
         },
