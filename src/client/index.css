@@ -2377,8 +2377,9 @@ button {
   justify-content: space-between;
   gap: 20px;
   padding: 22px 28px;
+  min-height: 126px;
   border-radius: 20px;
-  background: linear-gradient(135deg, #f2faea 0%, #dff1cf 100%);
+  background: #eaf7de url('/images/profile-banner-bg.jpg') right center / cover no-repeat;
   border: 1px solid #d5e9c2;
   overflow: hidden;
 }

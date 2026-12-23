@@ -3317,11 +3317,6 @@ function ProfilePage({
               </span>
             </div>
           </div>
-          <img
-            src={MASCOT.orderPlaced}
-            alt="Twiggy Genie"
-            style={{ width: 112, height: 'auto', flexShrink: 0 }}
-          />
         </div>
 
         {/* Sub-Navigation Tabs */}
