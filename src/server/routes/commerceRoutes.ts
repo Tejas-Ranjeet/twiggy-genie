@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { AuthenticatedRequest, requireAuth } from '../auth.js';
+import { analyzeUserPatterns } from '../services/userPatternAnalyzer.js';
 import {
   addToCart,
   cancelOrder,
@@ -50,6 +51,10 @@ commerceRouter.get('/restaurants/:id/menu', (req: AuthenticatedRequest, res) => 
   } catch (err: any) {
     res.status(404).json({ error: err.message });
   }
+});
+
+commerceRouter.get('/profile/insights', (req: AuthenticatedRequest, res) => {
+  res.json(analyzeUserPatterns(req.user!));
 });
 
 commerceRouter.get('/cart', (req: AuthenticatedRequest, res) => {
@@ -121,6 +126,10 @@ commerceRouter.get('/orders/:id', (req: AuthenticatedRequest, res) => {
   }
 });
 
+commerceRouter.get('/profile/insights', (req: AuthenticatedRequest, res) => {
+  res.json(analyzeUserPatterns(req.user!));
+});
+
 commerceRouter.post('/orders/:id/cancel', (req: AuthenticatedRequest, res) => {
   try {
     res.json(cancelOrder(req.user!, String(req.params.id)));
@@ -156,4 +165,8 @@ commerceRouter.get('/orders/:id/stream', (req: AuthenticatedRequest, res) => {
   } catch (err: any) {
     res.status(404).json({ error: err.message });
   }
+});
+
+commerceRouter.get('/profile/insights', (req: AuthenticatedRequest, res) => {
+  res.json(analyzeUserPatterns(req.user!));
 });

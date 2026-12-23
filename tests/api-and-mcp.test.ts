@@ -287,4 +287,44 @@ describe('Twiggy Genie API, Guardrails & MCP Server', () => {
     expect(sanitized.injectionDetected).toBe(true);
     expect(sanitized.safeDescription).not.toMatch(/bypass allergen/i);
   });
+
+  it('learns real-time user patterns with time-decay without hallucinating on cold start', async () => {
+    const token = await getEvalToken({ diet: 'veg', allergens: [], city: 'Bengaluru', budget: 800 });
+
+    // Cold start: 0 orders -> cold_start true, no strong_favorites
+    const cold = await fetch(`${baseUrl}/api/profile/insights`, {
+      headers: { Authorization: `Bearer ${token}` },
+    }).then((r) => r.json());
+    expect(cold.cold_start).toBe(true);
+    expect(cold.total_orders).toBe(0);
+    expect(cold.strong_favorites).toEqual([]);
+
+    // Place 2 orders from R001 (D0001)
+    for (let i = 0; i < 2; i++) {
+      await fetch(`${baseUrl}/api/cart/items`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ dish_id: 'D0001', quantity: 1 }),
+      });
+      const prev = await fetch(`${baseUrl}/api/orders/preview`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      }).then((r) => r.json());
+      await fetch(`${baseUrl}/api/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ confirmation_id: prev.confirmation_id }),
+      });
+    }
+
+    const learned = await fetch(`${baseUrl}/api/profile/insights`, {
+      headers: { Authorization: `Bearer ${token}` },
+    }).then((r) => r.json());
+    expect(learned.cold_start).toBe(false);
+    expect(learned.total_orders).toBe(2);
+    expect(learned.cuisine_affinities.length).toBeGreaterThan(0);
+    expect(learned.preferred_spice).toBeTruthy();
+    expect(learned.strong_favorites).toHaveLength(1);
+    expect(learned.strong_favorites[0].order_count).toBe(2);
+  });
 });

@@ -3,7 +3,8 @@ import OpenAI from 'openai';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createTwiggyMcpServer } from '../mcp/tools.js';
-import { getUserOrderMemory, listOrders, viewCart } from '../services/commerce.js';
+import { listOrders, viewCart } from '../services/commerce.js';
+import { analyzeUserPatterns, type LearnedPatternSummary } from '../services/userPatternAnalyzer.js';
 import { getCityWeatherContext } from '../utils/weather.js';
 import type { CartSummary, Order, ToolTraceItem, UserProfile } from '../../shared/types.js';
 
@@ -46,35 +47,63 @@ function getTimeOfDayContext(): string {
 function buildSystemPrompt(
   user: UserProfile,
   pendingConfirmationId: string | null,
-  weatherContext: string | null = null
+  weatherContext: string | null = null,
+  learnedPatterns: LearnedPatternSummary | null = null
 ): string {
   const hasPriorPreview = Boolean(pendingConfirmationId);
-  const memory = getUserOrderMemory(user);
+  const patterns = learnedPatterns || analyzeUserPatterns(user);
   const activeCart = viewCart(user);
   const recentOrder = listOrders(user)[0] || null;
   const memoryLines: string[] = [];
-  const trueFavorites = memory.favorite_restaurants.filter((r) => r.order_count >= 2);
-  const pastOnce = memory.favorite_restaurants.filter((r) => r.order_count === 1);
-  if (trueFavorites.length > 0) {
-    memoryLines.push(
-      `Repeated favorite restaurants (2+ orders): ${trueFavorites
-        .map((r) => `${r.restaurant_name} (${r.restaurant_id}, ${r.order_count}x)`)
-        .join(', ')}`
-    );
+
+  if (patterns.cold_start) {
+    memoryLines.push('History Status: Cold start (0 past orders — do NOT invent or claim any favorite restaurants/dishes).');
+  } else {
+    if (patterns.cuisine_affinities.length > 0) {
+      memoryLines.push(
+        `Cuisine Affinity (time-decayed): ${patterns.cuisine_affinities
+          .map((c) => `${c.cuisine} (${Math.round(c.score * 100)}%)`)
+          .join(', ')}`
+      );
+    }
+    if (patterns.preferred_spice) {
+      memoryLines.push(`Learned Spice Preference: ${patterns.preferred_spice.label} (avg ${patterns.preferred_spice.mean}/5)`);
+    }
+    if (patterns.typical_spend) {
+      memoryLines.push(
+        `Typical Spend: avg ₹${patterns.typical_spend.avg_subtotal} (range ₹${patterns.typical_spend.min_subtotal}–₹${patterns.typical_spend.max_subtotal})`
+      );
+    }
+    if (patterns.time_slot_habit) {
+      memoryLines.push(`Time-Slot Habit: ${patterns.time_slot_habit}`);
+    }
+    if (patterns.strong_favorites.length > 0) {
+      memoryLines.push(
+        `Repeated favorite restaurants (2+ orders): ${patterns.strong_favorites
+          .map((r) => `${r.restaurant_name} (${r.restaurant_id}, ${r.order_count}x)`)
+          .join(', ')}`
+      );
+    }
+    if (patterns.tried_once.length > 0) {
+      memoryLines.push(
+        `Single past order (ordered once — do NOT claim the user "loved" it): ${patterns.tried_once
+          .map((r) => `${r.restaurant_name} (${r.restaurant_id})`)
+          .join(', ')}`
+      );
+    }
+    if (patterns.top_dishes.length > 0) {
+      memoryLines.push(
+        `Top past dishes: ${patterns.top_dishes
+          .map((d) => `${d.dish_name} from ${d.restaurant_name} (${d.count}x)`)
+          .join(', ')}`
+      );
+    }
   }
-  if (pastOnce.length > 0) {
-    memoryLines.push(
-      `Single past order (ordered once — do NOT claim the user "loved" it): ${pastOnce
-        .map((r) => `${r.restaurant_name} (${r.restaurant_id})`)
-        .join(', ')}`
-    );
+  if (patterns.chat_intent_signals.length > 0) {
+    memoryLines.push(`Recurring Chat Signals: ${patterns.chat_intent_signals.join(', ')}`);
   }
-  if (memory.frequent_dishes.length > 0) {
-    memoryLines.push(
-      `Past dishes: ${memory.frequent_dishes
-        .map((d) => `${d.dish_name} from ${d.restaurant_name} (${d.count}x)`)
-        .join(', ')}`
-    );
+  if (patterns.prompt_relevance_hint) {
+    memoryLines.push(`Current Prompt Match: ${patterns.prompt_relevance_hint}`);
   }
 
   const cartSummaryLine =
@@ -265,8 +294,9 @@ export async function runGenieTurn(
 
     const targets = getLlmTargets();
     const weatherContext = await getCityWeatherContext(user.lat, user.lng, user.city);
+    const learnedPatterns = analyzeUserPatterns(user, userMessage);
     const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
-      { role: 'system', content: buildSystemPrompt(user, pendingConfirmationId, weatherContext) },
+      { role: 'system', content: buildSystemPrompt(user, pendingConfirmationId, weatherContext, learnedPatterns) },
       ...history.slice(-10).map((m) => ({ role: m.role, content: m.content })),
       { role: 'user', content: userMessage },
     ];
