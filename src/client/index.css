@@ -2352,14 +2352,22 @@ button {
   text-align: center;
 }
 
-.prof-main {
-  padding: 24px 32px 36px;
-  max-width: 1120px;
-  width: 100%;
-  margin: 0 auto;
+.prof-center-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 22px 26px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
+  background: #fafcf8;
+}
+
+.prof-main {
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .prof-hero {

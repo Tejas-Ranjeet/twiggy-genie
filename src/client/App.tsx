@@ -715,28 +715,6 @@ export default function App() {
     );
   }
 
-  if (path === '/profile' && user) {
-    return (
-      <ProfilePage
-        user={user}
-        orders={orders}
-        cartCount={cart?.item_count || 0}
-        onNavigate={(to) => navigate(to)}
-        onReorder={(prompt) => {
-          navigate('/chat');
-          handleSend(prompt);
-        }}
-        onCreateGroup={async () => {
-          const g = await api.createGroupOrder(cart?.restaurant_id || undefined);
-          navigate(g.share_path);
-        }}
-        onSaved={(u) => {
-          setUser(u);
-        }}
-      />
-    );
-  }
-
   if (path === '/' || path === '/home' || !user) {
     return (
       <LandingView
@@ -878,7 +856,7 @@ export default function App() {
           </button>
 
           <button
-            className="ws-rail-btn"
+            className={`ws-rail-btn ${path === '/profile' ? 'active' : ''}`}
             data-label="Profile & Guardrails"
             title="Profile & Guardrails"
             onClick={() => navigate('/profile')}
@@ -931,9 +909,22 @@ export default function App() {
         </div>
       </aside>
 
-      {/* Center Pane: Order History or Genie Chat */}
+      {/* Center Pane: Profile, Order History, or Genie Chat */}
       <section className="ws-center">
-        {path === '/orders' ? (
+        {path === '/profile' ? (
+          <ProfilePage
+            user={user}
+            orders={orders}
+            onNavigate={(to) => navigate(to)}
+            onReorder={(prompt) => {
+              navigate('/chat');
+              handleSend(prompt);
+            }}
+            onSaved={(u) => {
+              setUser(u);
+            }}
+          />
+        ) : path === '/orders' ? (
           <>
             <div className="ws-center-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -3239,18 +3230,14 @@ function AllergenPicker({
 function ProfilePage({
   user,
   orders,
-  cartCount,
   onNavigate,
   onReorder,
-  onCreateGroup,
   onSaved,
 }: {
   user: UserProfile;
   orders: Order[];
-  cartCount: number;
   onNavigate: (path: string) => void;
   onReorder: (prompt: string) => void;
-  onCreateGroup: () => void;
   onSaved: (u: UserProfile) => void;
 }) {
   const [tab, setTab] = useState<'overview' | 'details' | 'addresses' | 'preferences'>('overview');
@@ -3308,95 +3295,37 @@ function ProfilePage({
   };
 
   return (
-    <div className="prof-shell">
-      {/* Left Navigation Sidebar */}
-      <aside className="prof-sidebar">
-        <div>
-          <button
-            type="button"
-            className="wordmark"
-            onClick={() => onNavigate('/home')}
-            style={{ marginBottom: 16 }}
-          >
-            <img
-              src="/images/logo-twiggy-genie.png"
-              alt="Twiggy Genie"
-              style={{ height: 34, width: 'auto', display: 'block' }}
-            />
-          </button>
-
-          <nav className="ws-nav" style={{ marginTop: 8 }}>
-            <button className="ws-nav-item" onClick={() => onNavigate('/chat')}>
-              <span className="ws-nav-left">
-                <MessageSquare size={16} /> Chat with Genie
-              </span>
-            </button>
-            <button className="ws-nav-item" onClick={() => onNavigate('/orders')}>
-              <span className="ws-nav-left">
-                <Package size={16} /> Orders
-              </span>
-              {orders.length > 0 && <span className="ws-badge">{orders.length}</span>}
-            </button>
-            <button className="ws-nav-item" onClick={() => onNavigate('/chat')}>
-              <span className="ws-nav-left">
-                <ShoppingBag size={16} /> Your Cart
-              </span>
-              {cartCount > 0 && <span className="ws-badge">{cartCount}</span>}
-            </button>
-            <button className="ws-nav-item" onClick={onCreateGroup}>
-              <span className="ws-nav-left">
-                <Link2 size={16} /> Group Order
-              </span>
-            </button>
-            <button className="ws-nav-item active" onClick={() => setTab('overview')}>
-              <span className="ws-nav-left">
-                <User size={16} /> Profile
-              </span>
-            </button>
-          </nav>
-        </div>
-
-        <div className="prof-promo">
-          <img
-            src={MASCOT.happy}
-            alt="Genie"
-            style={{ width: 68, height: 'auto', marginBottom: 8 }}
-          />
-          <div style={{ fontWeight: 800, fontSize: 14, color: '#161b13', marginBottom: 8 }}>
-            Upgrade Your Food Experience
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12, color: '#4c5746', textAlign: 'left', marginBottom: 12 }}>
-            <div>✓ Smarter recommendations</div>
-            <div>✓ Fast reordering</div>
-            <div>✓ Hard allergen guardrails</div>
-          </div>
-          <button
-            className="btn btn-primary"
-            style={{ width: '100%', fontSize: 12.5, padding: '8px 12px', borderRadius: 999 }}
-            onClick={() => onNavigate('/chat')}
-          >
-            Try Genie Now →
-          </button>
-        </div>
-      </aside>
-
-      {/* Main Profile Dashboard */}
-      <main className="prof-main">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+    <>
+      <div className="ws-center-header">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <img src={MASCOT.preferences} alt="My Profile" className="mascot-avatar-sm" />
           <div>
-            <h1 style={{ margin: 0, fontSize: 28, fontWeight: 800 }}>My Profile</h1>
-            <p style={{ margin: '4px 0 0', fontSize: 13.5, color: '#6e7867' }}>
-              Manage your account, preferences and delivery details
-            </p>
+            <span style={{ fontWeight: 800, fontSize: 15 }}>My Profile</span>
+            <span style={{ color: '#6e7867', fontSize: 13, marginLeft: 8 }}>
+              · Account, preferences &amp; guardrails
+            </span>
           </div>
+        </div>
+        <div style={{ display: 'flex', gap: 8 }}>
           <button
             className="btn"
-            style={{ borderRadius: 999, padding: '8px 16px' }}
+            style={{ padding: '6px 12px', fontSize: 12.5, borderRadius: 999 }}
             onClick={() => setTab(tab === 'overview' ? 'preferences' : 'overview')}
           >
-            <Pencil size={14} /> {tab === 'overview' ? 'Edit Profile' : 'Back to Overview'}
+            <Pencil size={13} /> {tab === 'overview' ? 'Edit Profile' : 'Overview'}
+          </button>
+          <button
+            className="btn btn-primary"
+            style={{ padding: '6px 14px', fontSize: 12.5 }}
+            onClick={() => onNavigate('/chat')}
+          >
+            <MessageSquare size={14} /> Order with Genie
           </button>
         </div>
+      </div>
+
+      <div className="prof-center-scroll">
+        <div className="prof-main">
 
         {/* Hero Banner */}
         <div className="prof-hero">
@@ -3713,8 +3642,9 @@ function ProfilePage({
             </form>
           </div>
         )}
-      </main>
-    </div>
+        </div>
+      </div>
+    </>
   );
 }
 
