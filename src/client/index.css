@@ -2378,10 +2378,10 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 22px 28px;
-  min-height: 126px;
+  padding: 16px 24px;
+  min-height: 116px;
   border-radius: 20px;
-  background: #eaf7de url('/images/profile-banner-bg.jpg') right center / cover no-repeat;
+  background: #f5fcef url('/images/profile-banner-bg.jpg') right center / contain no-repeat;
   border: 1px solid #d5e9c2;
   overflow: hidden;
 }
