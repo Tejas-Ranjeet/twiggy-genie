@@ -1946,15 +1946,6 @@ function LandingView({
         <div className="how-showcase-inner">
           {/* Top Centered Heading */}
           <div className="how-showcase-top">
-            <div className="how-pill-badge">
-              <span className="how-pill-badge-dot" aria-hidden="true">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
-                </svg>
-              </span>
-              How It Works
-            </div>
-
             <h2 className="how-big-title">
               How{' '}
               <span style={{ color: '#4f8f29', position: 'relative', display: 'inline-block' }}>
@@ -1989,12 +1980,6 @@ function LandingView({
               preserveAspectRatio="none"
               fill="none"
             >
-              <path
-                d="M22 28 C22 80, 98 85, 98 138 C98 190, 22 195, 22 250 C22 305, 98 310, 98 362 C98 415, 22 420, 22 472"
-                stroke="#d6ecc0"
-                strokeWidth="22"
-                strokeLinecap="round"
-              />
               <path
                 d="M22 28 C22 80, 98 85, 98 138 C98 190, 22 195, 22 250 C22 305, 98 310, 98 362 C98 415, 22 420, 22 472"
                 stroke="#4f8f29"
