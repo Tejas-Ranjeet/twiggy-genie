@@ -326,6 +326,8 @@ export default function App() {
   const [sideTab, setSideTab] = useState<'cart' | 'orders'>('cart');
   const [orderFilter, setOrderFilter] = useState<'ALL' | 'ACTIVE' | 'DELIVERED' | 'CANCELLED'>('ALL');
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
+  const [sidebarWidth, setSidebarWidth] = useState(236);
+  const [resizingSidebar, setResizingSidebar] = useState(false);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [voiceTts, setVoiceTts] = useState(false);
@@ -370,6 +372,38 @@ export default function App() {
     if (path === '/orders') setSideTab('orders');
     if (path === '/chat') setSideTab('cart');
   }, [path]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        setSidebarExpanded((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const startSidebarResize = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setResizingSidebar(true);
+    const onMove = (ev: MouseEvent) => {
+      const next = ev.clientX - 10;
+      if (next < 120) {
+        setSidebarExpanded(false);
+      } else {
+        setSidebarExpanded(true);
+        setSidebarWidth(Math.min(340, Math.max(185, next)));
+      }
+    };
+    const onUp = () => {
+      setResizingSidebar(false);
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  };
 
   useEffect(() => {
     const token = getStoredToken();
@@ -680,37 +714,57 @@ export default function App() {
 
   return (
     <>
-      <div className={`ws-shell ${sidebarExpanded ? 'sidebar-expanded' : ''}`}>
-      {/* Left Expandable Light Sidebar */}
+      <div
+        className={`ws-shell ${sidebarExpanded ? 'sidebar-expanded' : ''} ${resizingSidebar ? 'resizing' : ''}`}
+        style={{ ['--ws-sidebar-width' as any]: sidebarExpanded ? `${sidebarWidth}px` : '76px' }}
+      >
+      {/* Left Expandable & Resizable Light Sidebar */}
       <aside className="ws-rail">
         <div
-          className="ws-rail-top"
-          style={sidebarExpanded ? undefined : { flexDirection: 'column', gap: 8 }}
-        >
-          <button
-            type="button"
-            className="ws-rail-logo"
-            style={sidebarExpanded ? { width: 'auto', padding: '0 10px', gap: 8, display: 'inline-flex' } : undefined}
-            onClick={() => navigate('/home')}
-            title="Twiggy Genie Home"
-          >
-            <img src="/images/mascot/happy.png" alt="Twiggy Genie" />
-            {sidebarExpanded && (
-              <span style={{ fontWeight: 800, fontSize: 14, color: '#162411', whiteSpace: 'nowrap' }}>
-                Twiggy<span style={{ color: '#4f8f29' }}>Genie</span>
-              </span>
-            )}
-          </button>
+          className="ws-rail-resizer"
+          onMouseDown={startSidebarResize}
+          title="Drag to resize or collapse sidebar"
+        />
+        <div className="ws-rail-top">
+          {sidebarExpanded ? (
+            <>
+              <button
+                type="button"
+                className="ws-rail-logo"
+                style={{ width: 'auto', padding: '0 10px', gap: 8, display: 'inline-flex' }}
+                onClick={() => navigate('/home')}
+                title="Twiggy Genie Home"
+              >
+                <img src="/images/mascot/happy.png" alt="Twiggy Genie" />
+                <span style={{ fontWeight: 800, fontSize: 14, color: '#162411', whiteSpace: 'nowrap' }}>
+                  Twiggy<span style={{ color: '#4f8f29' }}>Genie</span>
+                </span>
+              </button>
 
-          <button
-            type="button"
-            className="ws-rail-toggle"
-            onClick={() => setSidebarExpanded((v) => !v)}
-            title={sidebarExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
-            aria-label={sidebarExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
-          >
-            {sidebarExpanded ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}
-          </button>
+              <button
+                type="button"
+                className="ws-rail-toggle"
+                data-label="Toggle sidebar  Ctrl+Shift+S"
+                onClick={() => setSidebarExpanded(false)}
+                aria-label="Collapse sidebar"
+              >
+                <PanelLeftClose size={16} />
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="ws-rail-logo ws-rail-logo-swap"
+              data-label="Toggle sidebar  Ctrl+Shift+S"
+              onClick={() => setSidebarExpanded(true)}
+              aria-label="Expand sidebar"
+            >
+              <img src="/images/mascot/happy.png" alt="Twiggy Genie" />
+              <span className="ws-rail-swap-icon">
+                <PanelLeftOpen size={18} />
+              </span>
+            </button>
+          )}
         </div>
 
         <nav className="ws-rail-nav">

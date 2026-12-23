@@ -1089,10 +1089,10 @@ button {
   box-shadow: 0 0 0 3px rgba(79, 143, 41, 0.14);
 }
 
-/* 3-Column Workspace (Expandable Light Sidebar + Center Chat/Orders + Right Cart) */
+/* 3-Column Workspace (Expandable & Resizable Light Sidebar + Center Chat/Orders + Right Cart) */
 .ws-shell {
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr) 310px;
+  grid-template-columns: var(--ws-sidebar-width, 76px) minmax(0, 1fr) 310px;
   gap: 10px;
   padding: 10px;
   width: 100%;
@@ -1103,16 +1103,14 @@ button {
   transition: grid-template-columns 0.2s ease;
 }
 
-.ws-shell.sidebar-expanded {
-  grid-template-columns: 236px minmax(0, 1fr) 310px;
+.ws-shell.resizing {
+  transition: none;
+  user-select: none;
 }
 
 @media (max-width: 1120px) {
   .ws-shell {
-    grid-template-columns: 72px minmax(0, 1fr) 276px;
-  }
-  .ws-shell.sidebar-expanded {
-    grid-template-columns: 214px minmax(0, 1fr) 276px;
+    grid-template-columns: var(--ws-sidebar-width, 72px) minmax(0, 1fr) 276px;
   }
 }
 
@@ -1128,6 +1126,7 @@ button {
 }
 
 .ws-rail {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1141,6 +1140,34 @@ button {
   box-shadow: 0 4px 18px rgba(22, 27, 19, 0.04);
   color: var(--text);
   overflow: visible;
+}
+
+.ws-rail-resizer {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  right: -7px;
+  width: 14px;
+  cursor: ew-resize;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ws-rail-resizer::after {
+  content: '';
+  width: 3px;
+  height: 44px;
+  border-radius: 999px;
+  background: transparent;
+  transition: background 0.15s, height 0.15s;
+}
+
+.ws-rail-resizer:hover::after,
+.ws-shell.resizing .ws-rail-resizer::after {
+  background: rgba(79, 143, 41, 0.55);
+  height: 68px;
 }
 
 .ws-shell.sidebar-expanded .ws-rail {
@@ -1161,6 +1188,7 @@ button {
 }
 
 .ws-rail-logo {
+  position: relative;
   width: 42px;
   height: 42px;
   border-radius: 13px;
@@ -1183,12 +1211,32 @@ button {
   width: 28px;
   height: 28px;
   object-fit: contain;
+  transition: opacity 0.14s;
+}
+
+.ws-rail-logo-swap .ws-rail-swap-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--green-dark);
+  opacity: 0;
+  transition: opacity 0.14s;
+}
+
+.ws-rail-logo-swap:hover img {
+  opacity: 0;
+}
+
+.ws-rail-logo-swap:hover .ws-rail-swap-icon {
+  opacity: 1;
 }
 
 .ws-rail-toggle {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
   border: 1px solid var(--border);
   background: #fafcf8;
   color: #4c5746;
@@ -1202,6 +1250,33 @@ button {
 .ws-rail-toggle:hover {
   background: #eaf4df;
   color: var(--green-dark);
+}
+
+.ws-rail-toggle[data-label]::after,
+.ws-rail-logo-swap[data-label]::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 52px;
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  background: #1d2a16;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  transition: opacity 0.12s, transform 0.12s;
+  z-index: 45;
+}
+
+.ws-rail-toggle:hover[data-label]::after,
+.ws-rail-logo-swap:hover[data-label]::after {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
 }
 
 .ws-rail-nav {
