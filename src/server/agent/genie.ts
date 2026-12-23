@@ -42,7 +42,8 @@ function getTimeOfDayContext(): string {
   return 'late night (quick comfort food)';
 }
 
-function buildSystemPrompt(user: UserProfile, hasPriorPreview: boolean): string {
+function buildSystemPrompt(user: UserProfile, pendingConfirmationId: string | null): string {
+  const hasPriorPreview = Boolean(pendingConfirmationId);
   const memory = getUserOrderMemory(user);
   const memoryLines: string[] = [];
   if (memory.favorite_restaurants.length > 0) {
@@ -83,7 +84,7 @@ STRICT RULES:
 4. CONFIRMATION BEFORE ORDERING:
    - ALWAYS show the cart preview (restaurant, items, quantities, prices, delivery fee, total, ETA, address) and ask: "Would you like to add more items, edit the cart, or confirm to place this order?"
    - Users can add more dishes, change quantities, or swap items as many times as they want before ordering.
-   - ${hasPriorPreview ? 'A preview was already shown in an earlier turn. Only call place_order if the user explicitly confirms (e.g. "yes", "confirm", "haan", "place order"). NEVER place an order when the user picks a number like "2" or asks to add/edit items.' : 'No preview has been shown yet in this conversation — DO NOT call place_order in this turn.'}
+   - ${hasPriorPreview ? `A cart preview was already shown (pending confirmation_id: "${pendingConfirmationId}"). When the user explicitly confirms (e.g. "yes", "confirm", "haan", "place order"), call place_order({ confirmation_id: "${pendingConfirmationId}" }) DIRECTLY — do NOT call add_to_cart or preview_order again! NEVER call place_order when the user picks a number like "2" or asks to add/edit items.` : 'No preview has been shown yet in this conversation — DO NOT call place_order in this turn.'}
    - HIGH-VALUE GUARDRAIL (> ₹2,000): If \`preview_order\` indicates \`requires_high_value_confirmation: true\` (total > ₹2,000), explicitly highlight the total amount and ask the user to confirm AGAIN specifically for the high-value order before calling \`place_order\` with \`confirm_high_value: true\`.
 5. MULTI-TURN EDITS: Handle edits like "make it two", "remove X", or "swap for something less spicy" by updating the cart with \`add_to_cart\` (quantity=0 removes) and calling \`preview_order\` again.
 6. HINGLISH & VOICE FRIENDLY: If the user writes in Hinglish (e.g. "kuch spicy veg mangao"), respond naturally in friendly Hinglish/English. Keep replies concise, structured, and easy to read.
@@ -104,10 +105,13 @@ function isExplicitOrderConfirmation(message: string): boolean {
   const m = message.trim().toLowerCase();
   if (!m || m.length > 80) return false;
   if (/^\d+$/.test(m)) return false;
-  if (/\b(no|cancel|wait|change|swap|add|more|also|remove|less|make it|another|instead)\b/.test(m)) {
+  if (/\b(don'?t|do\s*not|cancel|wait|change|swap|add|more|also|remove|less|make it|another|instead)\b/.test(m)) {
     return false;
   }
-  return /\b(yes|yep|yeah|yup|confirm|confirmed|place\s*(the\s*)?order|order\s*it|go\s*ahead|proceed|checkout|book\s*it|haan|ha+|kar\s*do|theek\s*hai|done|ok\s*place|sure\s*,?\s*place)\b/.test(m);
+  const hasConfirm = /\b(yes|yep|yeah|yup|confirm|confirmed|place\s*(the\s*)?order|order\s*it|go\s*ahead|proceed|checkout|book\s*it|haan|ha+|kar\s*do|theek\s*hai|done|ok\s*place|sure\s*,?\s*place)\b/.test(m);
+  if (!hasConfirm) return false;
+  if (/\bno\b/.test(m) && !/\b(confirm|place\s*(the\s*)?order)\b/.test(m)) return false;
+  return true;
 }
 
 function getLlmTargets(): LlmTarget[] {
@@ -181,7 +185,7 @@ export async function runGenieTurn(
 
     const targets = getLlmTargets();
     const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
-      { role: 'system', content: buildSystemPrompt(user, hasPriorPreview) },
+      { role: 'system', content: buildSystemPrompt(user, pendingConfirmationId) },
       ...history.slice(-10).map((m) => ({ role: m.role, content: m.content })),
       { role: 'user', content: userMessage },
     ];
@@ -261,7 +265,10 @@ export async function runGenieTurn(
         // 1. A preview was already shown in a previous turn
         // 2. The user's current message is an explicit confirmation (not "2", "add more", "swap", etc.)
         // 3. The cart was NOT modified during this same turn
-        if (toolName === 'place_order' && (!hasPriorPreview || !userExplicitlyConfirmed || cartModifiedThisTurn)) {
+        if (toolName === 'add_to_cart' && hasPriorPreview && pendingConfirmationId && userExplicitlyConfirmed) {
+          toolError = `The user already confirmed the existing cart. Do NOT call add_to_cart again; call place_order({ confirmation_id: "${pendingConfirmationId}" }) directly.`;
+          toolResultText = JSON.stringify({ error: toolError });
+        } else if (toolName === 'place_order' && (!hasPriorPreview || !userExplicitlyConfirmed || cartModifiedThisTurn)) {
           toolError =
             'Guardrail: Cannot call place_order in this turn. Show the updated cart preview and ask the user if they want to add more items or explicitly confirm placing the order (e.g. "yes, place order").';
           toolResultText = JSON.stringify({ error: toolError });
