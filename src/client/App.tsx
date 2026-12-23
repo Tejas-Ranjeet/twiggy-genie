@@ -6,7 +6,6 @@ import {
   Bot,
   Check,
   CheckCircle2,
-  ChevronRight,
   Code2,
   Copy,
   Cpu,
@@ -326,7 +325,7 @@ export default function App() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [sideTab, setSideTab] = useState<'cart' | 'orders'>('cart');
   const [orderFilter, setOrderFilter] = useState<'ALL' | 'ACTIVE' | 'DELIVERED' | 'CANCELLED'>('ALL');
-  const [sidebarExpanded, setSidebarExpanded] = useState(true);
+  const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [voiceTts, setVoiceTts] = useState(false);
@@ -697,9 +696,8 @@ export default function App() {
           >
             <img src="/images/mascot/happy.png" alt="Twiggy Genie" />
             {sidebarExpanded && (
-              <span style={{ fontWeight: 800, fontSize: 15, color: '#ffffff', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                Twiggy<span style={{ color: '#9df052' }}>Genie</span>
-                <Sparkles size={13} color="#a8f560" />
+              <span style={{ fontWeight: 800, fontSize: 14, color: '#162411', whiteSpace: 'nowrap' }}>
+                Twiggy<span style={{ color: '#4f8f29' }}>Genie</span>
               </span>
             )}
           </button>
@@ -836,17 +834,14 @@ export default function App() {
           >
             <span className="ws-rail-avatar">{user.name.charAt(0).toUpperCase()}</span>
             {sidebarExpanded && (
-              <>
-                <div style={{ minWidth: 0, textAlign: 'left', flex: 1 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: '#ffffff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {user.name}
-                  </div>
-                  <div style={{ fontSize: 11, color: 'rgba(226, 247, 212, 0.8)' }}>
-                    {user.city} · {user.diet}
-                  </div>
+              <div style={{ minWidth: 0, textAlign: 'left' }}>
+                <div style={{ fontSize: 12.5, fontWeight: 700, color: '#161b13', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {user.name}
                 </div>
-                <ChevronRight size={15} color="rgba(255,255,255,0.75)" style={{ flexShrink: 0 }} />
-              </>
+                <div style={{ fontSize: 11, color: '#6e7867' }}>
+                  {user.city} · {user.diet}
+                </div>
+              </div>
             )}
           </button>
         </div>

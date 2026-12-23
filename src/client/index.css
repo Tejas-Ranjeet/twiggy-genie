@@ -1128,27 +1128,24 @@ button {
 }
 
 .ws-rail {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  background:
-    radial-gradient(140px 140px at 85% 92%, rgba(140, 224, 63, 0.22), transparent 70%),
-    linear-gradient(180deg, #16490c 0%, #246b13 62%, #2f8219 100%);
-  border: 1px solid #1d5710;
+  background: #ffffff url('/images/sidebar-bg.jpg') center / cover no-repeat;
+  border: 1px solid var(--border);
   border-radius: 20px;
-  padding: 16px 10px;
+  padding: 14px 10px;
   min-height: 0;
   min-width: 0;
-  box-shadow: 0 10px 28px rgba(17, 56, 8, 0.2);
-  color: #ffffff;
+  box-shadow: 0 4px 18px rgba(22, 27, 19, 0.04);
+  color: var(--text);
   overflow: visible;
 }
 
 .ws-shell.sidebar-expanded .ws-rail {
   align-items: stretch;
-  padding: 16px 14px;
+  padding: 14px 12px;
 }
 
 .ws-rail-top {
@@ -1164,11 +1161,11 @@ button {
 }
 
 .ws-rail-logo {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.14);
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: #f5faef;
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -1178,8 +1175,8 @@ button {
 }
 
 .ws-rail-logo:hover {
-  transform: scale(1.03);
-  background: rgba(255, 255, 255, 0.22);
+  transform: scale(1.04);
+  background: #eaf4df;
 }
 
 .ws-rail-logo img {
@@ -1189,21 +1186,22 @@ button {
 }
 
 .ws-rail-toggle {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #fafcf8;
+  color: #4c5746;
   display: grid;
   place-items: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 0.12s;
+  transition: background 0.12s, color 0.12s;
 }
 
 .ws-rail-toggle:hover {
-  background: rgba(255, 255, 255, 0.24);
+  background: #eaf4df;
+  color: var(--green-dark);
 }
 
 .ws-rail-nav {
@@ -1222,37 +1220,35 @@ button {
   position: relative;
   width: 44px;
   height: 42px;
-  border-radius: 999px;
-  border: 1px solid transparent;
+  border-radius: 12px;
+  border: none;
   background: transparent;
-  color: rgba(255, 255, 255, 0.88);
+  color: #4c5746;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 11px;
+  gap: 10px;
   cursor: pointer;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
-  transition: background 0.14s, color 0.14s, border-color 0.14s, box-shadow 0.14s;
+  transition: background 0.14s, color 0.14s, box-shadow 0.14s;
 }
 
 .ws-shell.sidebar-expanded .ws-rail-btn {
   width: 100%;
   justify-content: flex-start;
-  padding: 0 14px;
+  padding: 0 12px;
 }
 
 .ws-rail-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  background: #eff6e7;
+  color: var(--green-dark);
 }
 
 .ws-rail-btn.active {
-  background: linear-gradient(135deg, #74c425 0%, #58a617 100%);
-  border-color: rgba(255, 255, 255, 0.38);
+  background: linear-gradient(135deg, #5da82e 0%, #468321 100%);
   color: #ffffff;
-  font-weight: 700;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 6px 14px rgba(79, 143, 41, 0.28);
 }
 
 .ws-rail-label {
@@ -1274,7 +1270,7 @@ button {
   left: 54px;
   top: 50%;
   transform: translateY(-50%) translateX(-4px);
-  background: #133608;
+  background: #1d2a16;
   color: #ffffff;
   font-size: 12px;
   font-weight: 600;
@@ -1283,7 +1279,7 @@ button {
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
   transition: opacity 0.12s, transform 0.12s;
   z-index: 40;
 }
@@ -1297,17 +1293,17 @@ button {
   position: absolute;
   top: 4px;
   right: 4px;
-  min-width: 19px;
-  height: 19px;
-  padding: 0 5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
   border-radius: 999px;
-  background: #8ce03f;
-  color: #133608;
-  font-size: 10.5px;
+  background: var(--green);
+  color: #ffffff;
+  font-size: 10px;
   font-weight: 800;
   display: grid;
   place-items: center;
-  border: 1.5px solid #1d5710;
+  border: 1.5px solid #ffffff;
 }
 
 .ws-shell.sidebar-expanded .ws-rail-badge {
@@ -1318,17 +1314,17 @@ button {
 
 .ws-rail-btn.active .ws-rail-badge {
   background: #ffffff;
-  color: #1b520d;
+  color: var(--green-dark);
 }
 
 .ws-rail-footer {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   width: 100%;
   padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  border-top: 1px solid var(--border);
 }
 
 .ws-shell.sidebar-expanded .ws-rail-footer {
@@ -1340,13 +1336,12 @@ button {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: rgba(0, 0, 0, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 14px;
+  background: #f5faef;
+  border: 1px solid var(--border);
+  border-radius: 12px;
   padding: 6px;
   cursor: pointer;
   width: 44px;
-  color: #ffffff;
   transition: background 0.12s;
 }
 
@@ -1357,17 +1352,17 @@ button {
 }
 
 .ws-rail-user:hover {
-  background: rgba(0, 0, 0, 0.28);
+  background: #eaf4df;
 }
 
 .ws-rail-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  background: #a5eb66;
-  color: #123608;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--green);
+  color: #ffffff;
   font-weight: 800;
-  font-size: 13.5px;
+  font-size: 13px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
