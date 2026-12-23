@@ -3344,12 +3344,9 @@ function ProfilePage({
                 onChange={handleAvatarChange}
               />
             </div>
-            <div>
-              <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>{user.name}</h2>
-              <div style={{ fontSize: 13.5, color: '#485242', margin: '3px 0 8px' }}>{user.email}</div>
-              <span className="prof-pref-pill">
-                <CheckCircle2 size={13} style={{ marginRight: 5 }} /> Verified Account
-              </span>
+            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 4 }}>
+              <h2 style={{ margin: 0, fontSize: 23, fontWeight: 800, lineHeight: 1.15 }}>{user.name}</h2>
+              <div style={{ fontSize: 13.5, color: '#485242', lineHeight: 1.3 }}>{user.email}</div>
             </div>
           </div>
           <img
