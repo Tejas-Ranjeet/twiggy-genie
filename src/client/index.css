@@ -2385,6 +2385,13 @@ button {
   overflow: hidden;
 }
 
+.prof-avatar-wrap {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  flex-shrink: 0;
+}
+
 .prof-avatar {
   width: 78px;
   height: 78px;
@@ -2397,7 +2404,36 @@ button {
   place-items: center;
   border: 3px solid #ffffff;
   box-shadow: 0 8px 20px rgba(79, 143, 41, 0.24);
-  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.prof-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.prof-avatar-cam {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  background: #4f8f29;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+  transition: transform 0.12s, background 0.12s;
+}
+
+.prof-avatar-cam:hover {
+  transform: scale(1.08);
+  background: #3d731e;
 }
 
 .prof-tabs {

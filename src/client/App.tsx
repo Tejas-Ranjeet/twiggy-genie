@@ -4,6 +4,7 @@ import {
   BarChart3,
   Bike,
   Bot,
+  Camera,
   Check,
   CheckCircle2,
   Code2,
@@ -3218,7 +3219,15 @@ function ProfilePage({
   onReorder: (prompt: string) => void;
   onSaved: (u: UserProfile) => void;
 }) {
-  const [tab, setTab] = useState<'overview' | 'details' | 'addresses' | 'preferences'>('overview');
+  const [tab, setTab] = useState<'overview' | 'details'>('overview');
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(`twiggy_avatar_${user.id}`);
+    } catch {
+      return null;
+    }
+  });
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
   const [name, setName] = useState(user.name);
   const [city, setCity] = useState(user.city);
   const [address, setAddress] = useState(user.address);
@@ -3272,6 +3281,24 @@ function ProfilePage({
     }
   };
 
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === 'string' ? reader.result : null;
+      if (dataUrl) {
+        setAvatarUrl(dataUrl);
+        try {
+          localStorage.setItem(`twiggy_avatar_${user.id}`, dataUrl);
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   return (
     <>
       <div className="ws-center-header">
@@ -3284,22 +3311,6 @@ function ProfilePage({
             </span>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button
-            className="btn"
-            style={{ padding: '6px 12px', fontSize: 12.5, borderRadius: 999 }}
-            onClick={() => setTab(tab === 'overview' ? 'preferences' : 'overview')}
-          >
-            <Pencil size={13} /> {tab === 'overview' ? 'Edit Profile' : 'Overview'}
-          </button>
-          <button
-            className="btn btn-primary"
-            style={{ padding: '6px 14px', fontSize: 12.5 }}
-            onClick={() => onNavigate('/chat')}
-          >
-            <MessageSquare size={14} /> Order with Genie
-          </button>
-        </div>
       </div>
 
       <div className="prof-center-scroll">
@@ -3308,7 +3319,31 @@ function ProfilePage({
         {/* Hero Banner */}
         <div className="prof-hero">
           <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-            <div className="prof-avatar">{user.name.charAt(0).toUpperCase()}</div>
+            <div className="prof-avatar-wrap">
+              <div className="prof-avatar">
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt={user.name} />
+                ) : (
+                  user.name.charAt(0).toUpperCase()
+                )}
+              </div>
+              <button
+                type="button"
+                className="prof-avatar-cam"
+                onClick={() => avatarInputRef.current?.click()}
+                title="Change profile picture"
+                aria-label="Change profile picture"
+              >
+                <Camera size={13} />
+              </button>
+              <input
+                ref={avatarInputRef}
+                type="file"
+                accept="image/*"
+                style={{ display: 'none' }}
+                onChange={handleAvatarChange}
+              />
+            </div>
             <div>
               <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>{user.name}</h2>
               <div style={{ fontSize: 13.5, color: '#485242', margin: '3px 0 8px' }}>{user.email}</div>
@@ -3331,12 +3366,6 @@ function ProfilePage({
           </button>
           <button className={`prof-tab ${tab === 'details' ? 'active' : ''}`} onClick={() => setTab('details')}>
             Profile Details
-          </button>
-          <button className={`prof-tab ${tab === 'addresses' ? 'active' : ''}`} onClick={() => setTab('addresses')}>
-            Addresses
-          </button>
-          <button className={`prof-tab ${tab === 'preferences' ? 'active' : ''}`} onClick={() => setTab('preferences')}>
-            Preferences
           </button>
           <button className="prof-tab" onClick={() => onNavigate('/orders')}>
             Order History
@@ -3424,11 +3453,11 @@ function ProfilePage({
                     <span>View Order History</span>
                     <ArrowRight size={15} color="#4f8f29" />
                   </button>
-                  <button className="prof-quick-btn" onClick={() => setTab('addresses')}>
+                  <button className="prof-quick-btn" onClick={() => setTab('details')}>
                     <span>Update Address</span>
                     <ArrowRight size={15} color="#4f8f29" />
                   </button>
-                  <button className="prof-quick-btn" onClick={() => setTab('preferences')}>
+                  <button className="prof-quick-btn" onClick={() => setTab('details')}>
                     <span>Update Preferences</span>
                     <ArrowRight size={15} color="#4f8f29" />
                   </button>
@@ -3438,7 +3467,7 @@ function ProfilePage({
               <div className="prof-card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                   <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800 }}>Your Preferences</h3>
-                  <button className="btn" style={{ padding: '5px 12px', fontSize: 12, borderRadius: 999 }} onClick={() => setTab('preferences')}>
+                  <button className="btn" style={{ padding: '5px 12px', fontSize: 12, borderRadius: 999 }} onClick={() => setTab('details')}>
                     <Pencil size={12} /> Edit
                   </button>
                 </div>
