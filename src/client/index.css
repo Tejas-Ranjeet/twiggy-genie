@@ -170,9 +170,9 @@ button {
   display: flex;
   flex-direction: column;
   background:
-    linear-gradient(90deg, #f9fbf6 0%, #f9fbf6 38%, rgba(249, 251, 246, 0) 50%),
-    url('/images/hero-feast-bg.jpg') right bottom / 62% auto no-repeat,
-    #f9fbf6;
+    linear-gradient(90deg, #fafbf7 0%, #fafbf7 36%, rgba(250, 251, 247, 0.92) 43%, rgba(250, 251, 247, 0) 56%),
+    url('/images/hero-feast-bg.jpg') right center / auto 100% no-repeat,
+    #fafbf7;
   border-bottom: 1px solid var(--border);
 }
 
