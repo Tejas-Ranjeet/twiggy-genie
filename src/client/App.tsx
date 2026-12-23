@@ -386,8 +386,12 @@ export default function App() {
 
   const startSidebarResize = (e: React.MouseEvent) => {
     e.preventDefault();
+    const startX = e.clientX;
+    let moved = false;
     setResizingSidebar(true);
     const onMove = (ev: MouseEvent) => {
+      if (Math.abs(ev.clientX - startX) > 4) moved = true;
+      if (!moved) return;
       const next = ev.clientX - 10;
       if (next < 120) {
         setSidebarExpanded(false);
@@ -400,6 +404,9 @@ export default function App() {
       setResizingSidebar(false);
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mouseup', onUp);
+      if (!moved) {
+        setSidebarExpanded((v) => !v);
+      }
     };
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
