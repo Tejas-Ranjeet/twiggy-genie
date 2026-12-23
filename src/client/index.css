@@ -1089,20 +1089,22 @@ button {
   box-shadow: 0 0 0 3px rgba(79, 143, 41, 0.14);
 }
 
-/* 3-Column Workspace (Sidebar + Center Chat + Right Cart) */
+/* 3-Column Workspace (Icon Rail + Center Chat/Orders + Right Cart) */
 .ws-shell {
   display: grid;
-  grid-template-columns: 236px minmax(0, 1fr) 310px;
+  grid-template-columns: 76px minmax(0, 1fr) 310px;
+  gap: 10px;
+  padding: 10px;
   width: 100%;
   max-width: 100vw;
   height: 100vh;
   overflow: hidden;
-  background: #ffffff;
+  background: #edf3e5;
 }
 
 @media (max-width: 1120px) {
   .ws-shell {
-    grid-template-columns: 204px minmax(0, 1fr) 276px;
+    grid-template-columns: 72px minmax(0, 1fr) 276px;
   }
 }
 
@@ -1112,7 +1114,148 @@ button {
     height: auto;
     min-height: 100vh;
     overflow: visible;
+    padding: 8px;
   }
+}
+
+.ws-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #19330d 0%, #0f2107 100%);
+  border-radius: 20px;
+  padding: 16px 8px;
+  min-height: 0;
+  min-width: 0;
+  box-shadow: 0 12px 28px rgba(15, 33, 7, 0.2);
+  color: #ffffff;
+}
+
+.ws-rail-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.1);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.14s, background 0.14s;
+}
+
+.ws-rail-logo:hover {
+  transform: scale(1.04);
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.ws-rail-logo img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.ws-rail-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.ws-rail-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: none;
+  background: transparent;
+  color: rgba(232, 245, 223, 0.72);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s, transform 0.12s, box-shadow 0.14s;
+}
+
+.ws-rail-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.ws-rail-btn.active {
+  background: linear-gradient(135deg, #6cc038 0%, #4f8f29 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(108, 192, 56, 0.42);
+}
+
+.ws-rail-btn[data-label]::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 56px;
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  background: #162411;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  transition: opacity 0.12s, transform 0.12s;
+  z-index: 40;
+}
+
+.ws-rail-btn:hover[data-label]::after {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+.ws-rail-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #7cd444;
+  color: #0e1e07;
+  font-size: 10px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #142a0a;
+}
+
+.ws-rail-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.ws-rail-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 2px solid rgba(124, 212, 68, 0.7);
+  background: #2b4c18;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.12s;
+}
+
+.ws-rail-avatar:hover {
+  transform: scale(1.05);
+  border-color: #a6ea77;
 }
 
 .ws-sidebar {
@@ -1238,7 +1381,9 @@ button {
   min-width: 0;
   overflow: hidden;
   background: #ffffff;
-  border-right: 1px solid var(--border);
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 18px rgba(22, 27, 19, 0.04);
 }
 
 .ws-center-header {
@@ -1309,7 +1454,10 @@ button {
   min-height: 0;
   min-width: 0;
   overflow: hidden;
-  background: #fcfdfb;
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 18px rgba(22, 27, 19, 0.04);
   padding: 14px 14px;
 }
 

@@ -10,6 +10,7 @@ import {
   Copy,
   Cpu,
   Github,
+  History,
   Layers,
   Link2,
   Linkedin,
@@ -26,6 +27,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   Sparkles,
+  SquarePen,
   Store,
   Terminal,
   Trash2,
@@ -676,168 +678,129 @@ export default function App() {
   return (
     <>
       <div className="ws-shell">
-      {/* Left Navigation + Chat History Sidebar */}
-      <aside className="ws-sidebar">
+      {/* Left Floating Icon-Rail Sidebar */}
+      <aside className="ws-rail">
         <button
           type="button"
-          className="wordmark"
+          className="ws-rail-logo"
           onClick={() => navigate('/home')}
-          title="Back to home"
+          title="Twiggy Genie Home"
         >
-          <img
-            src="/images/logo-twiggy-genie.png"
-            alt="Twiggy Genie"
-            style={{ height: 34, width: 'auto', display: 'block' }}
-          />
+          <img src="/images/mascot/happy.png" alt="Twiggy Genie" />
         </button>
 
-        <nav className="ws-nav">
+        <nav className="ws-rail-nav">
           <button
-            className={`ws-nav-item ${path === '/chat' ? 'active' : ''}`}
+            className={`ws-rail-btn ${path === '/chat' ? 'active' : ''}`}
+            data-label="Chat with Genie"
+            title="Chat with Genie"
             onClick={() => {
               setSideTab('cart');
               navigate('/chat');
             }}
           >
-            <span className="ws-nav-left">
-              <MessageSquare size={16} /> Chat with Genie
-            </span>
+            <MessageSquare size={19} />
           </button>
 
           <button
-            className={`ws-nav-item ${path === '/orders' ? 'active' : ''}`}
-            onClick={() => {
-              navigate('/orders');
-            }}
+            className={`ws-rail-btn ${path === '/orders' ? 'active' : ''}`}
+            data-label="Order History"
+            title="Order History"
+            onClick={() => navigate('/orders')}
           >
-            <span className="ws-nav-left">
-              <Package size={16} /> Order History
-            </span>
-            {orders.length > 0 && <span className="ws-badge">{orders.length}</span>}
+            <Package size={19} />
+            {orders.length > 0 && <span className="ws-rail-badge">{orders.length}</span>}
           </button>
 
           <button
-            className="ws-nav-item"
+            className="ws-rail-btn"
+            data-label="Your Cart"
+            title="Your Cart"
             onClick={() => setSideTab('cart')}
           >
-            <span className="ws-nav-left">
-              <ShoppingBag size={16} /> Cart
-            </span>
-            {(cart?.item_count || 0) > 0 && <span className="ws-badge">{cart?.item_count}</span>}
+            <ShoppingBag size={19} />
+            {(cart?.item_count || 0) > 0 && <span className="ws-rail-badge">{cart?.item_count}</span>}
           </button>
 
           <button
-            className="ws-nav-item"
+            className="ws-rail-btn"
+            data-label="Chat History"
+            title="Chat History"
+            onClick={() => setShowHistory(true)}
+          >
+            <History size={19} />
+            {sessions.filter((s) => s.message_count > 0).length > 0 && (
+              <span className="ws-rail-badge">
+                {sessions.filter((s) => s.message_count > 0).length}
+              </span>
+            )}
+          </button>
+
+          <button
+            className="ws-rail-btn"
+            data-label="New Chat"
+            title="New Chat"
+            onClick={async () => {
+              const created = await api.createChatSession();
+              setActiveSessionId(created.session_id);
+              setMessages([]);
+              await refreshSessions();
+              navigate('/chat');
+            }}
+          >
+            <SquarePen size={18} />
+          </button>
+
+          <button
+            className="ws-rail-btn"
+            data-label="Group Order"
+            title="Group Order"
             onClick={async () => {
               const g = await api.createGroupOrder(cart?.restaurant_id || undefined);
               navigate(g.share_path);
             }}
           >
-            <span className="ws-nav-left">
-              <Link2 size={16} /> Group Order
-            </span>
+            <Link2 size={19} />
           </button>
 
-          <button className="ws-nav-item" onClick={() => navigate('/profile')}>
-            <span className="ws-nav-left">
-              <User size={16} /> Profile
-            </span>
+          <button
+            className="ws-rail-btn"
+            data-label="Profile & Guardrails"
+            title="Profile & Guardrails"
+            onClick={() => navigate('/profile')}
+          >
+            <Settings size={19} />
           </button>
         </nav>
 
-        <div className="ws-history-box">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#6e7867' }}>
-              Chats
-            </span>
-            <button
-              className="btn btn-primary"
-              style={{ padding: '4px 10px', fontSize: 11.5, borderRadius: 8 }}
-              onClick={async () => {
-                const created = await api.createChatSession();
-                setActiveSessionId(created.session_id);
-                setMessages([]);
-                await refreshSessions();
-                navigate('/chat');
-              }}
-            >
-              + New Chat
-            </button>
-          </div>
+        <div className="ws-rail-footer">
+          <button
+            className="ws-rail-btn"
+            style={{ width: 38, height: 38 }}
+            data-label={voiceTts ? 'Voice On' : 'Voice Off'}
+            title="Toggle voice readback"
+            onClick={() => setVoiceTts((v) => !v)}
+          >
+            {voiceTts ? <Volume2 size={17} /> : <VolumeX size={17} />}
+          </button>
 
-          <div className="ws-history-list">
-            {sessions
-              .filter((s) => s.message_count > 0 || s.id === activeSessionId)
-              .map((s) => (
-                <div
-                  key={s.id}
-                  className={`ws-history-item ${s.id === activeSessionId ? 'active' : ''}`}
-                  onClick={async () => {
-                    const hist = await api.getChatHistory(s.id);
-                    setActiveSessionId(hist.session_id);
-                    setMessages(
-                      hist.messages.map((m, idx) => ({
-                        id: `${s.id}_${idx}`,
-                        role: m.role,
-                        content: m.content,
-                      }))
-                    );
-                    navigate('/chat');
-                  }}
-                >
-                  <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 1 }}>
-                    {s.title}
-                  </span>
-                  <button
-                    type="button"
-                    style={{ background: 'none', border: 'none', color: '#9ca3af', padding: 2 }}
-                    title="Delete chat"
-                    onClick={async (e) => {
-                      e.stopPropagation();
-                      await api.deleteChatSession(s.id);
-                      await refreshSessions();
-                      if (s.id === activeSessionId) {
-                        const next = await api.getChatHistory();
-                        setActiveSessionId(next.session_id);
-                        setMessages(
-                          next.messages.map((m, idx) => ({
-                            id: `next_${idx}`,
-                            role: m.role,
-                            content: m.content,
-                          }))
-                        );
-                      }
-                    }}
-                  >
-                    <Trash2 size={12} />
-                  </button>
-                </div>
-              ))}
-          </div>
-        </div>
+          <button
+            className="ws-rail-btn"
+            style={{ width: 38, height: 38 }}
+            data-label="Log out"
+            title="Log out"
+            onClick={handleLogout}
+          >
+            <LogOut size={17} />
+          </button>
 
-        <div className="ws-sidebar-footer">
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {user.name}
-            </div>
-            <div style={{ fontSize: 11, color: '#6e7867' }}>
-              {user.city} · {user.diet}
-            </div>
-          </div>
-          <div style={{ display: 'flex', gap: 6 }}>
-            <button
-              className="btn"
-              style={{ padding: 7 }}
-              title="Toggle voice readback"
-              onClick={() => setVoiceTts((v) => !v)}
-            >
-              {voiceTts ? <Volume2 size={14} /> : <VolumeX size={14} />}
-            </button>
-            <button className="btn" style={{ padding: 7 }} onClick={handleLogout} title="Log out">
-              <LogOut size={14} />
-            </button>
-          </div>
+          <button
+            className="ws-rail-avatar"
+            title={`${user.name} · ${user.city} (${user.diet})`}
+            onClick={() => navigate('/profile')}
+          >
+            {user.name.charAt(0).toUpperCase()}
+          </button>
         </div>
       </aside>
 
