@@ -1740,9 +1740,6 @@ function LandingView({
           </div>
 
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-            <button className="btn btn-try-outline btn-pill" onClick={() => launchDemo()} disabled={loading}>
-              <Sparkles size={14} color="#4f8f29" /> Try Genie
-            </button>
             <button
               className="btn btn-glossy btn-pill"
               onClick={() => (signedInUser ? onBackToApp() : onOpenAuth('login'))}
