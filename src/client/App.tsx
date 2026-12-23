@@ -673,8 +673,10 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell">
-      <header className="topbar">
+    <>
+      <div className="ws-shell">
+      {/* Left Navigation + Chat History Sidebar */}
+      <aside className="ws-sidebar">
         <button
           type="button"
           className="wordmark"
@@ -688,262 +690,371 @@ export default function App() {
           />
         </button>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <nav className="ws-nav">
           <button
-            className="btn"
-            style={path === '/chat' ? { borderColor: '#4f8f29', color: '#2f6114', background: '#eaf4df' } : undefined}
-            onClick={() => navigate('/chat')}
+            className={`ws-nav-item ${path === '/chat' ? 'active' : ''}`}
+            onClick={() => {
+              setSideTab('cart');
+              navigate('/chat');
+            }}
           >
-            Chat
-          </button>
-          <button
-            className="btn"
-            style={path === '/orders' ? { borderColor: '#4f8f29', color: '#2f6114', background: '#eaf4df' } : undefined}
-            onClick={() => navigate('/orders')}
-          >
-            Orders ({orders.length})
-          </button>
-          <span className="pill">
-            <MapPin size={12} /> {user.city}
-          </span>
-          <span className="pill accent">Diet: {user.diet}</span>
-          <span className="pill">Budget: ₹{user.default_budget}</span>
-
-          <button
-            className="btn"
-            title="Toggle voice readback"
-            onClick={() => setVoiceTts((v) => !v)}
-          >
-            {voiceTts ? <Volume2 size={15} /> : <VolumeX size={15} />}
-          </button>
-
-          <button className="btn" onClick={() => navigate('/profile')}>
-            <Settings size={15} /> Profile
+            <span className="ws-nav-left">
+              <MessageSquare size={16} /> Chat with Genie
+            </span>
           </button>
 
           <button
-            className="btn"
+            className={`ws-nav-item ${path === '/orders' || sideTab === 'orders' ? 'active' : ''}`}
+            onClick={() => {
+              setSideTab('orders');
+              navigate('/orders');
+            }}
+          >
+            <span className="ws-nav-left">
+              <Package size={16} /> Orders
+            </span>
+            {orders.length > 0 && <span className="ws-badge">{orders.length}</span>}
+          </button>
+
+          <button
+            className={`ws-nav-item ${sideTab === 'cart' && path !== '/orders' ? '' : ''}`}
+            onClick={() => setSideTab('cart')}
+          >
+            <span className="ws-nav-left">
+              <ShoppingBag size={16} /> Cart
+            </span>
+            {(cart?.item_count || 0) > 0 && <span className="ws-badge">{cart?.item_count}</span>}
+          </button>
+
+          <button
+            className="ws-nav-item"
             onClick={async () => {
               const g = await api.createGroupOrder(cart?.restaurant_id || undefined);
               navigate(g.share_path);
             }}
           >
-            Group Order
+            <span className="ws-nav-left">
+              <Link2 size={16} /> Group Order
+            </span>
           </button>
 
-          <button
-            className="btn"
-            onClick={async () => {
-              await refreshSessions();
-              setShowHistory(true);
-            }}
-          >
-            History ({sessions.filter((s) => s.message_count > 0).length})
+          <button className="ws-nav-item" onClick={() => navigate('/profile')}>
+            <span className="ws-nav-left">
+              <User size={16} /> Profile
+            </span>
           </button>
+        </nav>
 
-          <button
-            className="btn"
-            onClick={async () => {
-              const created = await api.createChatSession();
-              setActiveSessionId(created.session_id);
-              setMessages([]);
-              await refreshSessions();
-            }}
-          >
-            New Chat
-          </button>
-
-          <button className="btn" onClick={handleLogout} title="Log out">
-            <LogOut size={15} />
-          </button>
-        </div>
-      </header>
-
-      {errorBanner && (
-        <div
-          style={{
-            background: '#fef2f2',
-            borderBottom: '1px solid #fecaca',
-            padding: '8px 20px',
-            fontSize: 13,
-            color: '#b91c1c',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 10,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <img
-              src={MASCOT.error}
-              alt="Error"
-              style={{ width: 28, height: 28, objectFit: 'contain' }}
-            />
-            <span>{errorBanner}</span>
+        <div className="ws-history-box">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#6e7867' }}>
+              Chats
+            </span>
+            <button
+              className="btn btn-primary"
+              style={{ padding: '4px 10px', fontSize: 11.5, borderRadius: 8 }}
+              onClick={async () => {
+                const created = await api.createChatSession();
+                setActiveSessionId(created.session_id);
+                setMessages([]);
+                await refreshSessions();
+                navigate('/chat');
+              }}
+            >
+              + New Chat
+            </button>
           </div>
-          <button
-            style={{ background: 'none', border: 'none', color: '#b91c1c', fontWeight: 600 }}
-            onClick={() => setErrorBanner(null)}
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
 
-      <div className="main-grid">
-        <section className="chat-pane">
-          <div className="chat-messages">
-            {messages.length === 0 && (
-              <div className="empty-state">
-                <img
-                  src={MASCOT.welcome}
-                  alt="Twiggy Genie mascot"
-                  className="mascot-float"
-                  style={{ width: 128, height: 'auto', marginBottom: 8 }}
-                />
+          <div className="ws-history-list">
+            {sessions
+              .filter((s) => s.message_count > 0 || s.id === activeSessionId)
+              .map((s) => (
                 <div
-                  style={{
-                    fontFamily: "'Caveat', cursive",
-                    fontSize: 32,
-                    color: '#3d731e',
-                    marginBottom: 4,
+                  key={s.id}
+                  className={`ws-history-item ${s.id === activeSessionId ? 'active' : ''}`}
+                  onClick={async () => {
+                    const hist = await api.getChatHistory(s.id);
+                    setActiveSessionId(hist.session_id);
+                    setMessages(
+                      hist.messages.map((m, idx) => ({
+                        id: `${s.id}_${idx}`,
+                        role: m.role,
+                        content: m.content,
+                      }))
+                    );
+                    navigate('/chat');
                   }}
                 >
-                  Fresh &amp; Ready, {user.name}!
-                </div>
-                <p style={{ margin: '0 0 14px', color: '#485242', fontSize: 14 }}>
-                  Tell me what you're craving in <strong>{user.city}</strong>. Your{' '}
-                  <strong>{user.diet}</strong> diet
-                  {user.allergens.length > 0 ? ` and ${user.allergens.join(', ')} allergy` : ''}{' '}
-                  guardrails are active on every order.
-                </p>
-                <div style={{ display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  <span className="pill accent">Diet: {user.diet}</span>
-                  <span className="pill">Budget: ₹{user.default_budget}</span>
-                  <span className="pill">
-                    Allergens: {user.allergens.length > 0 ? user.allergens.join(', ') : 'none'}
+                  <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 1 }}>
+                    {s.title}
                   </span>
-                </div>
-              </div>
-            )}
-
-            {messages.map((m) => (
-              <div key={m.id} className={`msg-row ${m.role}`}>
-                {m.toolTrace && m.toolTrace.length > 0 && (
-                  <details className="tool-trace">
-                    <summary>
-                      <Wrench size={13} />
-                      {m.toolTrace.length} MCP tool call{m.toolTrace.length > 1 ? 's' : ''}
-                    </summary>
-                    {m.toolTrace.map((t) => (
-                      <div key={t.id} className="tool-item">
-                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                          <code>{t.tool}</code>
-                          <span style={{ color: '#76806e' }}>
-                            {t.duration_ms ? `${t.duration_ms}ms` : 'running...'}
-                          </span>
-                        </div>
-                        <pre className="tool-pre">{JSON.stringify(t.args, null, 2)}</pre>
-                        {t.error ? (
-                          <pre className="tool-pre" style={{ color: '#b91c1c', background: '#fef2f2' }}>
-                            Error: {t.error}
-                          </pre>
-                        ) : t.result !== undefined ? (
-                          <pre className="tool-pre">
-                            {JSON.stringify(t.result, null, 2).slice(0, 600)}
-                          </pre>
-                        ) : null}
-                      </div>
-                    ))}
-                  </details>
-                )}
-
-                {m.role === 'assistant' ? (
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-                    <img
-                      src={MASCOT.happy}
-                      alt="Genie"
-                      className="mascot-avatar-sm"
-                    />
-                    {m.streaming && !m.content ? (
-                      (() => {
-                        const state = getActiveToolMascot(m.toolTrace);
-                        return (
-                          <div className="mascot-status-pill">
-                            <img src={state.img} alt={state.label} />
-                            <span>{state.label}</span>
-                          </div>
+                  <button
+                    type="button"
+                    style={{ background: 'none', border: 'none', color: '#9ca3af', padding: 2 }}
+                    title="Delete chat"
+                    onClick={async (e) => {
+                      e.stopPropagation();
+                      await api.deleteChatSession(s.id);
+                      await refreshSessions();
+                      if (s.id === activeSessionId) {
+                        const next = await api.getChatHistory();
+                        setActiveSessionId(next.session_id);
+                        setMessages(
+                          next.messages.map((m, idx) => ({
+                            id: `next_${idx}`,
+                            role: m.role,
+                            content: m.content,
+                          }))
                         );
-                      })()
-                    ) : (
-                      <div className="msg-bubble">
-                        <FormattedMessage content={m.content} />
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="msg-bubble">{m.content}</div>
-                )}
-              </div>
-            ))}
-            <div ref={chatEndRef} />
+                      }
+                    }}
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                </div>
+              ))}
           </div>
+        </div>
 
-          <div className="suggestions-bar">
-            {QUICK_PROMPTS.map((p) => (
-              <button key={p} className="chip" onClick={() => handleSend(p)} disabled={sending}>
-                {p}
-              </button>
-            ))}
+        <div className="ws-sidebar-footer">
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {user.name}
+            </div>
+            <div style={{ fontSize: 11, color: '#6e7867' }}>
+              {user.city} · {user.diet}
+            </div>
           </div>
+          <div style={{ display: 'flex', gap: 6 }}>
+            <button
+              className="btn"
+              style={{ padding: 7 }}
+              title="Toggle voice readback"
+              onClick={() => setVoiceTts((v) => !v)}
+            >
+              {voiceTts ? <Volume2 size={14} /> : <VolumeX size={14} />}
+            </button>
+            <button className="btn" style={{ padding: 7 }} onClick={handleLogout} title="Log out">
+              <LogOut size={14} />
+            </button>
+          </div>
+        </div>
+      </aside>
 
-          <form
-            className="chat-input-bar"
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSend();
+      {/* Center Genie Chat */}
+      <section className="ws-center">
+        <div className="ws-center-header">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <img src={MASCOT.happy} alt="Genie" className="mascot-avatar-sm" />
+            <div>
+              <span style={{ fontWeight: 800, fontSize: 15 }}>Genie Chat</span>
+              <span style={{ color: '#6e7867', fontSize: 13, marginLeft: 8 }}>· AI Food Agent</span>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <span className="pill">
+              <MapPin size={12} /> {user.city}
+            </span>
+            <span className="pill accent">Diet: {user.diet}</span>
+            <span className="pill">Budget: ₹{user.default_budget}</span>
+          </div>
+        </div>
+
+        {errorBanner && (
+          <div
+            style={{
+              background: '#fef2f2',
+              borderBottom: '1px solid #fecaca',
+              padding: '8px 20px',
+              fontSize: 13,
+              color: '#b91c1c',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 10,
             }}
           >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <img
+                src={MASCOT.error}
+                alt="Error"
+                style={{ width: 28, height: 28, objectFit: 'contain' }}
+              />
+              <span>{errorBanner}</span>
+            </div>
             <button
-              type="button"
-              className={`btn ${listening ? 'btn-danger' : ''}`}
-              onClick={toggleVoiceInput}
-              title="Voice input"
+              style={{ background: 'none', border: 'none', color: '#b91c1c', fontWeight: 600 }}
+              onClick={() => setErrorBanner(null)}
             >
-              {listening ? <MicOff size={16} /> : <Mic size={16} />}
+              Dismiss
             </button>
+          </div>
+        )}
+
+        <div className="chat-messages">
+          {messages.length === 0 && (
+            <div className="empty-state">
+              <img
+                src={MASCOT.welcome}
+                alt="Twiggy Genie mascot"
+                className="mascot-float"
+                style={{ width: 120, height: 'auto', marginBottom: 8 }}
+              />
+              <div
+                style={{
+                  fontFamily: "'Caveat', cursive",
+                  fontSize: 32,
+                  color: '#3d731e',
+                  marginBottom: 4,
+                }}
+              >
+                Fresh &amp; Ready, {user.name}!
+              </div>
+              <p style={{ margin: '0 0 14px', color: '#485242', fontSize: 14 }}>
+                Tell me what you're craving in <strong>{user.city}</strong>. Your{' '}
+                <strong>{user.diet}</strong> diet
+                {user.allergens.length > 0 ? ` and ${user.allergens.join(', ')} allergy` : ''}{' '}
+                guardrails are active on every order.
+              </p>
+              <div style={{ display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span className="pill accent">Diet: {user.diet}</span>
+                <span className="pill">Budget: ₹{user.default_budget}</span>
+                <span className="pill">
+                  Allergens: {user.allergens.length > 0 ? user.allergens.join(', ') : 'none'}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {messages.map((m) => (
+            <div key={m.id} className={`msg-row ${m.role}`}>
+              {m.toolTrace && m.toolTrace.length > 0 && (
+                <details className="tool-trace">
+                  <summary>
+                    <Wrench size={13} />
+                    {m.toolTrace.length} MCP tool call{m.toolTrace.length > 1 ? 's' : ''}
+                  </summary>
+                  {m.toolTrace.map((t) => (
+                    <div key={t.id} className="tool-item">
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <code>{t.tool}</code>
+                        <span style={{ color: '#76806e' }}>
+                          {t.duration_ms ? `${t.duration_ms}ms` : 'running...'}
+                        </span>
+                      </div>
+                      <pre className="tool-pre">{JSON.stringify(t.args, null, 2)}</pre>
+                      {t.error ? (
+                        <pre className="tool-pre" style={{ color: '#b91c1c', background: '#fef2f2' }}>
+                          Error: {t.error}
+                        </pre>
+                      ) : t.result !== undefined ? (
+                        <pre className="tool-pre">
+                          {JSON.stringify(t.result, null, 2).slice(0, 600)}
+                        </pre>
+                      ) : null}
+                    </div>
+                  ))}
+                </details>
+              )}
+
+              {m.role === 'assistant' ? (
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                  <img
+                    src={MASCOT.happy}
+                    alt="Genie"
+                    className="mascot-avatar-sm"
+                  />
+                  {m.streaming && !m.content ? (
+                    (() => {
+                      const state = getActiveToolMascot(m.toolTrace);
+                      return (
+                        <div className="mascot-status-pill">
+                          <img src={state.img} alt={state.label} />
+                          <span>{state.label}</span>
+                        </div>
+                      );
+                    })()
+                  ) : (
+                    <div className="msg-bubble">
+                      <FormattedMessage content={m.content} />
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="msg-bubble">{m.content}</div>
+              )}
+            </div>
+          ))}
+          <div ref={chatEndRef} />
+        </div>
+
+        <div className="suggestions-bar">
+          {QUICK_PROMPTS.map((p) => (
+            <button key={p} className="chip" onClick={() => handleSend(p)} disabled={sending}>
+              {p}
+            </button>
+          ))}
+        </div>
+
+        <form
+          className="ws-pill-input-wrap"
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSend();
+          }}
+        >
+          <div className="ws-pill-input">
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask for a dish, cuisine, or budget in English or Hinglish..."
+              placeholder="Type a message..."
               disabled={sending}
             />
-            <button type="submit" className="btn btn-primary" disabled={sending || !input.trim()}>
-              {sending ? <Loader2 size={16} /> : <Send size={16} />}
-              Send
-            </button>
-          </form>
-        </section>
-
-        <aside className="side-pane">
-          <div className="side-tabs">
             <button
-              className={`side-tab ${sideTab === 'cart' ? 'active' : ''}`}
-              onClick={() => setSideTab('cart')}
+              type="button"
+              style={{
+                background: 'none',
+                border: 'none',
+                color: listening ? '#b91c1c' : '#6e7867',
+                padding: 6,
+                display: 'grid',
+                placeItems: 'center',
+              }}
+              onClick={toggleVoiceInput}
+              title="Voice input"
             >
-              <ShoppingBag size={14} style={{ verticalAlign: 'middle', marginRight: 6 }} />
-              Cart ({cart?.item_count || 0})
+              {listening ? <MicOff size={17} /> : <Mic size={17} />}
             </button>
             <button
-              className={`side-tab ${sideTab === 'orders' ? 'active' : ''}`}
-              onClick={() => setSideTab('orders')}
+              type="submit"
+              className="ws-send-circle"
+              disabled={sending || !input.trim()}
+              aria-label="Send"
             >
-              <Package size={14} style={{ verticalAlign: 'middle', marginRight: 6 }} />
-              Orders ({orders.length})
+              {sending ? <Loader2 size={16} /> : <Send size={15} />}
             </button>
           </div>
+        </form>
+      </section>
 
-          <div className="side-content">
+      {/* Right Cart & Orders Panel */}
+      <aside className="ws-right">
+        <div className="side-tabs" style={{ marginBottom: 12 }}>
+          <button
+            className={`side-tab ${sideTab === 'cart' ? 'active' : ''}`}
+            onClick={() => setSideTab('cart')}
+          >
+            Your Cart ({cart?.item_count || 0})
+          </button>
+          <button
+            className={`side-tab ${sideTab === 'orders' ? 'active' : ''}`}
+            onClick={() => setSideTab('orders')}
+          >
+            Orders ({orders.length})
+          </button>
+        </div>
+
+        <div className="side-content" style={{ background: 'transparent', padding: 0 }}>
             {sideTab === 'cart' ? (
               !cart || cart.items.length === 0 ? (
                 <div className="card" style={{ color: '#6e7867', fontSize: 13, textAlign: 'center', padding: '24px 16px' }}>
@@ -1210,7 +1321,7 @@ export default function App() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
 
