@@ -2077,32 +2077,32 @@ function LandingView({
             {
               num: '01',
               img: '/images/mascot/step-01.png',
-              title: 'You Ask',
+              title: 'Tell Genie',
               desc: 'Tell Genie what you want in natural language.',
             },
             {
               num: '02',
               img: '/images/mascot/step-02.png',
-              title: 'Genie Thinks',
-              desc: 'Understands your intent, checks your profile (diet, allergies, budget).',
+              title: 'Genie Understands',
+              desc: 'Understands your intent and checks your profile (diet, allergies, budget).',
             },
             {
               num: '03',
               img: '/images/mascot/step-03.png',
-              title: 'Uses MCP Tools',
-              desc: 'Searches restaurants, gets menu, adds to cart, and previews your order.',
+              title: 'Finds Your Food',
+              desc: 'Searches restaurants, gets menus, and prepares the best options for you using MCP tools.',
             },
             {
               num: '04',
               img: '/images/mascot/step-04.png',
-              title: 'Safety Checks',
-              desc: 'Ensures no allergens, respects your diet, and budget limits.',
+              title: 'Smart Safety Checks',
+              desc: 'Ensures no allergens, respects your diet, and checks budget limits before ordering.',
             },
             {
               num: '05',
               img: '/images/mascot/step-05.png',
-              title: 'Food is Ordered',
-              desc: 'You confirm, and we place the order and track it live.',
+              title: 'Confirm & Track',
+              desc: 'You confirm, we place the order, and you track it live till delivery.',
             },
           ].map((s, idx) => (
             <React.Fragment key={s.num}>
@@ -2114,7 +2114,22 @@ function LandingView({
               </div>
               {idx < 4 && (
                 <span className="step-dotted-arrow" aria-hidden="true">
-                  ···→
+                  <svg width="26" height="14" viewBox="0 0 26 14" fill="none">
+                    <path
+                      d="M1 7H22"
+                      stroke="#5aa02c"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeDasharray="3.5 3.5"
+                    />
+                    <path
+                      d="M18 2L24 7L18 12"
+                      stroke="#5aa02c"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 </span>
               )}
             </React.Fragment>

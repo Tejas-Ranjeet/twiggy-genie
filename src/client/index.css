@@ -532,7 +532,7 @@ button {
 .how-sub-line::before,
 .how-sub-line::after {
   content: '';
-  width: 44px;
+  width: 64px;
   height: 1.5px;
   background: #b7d698;
   border-radius: 2px;
@@ -542,7 +542,7 @@ button {
   display: grid;
   grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr auto 1fr;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 @media (max-width: 960px) {
@@ -557,36 +557,44 @@ button {
 
 .how-step-card {
   position: relative;
-  background: #fcfefb;
+  background: #ffffff;
   border: 1px solid #e6eee0;
-  border-radius: 18px;
-  padding: 26px 16px 22px;
+  border-radius: 20px;
+  padding: 28px 16px 22px;
   text-align: center;
-  box-shadow: 0 8px 24px rgba(22, 27, 19, 0.04);
+  box-shadow: 0 10px 28px rgba(22, 27, 19, 0.05);
   height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
+  transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
+}
+
+.how-step-card:hover {
+  transform: translateY(-3px);
+  border-color: #cbe2b5;
+  box-shadow: 0 14px 32px rgba(79, 143, 41, 0.09);
 }
 
 .step-num-badge {
   position: absolute;
   top: 12px;
   left: 12px;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: #c8eba1;
-  color: #2f6114;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #4f8f29;
+  color: #ffffff;
   font-size: 11px;
   font-weight: 800;
+  letter-spacing: 0.02em;
 }
 
 .how-step-card img {
-  height: 92px;
+  height: 94px;
   width: auto;
   max-width: 100%;
   object-fit: contain;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .how-step-card h4 {
@@ -606,10 +614,7 @@ button {
 .step-dotted-arrow {
   display: inline-flex;
   align-items: center;
-  color: #6ea644;
-  font-weight: 700;
-  font-size: 16px;
-  letter-spacing: 1px;
+  justify-content: center;
 }
 
 .step-box {
