@@ -206,6 +206,18 @@ function FormattedMessage({ content }: { content: string }) {
       continue;
     }
 
+    // Headings (#, ##, ###)
+    const headingMatch = line.match(/^#{1,3}\s+(.+)$/);
+    if (headingMatch) {
+      blocks.push(
+        <div key={`h_${blocks.length}`} style={{ fontWeight: 700, fontSize: 14.5, color: '#161b13', marginTop: 2 }}>
+          {renderInlineMarkdown(headingMatch[1])}
+        </div>
+      );
+      i++;
+      continue;
+    }
+
     // Bullet list
     if (/^[-•*]\s+/.test(line)) {
       const items: string[] = [];
