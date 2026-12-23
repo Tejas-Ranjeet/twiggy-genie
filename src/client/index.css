@@ -522,102 +522,206 @@ button {
   margin: 0 0 32px;
 }
 
-/* 5-Step Flow */
-.how-sub-line {
+/* 5-Step Winding Road Flow */
+.how-showcase-wrap {
+  position: relative;
+  overflow: hidden;
+  background: #fdf7e9;
+  padding: 72px 34px;
+}
+
+.how-showcase-grid {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 0.36fr 0.64fr;
+  gap: 36px;
+  align-items: center;
+}
+
+.how-pill-badge {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
-  font-size: 14px;
-  color: var(--text-secondary);
-  margin: 10px 0 34px;
+  gap: 7px;
+  padding: 5px 13px 5px 6px;
+  border-radius: 999px;
+  background: #e2f2c8;
+  color: #3a7316;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 18px;
 }
 
-.how-sub-line::before,
-.how-sub-line::after {
-  content: '';
-  width: 64px;
-  height: 1.5px;
-  background: #b7d698;
-  border-radius: 2px;
+.how-pill-badge-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #539724;
+  color: #ffffff;
+  display: inline-grid;
+  place-items: center;
 }
 
-.steps-5 {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr auto 1fr;
-  align-items: center;
-  gap: 10px;
+.how-big-title {
+  font-size: clamp(34px, 4vw, 48px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #1c2219;
+  margin: 0 0 18px;
 }
 
-@media (max-width: 960px) {
-  .steps-5 {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-  }
-  .step-dotted-arrow {
-    display: none;
-  }
+.how-title-rule {
+  width: 72px;
+  height: 2.5px;
+  background: #4f8f29;
+  border-radius: 999px;
+  margin: 0 0 18px;
 }
 
-.how-step-card {
+.how-left-sub {
+  font-size: 15px;
+  color: #545d4e;
+  line-height: 1.6;
+  max-width: 270px;
+  margin: 0;
+}
+
+.how-road-wrap {
   position: relative;
-  background: #ffffff;
-  border: 1px solid #e6eee0;
-  border-radius: 20px;
-  padding: 28px 16px 22px;
-  text-align: center;
-  box-shadow: 0 10px 28px rgba(22, 27, 19, 0.05);
-  height: 100%;
   display: flex;
   flex-direction: column;
+  gap: 18px;
+  padding-left: 62px;
+}
+
+.how-road-svg {
+  position: absolute;
+  left: 0;
+  top: 26px;
+  bottom: 26px;
+  width: 112px;
+  height: calc(100% - 52px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.how-road-row {
+  position: relative;
+  display: flex;
   align-items: center;
+}
+
+.how-road-row.staggered {
+  margin-left: 44px;
+}
+
+.how-pin {
+  position: absolute;
+  left: -58px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 34px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 4px 8px rgba(62, 124, 24, 0.25));
+}
+
+.how-pill-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 590px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid #e7ece0;
+  border-radius: 999px;
+  padding: 13px 26px 13px 15px;
+  box-shadow: 0 10px 26px rgba(24, 32, 18, 0.05);
   transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
 }
 
-.how-step-card:hover {
-  transform: translateY(-3px);
+.how-pill-card:hover {
+  transform: translateY(-2px);
   border-color: #cbe2b5;
-  box-shadow: 0 14px 32px rgba(79, 143, 41, 0.09);
+  box-shadow: 0 14px 30px rgba(79, 143, 41, 0.1);
 }
 
-.step-num-badge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: #4f8f29;
-  color: #ffffff;
-  font-size: 11px;
+.how-card-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: #eef6e3;
+  color: #4f8f29;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.how-card-num {
+  padding: 5px 11px;
+  border-radius: 10px;
+  background: #dcf0c2;
+  color: #3c7516;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.02em;
+  flex-shrink: 0;
 }
 
-.how-step-card img {
-  height: 94px;
-  width: auto;
-  max-width: 100%;
-  object-fit: contain;
-  margin-bottom: 14px;
-}
-
-.how-step-card h4 {
-  margin: 0 0 6px;
-  font-size: 15.5px;
+.how-card-body h4 {
+  margin: 0 0 2px;
+  font-size: 16.5px;
   font-weight: 800;
-  color: var(--text);
+  color: #161b13;
 }
 
-.how-step-card p {
+.how-card-body p {
   margin: 0;
-  font-size: 12.2px;
-  color: var(--muted);
-  line-height: 1.5;
+  font-size: 12.8px;
+  color: #545d4e;
+  line-height: 1.45;
 }
 
-.step-dotted-arrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+@media (max-width: 960px) {
+  .how-showcase-wrap {
+    padding: 48px 20px;
+  }
+  .how-showcase-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .how-left-sub {
+    max-width: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .how-road-wrap {
+    padding-left: 0;
+  }
+  .how-road-svg,
+  .how-pin {
+    display: none;
+  }
+  .how-road-row.staggered {
+    margin-left: 0;
+  }
+  .how-pill-card {
+    border-radius: 22px;
+    padding: 14px 16px;
+  }
+  .how-card-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+  }
 }
 
 .step-box {

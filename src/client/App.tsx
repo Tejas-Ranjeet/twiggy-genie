@@ -1930,94 +1930,140 @@ function LandingView({
       </div>
 
       {/* How Twiggy Genie Works */}
-      <section id="how-it-works" className="tg-section tg-section-center">
-        <h2 className="tg-h2" style={{ fontSize: 36, display: 'inline-flex', alignItems: 'flex-start', justifyContent: 'center', gap: 4 }}>
-          <span>
-            How{' '}
-            <span style={{ color: '#4f8f29', fontStyle: 'normal', position: 'relative', display: 'inline-block' }}>
-              Twiggy{' '}
-              <span style={{ position: 'relative', display: 'inline-block' }}>
-                Genie
-                <svg viewBox="0 0 110 12" fill="none" style={{ position: 'absolute', left: -2, right: -2, bottom: -6, width: '104%', height: 10 }}>
-                  <path d="M2 9C32 2 78 2 108 7" stroke="#6ea644" strokeWidth="3.2" strokeLinecap="round" />
+      <section id="how-it-works" className="how-showcase-wrap">
+        {/* Soft corner pastel green waves */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 700"
+          preserveAspectRatio="none"
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 0 }}
+        >
+          <path d="M1120 0 C1230 90 1320 120 1440 90 L1440 0 Z" fill="#cde8ab" opacity="0.55" />
+          <path d="M0 540 C160 560 280 650 420 700 L0 700 Z" fill="#cde8ab" opacity="0.55" />
+          <path d="M1240 700 C1310 610 1360 560 1440 530 L1440 700 Z" fill="#cde8ab" opacity="0.45" />
+        </svg>
+
+        <div className="how-showcase-grid">
+          {/* Left Column */}
+          <div>
+            <div className="how-pill-badge">
+              <span className="how-pill-badge-dot" aria-hidden="true">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
                 </svg>
               </span>
-            </span>{' '}
-            Works
-          </span>
-          <svg width="24" height="24" viewBox="0 0 26 26" fill="none" style={{ marginTop: -8 }}>
-            <path d="M5 10L2 4M13 8L15 2M19 14L25 11" stroke="#4f8f29" strokeWidth="2.4" strokeLinecap="round" />
-          </svg>
-        </h2>
+              How It Works
+            </div>
 
-        <div>
-          <span className="how-sub-line">
-            From a simple message to real food at your door — in 5 smart steps.
-          </span>
-        </div>
+            <h2 className="how-big-title">
+              How
+              <br />
+              <span style={{ color: '#4f8f29', position: 'relative', display: 'inline-block' }}>
+                Twiggy Genie
+                <svg
+                  aria-hidden="true"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 26 26"
+                  fill="none"
+                  style={{ position: 'absolute', right: -16, top: -12 }}
+                >
+                  <path d="M5 12L2 5M13 9L15 2M19 15L25 12" stroke="#4f8f29" strokeWidth="2.4" strokeLinecap="round" />
+                </svg>
+              </span>
+              <br />
+              Works
+            </h2>
 
-        <div className="steps-5">
-          {[
-            {
-              num: '01',
-              img: '/images/mascot/step-01.png',
-              title: 'Tell Genie',
-              desc: 'Tell Genie what you want in natural language.',
-            },
-            {
-              num: '02',
-              img: '/images/mascot/step-02.png',
-              title: 'Genie Understands',
-              desc: 'Understands your intent and checks your profile (diet, allergies, budget).',
-            },
-            {
-              num: '03',
-              img: '/images/mascot/step-03.png',
-              title: 'Finds Your Food',
-              desc: 'Searches restaurants, gets menus, and prepares the best options for you using MCP tools.',
-            },
-            {
-              num: '04',
-              img: '/images/mascot/step-04.png',
-              title: 'Smart Safety Checks',
-              desc: 'Ensures no allergens, respects your diet, and checks budget limits before ordering.',
-            },
-            {
-              num: '05',
-              img: '/images/mascot/step-05.png',
-              title: 'Confirm & Track',
-              desc: 'You confirm, we place the order, and you track it live till delivery.',
-            },
-          ].map((s, idx) => (
-            <React.Fragment key={s.num}>
-              <div className="how-step-card">
-                <span className="step-num-badge">{s.num}</span>
-                <img src={s.img} alt={s.title} />
-                <h4>{s.title}</h4>
-                <p>{s.desc}</p>
-              </div>
-              {idx < 4 && (
-                <span className="step-dotted-arrow" aria-hidden="true">
-                  <svg width="26" height="14" viewBox="0 0 26 14" fill="none">
+            <div className="how-title-rule" />
+
+            <p className="how-left-sub">
+              From a simple message to real food at your door — in 5 smart steps.
+            </p>
+          </div>
+
+          {/* Right Column: Winding Path + 5 Pill Cards */}
+          <div className="how-road-wrap">
+            <svg
+              aria-hidden="true"
+              className="how-road-svg"
+              viewBox="0 0 112 500"
+              preserveAspectRatio="none"
+              fill="none"
+            >
+              <path
+                d="M18 28 C18 75, 62 85, 62 135 C62 185, 18 195, 18 250 C18 305, 62 315, 62 365 C62 415, 18 425, 18 474"
+                stroke="#d6ecc0"
+                strokeWidth="22"
+                strokeLinecap="round"
+              />
+              <path
+                d="M18 28 C18 75, 62 85, 62 135 C62 185, 18 195, 18 250 C18 305, 62 315, 62 365 C62 415, 18 425, 18 474"
+                stroke="#4f8f29"
+                strokeWidth="2.4"
+                strokeDasharray="6 6"
+                strokeLinecap="round"
+              />
+            </svg>
+
+            {[
+              {
+                num: '01',
+                icon: <MessageSquare size={26} strokeWidth={2} />,
+                title: 'Tell Genie',
+                desc: 'Tell Genie what you want in natural language.',
+                staggered: false,
+              },
+              {
+                num: '02',
+                icon: <SlidersHorizontal size={26} strokeWidth={2} />,
+                title: 'Genie Understands',
+                desc: 'Understands your intent and checks your profile (diet, allergies, budget).',
+                staggered: true,
+              },
+              {
+                num: '03',
+                icon: <Store size={26} strokeWidth={2} />,
+                title: 'Finds Your Food',
+                desc: 'Searches nearby restaurants, gets menus, and prepares the best options using MCP tools.',
+                staggered: false,
+              },
+              {
+                num: '04',
+                icon: <ShieldCheck size={26} strokeWidth={2} />,
+                title: 'Smart Safety Checks',
+                desc: 'Ensures no allergens, respects your diet, and checks budget limits before ordering.',
+                staggered: true,
+              },
+              {
+                num: '05',
+                icon: <Bike size={26} strokeWidth={2} />,
+                title: 'Confirm & Track',
+                desc: 'You confirm, we place the order, and you track it live till delivery.',
+                staggered: false,
+              },
+            ].map((s) => (
+              <div key={s.num} className={`how-road-row${s.staggered ? ' staggered' : ''}`}>
+                <span className="how-pin" aria-hidden="true">
+                  <svg width="26" height="32" viewBox="0 0 28 34" fill="none">
                     <path
-                      d="M1 7H22"
-                      stroke="#5aa02c"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeDasharray="3.5 3.5"
+                      d="M14 1C7.37 1 2 6.37 2 13c0 8.25 12 20 12 20s12-11.75 12-20c0-6.63-5.37-12-12-12z"
+                      fill="#4f8f29"
                     />
-                    <path
-                      d="M18 2L24 7L18 12"
-                      stroke="#5aa02c"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
+                    <circle cx="14" cy="13" r="4.5" fill="#ffffff" />
                   </svg>
                 </span>
-              )}
-            </React.Fragment>
-          ))}
+                <div className="how-pill-card">
+                  <div className="how-card-icon">{s.icon}</div>
+                  <span className="how-card-num">{s.num}</span>
+                  <div className="how-card-body">
+                    <h4>{s.title}</h4>
+                    <p>{s.desc}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
