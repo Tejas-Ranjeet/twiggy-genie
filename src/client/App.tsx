@@ -1826,7 +1826,7 @@ function LandingView({
         </nav>
 
         <section id="home" className="tg-hero">
-          <div>
+          <div style={{ maxWidth: 520 }}>
             <h1 className="hero-brand-title" style={{ display: 'inline-flex', alignItems: 'flex-start', gap: 6 }}>
               <span>
                 Twiggy <span style={{ color: '#4f8f29' }}>Genie</span>
@@ -1864,7 +1864,7 @@ function LandingView({
                 onClick={() => launchDemo()}
                 disabled={loading}
               >
-                {signedInUser ? 'Open Genie Chat' : loading ? 'Opening...' : 'Try Genie Now'}{' '}
+                {signedInUser ? 'Open Genie Chat' : loading ? 'Opening...' : 'Open Genie Chat'}{' '}
                 <ArrowRight size={16} />
               </button>
               <button className="btn btn-lg" onClick={() => setShowMcpModal(true)}>
@@ -1873,202 +1873,7 @@ function LandingView({
             </div>
           </div>
 
-          <div className="mockup-window">
-            <div className="mockup-header">
-              <img
-                src={MASCOT.happy}
-                alt="Twiggy Genie"
-                className="mascot-avatar-sm"
-              />
-              <div>
-                <div style={{ fontWeight: 700, fontSize: 13 }}>Twiggy Genie</div>
-                <div style={{ fontSize: 11, color: '#4f8f29', fontWeight: 600 }}>● AI Food Agent</div>
-              </div>
-            </div>
-
-            <div className="mockup-body">
-              <div className="mockup-chat">
-                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'flex-end', gap: 6 }}>
-                  <div className="mock-user-msg">
-                    Order something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm
-                    vegetarian.
-                  </div>
-                  <div
-                    style={{
-                      width: 22,
-                      height: 22,
-                      borderRadius: 999,
-                      background: '#4f8f29',
-                      color: '#fff',
-                      display: 'grid',
-                      placeItems: 'center',
-                      flexShrink: 0,
-                    }}
-                  >
-                    <User size={12} />
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 6 }}>
-                  <div
-                    style={{
-                      width: 22,
-                      height: 22,
-                      borderRadius: 999,
-                      background: '#4f8f29',
-                      color: '#fff',
-                      display: 'grid',
-                      placeItems: 'center',
-                      flexShrink: 0,
-                    }}
-                  >
-                    <Sparkles size={11} />
-                  </div>
-                  <div className="mock-bot-msg">
-                    <div style={{ fontWeight: 700, color: '#161b13', marginBottom: 4 }}>
-                      Found great options for you!
-                    </div>
-                    I've picked 2 vegetarian dishes under ₹300, no peanuts, and can be delivered in
-                    ~28 mins. Would you like to add these to your cart?
-                  </div>
-                </div>
-
-                <div className="mock-dish-row">
-                  <img src="/images/dish-dosa.jpg" alt="Paneer Tikka Bowl" />
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 700, fontSize: 12 }}>Paneer Tikka Bowl</div>
-                    <div style={{ fontSize: 10.5, color: '#6e7867' }}>
-                      Punjabi · Veg · Medium Spicy
-                    </div>
-                  </div>
-                  <strong style={{ fontSize: 12 }}>₹249</strong>
-                  <span className="mock-check-box">
-                    <Check size={11} strokeWidth={3} />
-                  </span>
-                </div>
-
-                <div className="mock-dish-row">
-                  <img src="/images/dish-biryani.jpg" alt="Veg Hakka Noodles" />
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 700, fontSize: 12 }}>Veg Hakka Noodles</div>
-                    <div style={{ fontSize: 10.5, color: '#6e7867' }}>Chinese · Veg · Spicy</div>
-                  </div>
-                  <strong style={{ fontSize: 12 }}>₹199</strong>
-                  <span className="mock-check-box">
-                    <Check size={11} strokeWidth={3} />
-                  </span>
-                </div>
-
-                <div className="mockup-actions">
-                  <button
-                    className="btn"
-                    style={{ padding: '5px 10px', fontSize: 11 }}
-                    onClick={() => launchDemo()}
-                  >
-                    <Pencil size={11} /> Edit
-                  </button>
-                  <button
-                    className="btn"
-                    style={{ padding: '5px 10px', fontSize: 11 }}
-                    onClick={() => launchDemo()}
-                  >
-                    <ShoppingBag size={11} /> View Cart (2)
-                  </button>
-                  <button
-                    className="btn btn-glossy"
-                    style={{ padding: '5px 12px', fontSize: 11, marginLeft: 'auto' }}
-                    onClick={() =>
-                      launchDemo(
-                        'Order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian'
-                      )
-                    }
-                  >
-                    Place Order
-                  </button>
-                </div>
-              </div>
-
-              <div className="mockup-cart">
-                <div>
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      fontWeight: 700,
-                      marginBottom: 10,
-                      paddingBottom: 6,
-                      borderBottom: '1px solid #e1e8d8',
-                    }}
-                  >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                      <ShoppingBag size={12} color="#4f8f29" /> Your Cart (2)
-                    </span>
-                    <Trash2 size={12} color="#6e7867" />
-                  </div>
-
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <img
-                        src="/images/dish-dosa.jpg"
-                        alt=""
-                        style={{ width: 28, height: 28, borderRadius: 6, objectFit: 'cover' }}
-                      />
-                      <div style={{ flex: 1 }}>
-                        <div style={{ fontWeight: 700, fontSize: 10.5 }}>Paneer Tikka Bowl</div>
-                        <div style={{ color: '#6e7867', fontSize: 9.5 }}>₹249 × 1</div>
-                      </div>
-                      <span className="mock-qty-stepper">− 1 +</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <img
-                        src="/images/dish-biryani.jpg"
-                        alt=""
-                        style={{ width: 28, height: 28, borderRadius: 6, objectFit: 'cover' }}
-                      />
-                      <div style={{ flex: 1 }}>
-                        <div style={{ fontWeight: 700, fontSize: 10.5 }}>Veg Hakka Noodles</div>
-                        <div style={{ color: '#6e7867', fontSize: 9.5 }}>₹199 × 1</div>
-                      </div>
-                      <span className="mock-qty-stepper">− 1 +</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <div
-                    style={{
-                      borderTop: '1px solid #e1e8d8',
-                      paddingTop: 8,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 4,
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#6e7867' }}>
-                      <span>Subtotal</span>
-                      <span>₹448</span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#6e7867' }}>
-                      <span>Delivery</span>
-                      <span>₹40</span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: 12.5 }}>
-                      <span>Total</span>
-                      <span>₹488</span>
-                    </div>
-                  </div>
-                  <button
-                    className="btn btn-glossy"
-                    style={{ width: '100%', marginTop: 10, padding: '7px', fontSize: 11.5 }}
-                    onClick={() => launchDemo()}
-                  >
-                    Place Order
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <div aria-hidden="true" />
         </section>
       </div>
 

@@ -169,10 +169,7 @@ button {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background:
-    radial-gradient(ellipse 46% 62% at 86% 42%, rgba(206, 230, 178, 0.55) 0%, rgba(235, 245, 224, 0.25) 55%, transparent 75%),
-    radial-gradient(ellipse 35% 45% at 10% 80%, rgba(223, 238, 204, 0.4) 0%, transparent 70%),
-    linear-gradient(180deg, #f8fbf4 0%, #ffffff 100%);
+  background: #f9fcf6 url('/images/hero-feast-bg.jpg') right center / cover no-repeat;
   border-bottom: 1px solid var(--border);
 }
 
@@ -232,16 +229,22 @@ button {
   width: 100%;
   max-width: 1320px;
   margin: auto;
-  padding: 20px 34px 48px;
+  padding: 28px 44px 56px;
   display: grid;
-  grid-template-columns: 0.95fr 1.15fr;
+  grid-template-columns: 0.92fr 1.08fr;
   gap: 44px;
   align-items: center;
 }
 
 @media (max-width: 960px) {
+  .tg-hero-bg {
+    background:
+      linear-gradient(180deg, rgba(249, 252, 246, 0.92) 0%, rgba(249, 252, 246, 0.85) 100%),
+      url('/images/hero-feast-bg.jpg') right bottom / cover no-repeat;
+  }
   .tg-hero {
     grid-template-columns: 1fr;
+    padding: 24px 22px 44px;
   }
 }
 
