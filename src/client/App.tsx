@@ -326,8 +326,6 @@ export default function App() {
   const [sideTab, setSideTab] = useState<'cart' | 'orders'>('cart');
   const [orderFilter, setOrderFilter] = useState<'ALL' | 'ACTIVE' | 'DELIVERED' | 'CANCELLED'>('ALL');
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
-  const [sidebarWidth, setSidebarWidth] = useState(236);
-  const [resizingSidebar, setResizingSidebar] = useState(false);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [voiceTts, setVoiceTts] = useState(false);
@@ -383,34 +381,6 @@ export default function App() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
-
-  const startSidebarResize = (e: React.MouseEvent) => {
-    e.preventDefault();
-    const startX = e.clientX;
-    let moved = false;
-    setResizingSidebar(true);
-    const onMove = (ev: MouseEvent) => {
-      if (Math.abs(ev.clientX - startX) > 4) moved = true;
-      if (!moved) return;
-      const next = ev.clientX - 10;
-      if (next < 120) {
-        setSidebarExpanded(false);
-      } else {
-        setSidebarExpanded(true);
-        setSidebarWidth(Math.min(340, Math.max(185, next)));
-      }
-    };
-    const onUp = () => {
-      setResizingSidebar(false);
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('mouseup', onUp);
-      if (!moved) {
-        setSidebarExpanded((v) => !v);
-      }
-    };
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
-  };
 
   useEffect(() => {
     const token = getStoredToken();
@@ -722,15 +692,15 @@ export default function App() {
   return (
     <>
       <div
-        className={`ws-shell ${sidebarExpanded ? 'sidebar-expanded' : ''} ${resizingSidebar ? 'resizing' : ''}`}
-        style={{ ['--ws-sidebar-width' as any]: sidebarExpanded ? `${sidebarWidth}px` : '76px' }}
+        className={`ws-shell ${sidebarExpanded ? 'sidebar-expanded' : ''}`}
+        style={{ ['--ws-sidebar-width' as any]: sidebarExpanded ? '236px' : '76px' }}
       >
-      {/* Left Expandable & Resizable Light Sidebar */}
+      {/* Left Fixed-Size Expandable Sidebar */}
       <aside className="ws-rail">
         <div
           className="ws-rail-resizer"
-          onMouseDown={startSidebarResize}
-          title="Drag to resize or collapse sidebar"
+          onClick={() => setSidebarExpanded((v) => !v)}
+          title={sidebarExpanded ? 'Click to collapse sidebar' : 'Click to expand sidebar'}
         />
         <div className="ws-rail-top">
           {sidebarExpanded ? (
