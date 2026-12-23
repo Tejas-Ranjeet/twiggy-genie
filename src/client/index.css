@@ -1564,7 +1564,7 @@ button {
   min-height: 0;
   min-width: 0;
   overflow: hidden;
-  background: #ffffff;
+  background: #ffffff url('/images/right-sidebar-bg.jpg') center / cover no-repeat;
   border-radius: 20px;
   border: 1px solid var(--border);
   box-shadow: 0 4px 18px rgba(22, 27, 19, 0.04);
