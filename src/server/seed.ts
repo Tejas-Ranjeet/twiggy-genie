@@ -31,11 +31,17 @@ interface RawDish {
   rating: number;
 }
 
-export function seedDatabase(db: DatabaseSync, datasetDir?: string): { restaurants: number; dishes: number } {
+export interface SeedSummary {
+  restaurants: number;
+  dishes: number;
+  validation_errors: string[];
+}
+
+export function seedDatabase(db: DatabaseSync, datasetDir?: string): SeedSummary {
   const existing = db.prepare('SELECT COUNT(*) as cnt FROM restaurants').get() as { cnt: number };
   if (existing.cnt > 0) {
     const dishCnt = (db.prepare('SELECT COUNT(*) as cnt FROM dishes').get() as { cnt: number }).cnt;
-    return { restaurants: existing.cnt, dishes: dishCnt };
+    return { restaurants: existing.cnt, dishes: dishCnt, validation_errors: [] };
   }
 
   const baseDir = datasetDir || path.resolve(process.cwd(), 'dataset', 'twiggy_genie_v1');
@@ -45,6 +51,59 @@ export function seedDatabase(db: DatabaseSync, datasetDir?: string): { restauran
   const dishesRaw: RawDish[] = JSON.parse(
     fs.readFileSync(path.join(baseDir, 'dishes.json'), 'utf-8')
   );
+
+  const validationErrors: string[] = [];
+  const seenRestIds = new Set<string>();
+  const seenDishIds = new Set<string>();
+  const validVegTypes = new Set(['veg', 'egg', 'nonveg']);
+
+  const validRestaurants: RawRestaurant[] = [];
+  for (const r of restaurantsRaw) {
+    if (!r.id || !r.name || !r.city || !r.cuisine) {
+      validationErrors.push(`Invalid restaurant record missing required fields: ${JSON.stringify(r)}`);
+      continue;
+    }
+    if (seenRestIds.has(r.id)) {
+      validationErrors.push(`Duplicate restaurant ID: ${r.id}`);
+      continue;
+    }
+    if (typeof r.rating !== 'number' || r.rating < 0 || r.rating > 5) {
+      validationErrors.push(`Invalid rating (${r.rating}) on restaurant ${r.id}`);
+      continue;
+    }
+    seenRestIds.add(r.id);
+    validRestaurants.push(r);
+  }
+
+  const validDishes: RawDish[] = [];
+  for (const d of dishesRaw) {
+    if (!d.id || !d.restaurant_id || !d.name) {
+      validationErrors.push(`Invalid dish record missing required fields: ${JSON.stringify(d)}`);
+      continue;
+    }
+    if (seenDishIds.has(d.id)) {
+      validationErrors.push(`Duplicate dish ID: ${d.id}`);
+      continue;
+    }
+    if (!seenRestIds.has(d.restaurant_id)) {
+      validationErrors.push(`Dish ${d.id} references missing restaurant ${d.restaurant_id}`);
+      continue;
+    }
+    if (!validVegTypes.has(d.veg_type)) {
+      validationErrors.push(`Dish ${d.id} has invalid veg_type: ${d.veg_type}`);
+      continue;
+    }
+    if (typeof d.price !== 'number' || d.price <= 0) {
+      validationErrors.push(`Dish ${d.id} has invalid price: ${d.price}`);
+      continue;
+    }
+    seenDishIds.add(d.id);
+    validDishes.push(d);
+  }
+
+  if (validationErrors.length > 0) {
+    console.warn(`[Seed Validation] ${validationErrors.length} issue(s):`, validationErrors.slice(0, 10));
+  }
 
   const insertRest = db.prepare(`
     INSERT INTO restaurants (id, name, city, cuisine, description, lat, lng, rating, open_hours, is_open, price_band)
@@ -58,7 +117,7 @@ export function seedDatabase(db: DatabaseSync, datasetDir?: string): { restauran
 
   db.exec('BEGIN');
   try {
-    for (const r of restaurantsRaw) {
+    for (const r of validRestaurants) {
       insertRest.run(
         r.id,
         r.name,
@@ -74,7 +133,7 @@ export function seedDatabase(db: DatabaseSync, datasetDir?: string): { restauran
       );
     }
 
-    for (const d of dishesRaw) {
+    for (const d of validDishes) {
       insertDish.run(
         d.id,
         d.restaurant_id,
@@ -82,7 +141,7 @@ export function seedDatabase(db: DatabaseSync, datasetDir?: string): { restauran
         d.veg_type,
         d.jain_friendly ? 1 : 0,
         d.spice_level,
-        JSON.stringify(d.allergens || []),
+        JSON.stringify(Array.isArray(d.allergens) ? d.allergens : []),
         d.price,
         d.prep_minutes,
         d.rating
@@ -119,5 +178,9 @@ export function seedDatabase(db: DatabaseSync, datasetDir?: string): { restauran
     throw err;
   }
 
-  return { restaurants: restaurantsRaw.length, dishes: dishesRaw.length };
+  return {
+    restaurants: validRestaurants.length,
+    dishes: validDishes.length,
+    validation_errors: validationErrors,
+  };
 }

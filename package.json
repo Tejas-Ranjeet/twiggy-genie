@@ -9,6 +9,7 @@
     "build:client": "vite build",
     "build:server": "tsc -p tsconfig.server.json",
     "build": "npm run build:client && npm run build:server",
+    "db:seed": "tsx src/server/seed-cli.ts",
     "start": "node dist/server/index.js",
     "test": "vitest run",
     "eval": "tsx src/eval/run-eval.ts"

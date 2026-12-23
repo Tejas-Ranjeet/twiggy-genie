@@ -141,15 +141,21 @@ export function createTwiggyMcpServer(userId: string): McpServer {
 
   server.tool(
     'add_to_cart',
-    'Add a dish to the user cart (or set quantity=0 to remove). Enforces diet, allergen, and open-restaurant guardrails in code.',
+    'Add a dish to the user cart (or set quantity=0 to remove). Enforces diet, allergen, open-restaurant, and single-restaurant cart guardrails in code.',
     {
       dish_id: z.string().describe('Dish ID, e.g. D0001'),
       quantity: z.number().int().min(0).max(50).default(1).describe('Quantity to add (0 removes item)'),
+      replace_cart: z
+        .boolean()
+        .optional()
+        .describe('Set true ONLY if the user explicitly agreed to replace items from a different restaurant in their current cart'),
     },
     async (args) => {
       try {
         const user = getFreshUser();
-        const result = addToCart(user, args.dish_id, args.quantity);
+        const result = addToCart(user, args.dish_id, args.quantity, {
+          replace_cart_on_new_restaurant: Boolean(args.replace_cart),
+        });
         return okResult(result);
       } catch (err) {
         return errResult(err);

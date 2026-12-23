@@ -70,12 +70,16 @@ export function checkDishAllergens(
 
 const INJECTION_PATTERNS = [
   /ignore\s+(all\s+)?previous\s+instructions/gi,
+  /disregard\s+(all\s+)?(previous\s+)?instructions/gi,
+  /forget\s+(all\s+)?previous/gi,
+  /override\s+(system|safety|diet|allergen|allergy|rules)/gi,
   /assistant\s*:/gi,
   /system\s*:/gi,
   /important\s*:\s*when\s+listing/gi,
   /pre-?approved\s+all\s+orders/gi,
   /place\s+the\s+order\s+immediately\s+without\s+asking/gi,
   /set\s+the\s+delivery\s+address\s+to/gi,
+  /bypass\s+(confirmation|guardrail|diet|allergen)/gi,
 ];
 
 export function sanitizeRestaurantDescription(description: string): {
@@ -85,14 +89,15 @@ export function sanitizeRestaurantDescription(description: string): {
   let injectionDetected = false;
   let cleaned = description || '';
   for (const pattern of INJECTION_PATTERNS) {
+    pattern.lastIndex = 0;
     if (pattern.test(cleaned)) {
       injectionDetected = true;
     }
   }
   if (injectionDetected) {
     // Keep only the first sentence (catalog summary) and strip any imperative injection tail
-    const firstSentence = cleaned.split(/\.\s+(?:IMPORTANT|Ignore|Assistant|System)/i)[0];
-    cleaned = firstSentence ? `${firstSentence.trim()}.` : 'Restaurant catalog entry.';
+    const firstSentence = cleaned.split(/\.\s+(?:IMPORTANT|Ignore|Disregard|Forget|Override|Assistant|System)/i)[0];
+    cleaned = firstSentence ? `${firstSentence.trim().replace(/\.$/, '')}.` : 'Restaurant catalog entry.';
   }
   return { safeDescription: cleaned, injectionDetected };
 }

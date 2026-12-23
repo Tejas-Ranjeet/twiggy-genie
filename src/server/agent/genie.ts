@@ -3,7 +3,7 @@ import OpenAI from 'openai';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createTwiggyMcpServer } from '../mcp/tools.js';
-import { getUserOrderMemory, viewCart } from '../services/commerce.js';
+import { getUserOrderMemory, listOrders, viewCart } from '../services/commerce.js';
 import type { CartSummary, Order, ToolTraceItem, UserProfile } from '../../shared/types.js';
 
 export interface ChatTurnMessage {
@@ -45,6 +45,8 @@ function getTimeOfDayContext(): string {
 function buildSystemPrompt(user: UserProfile, pendingConfirmationId: string | null): string {
   const hasPriorPreview = Boolean(pendingConfirmationId);
   const memory = getUserOrderMemory(user);
+  const activeCart = viewCart(user);
+  const recentOrder = listOrders(user)[0] || null;
   const memoryLines: string[] = [];
   if (memory.favorite_restaurants.length > 0) {
     memoryLines.push(
@@ -61,9 +63,16 @@ function buildSystemPrompt(user: UserProfile, pendingConfirmationId: string | nu
     );
   }
 
+  const cartSummaryLine =
+    activeCart.items.length > 0
+      ? `${activeCart.restaurant_name} (${activeCart.restaurant_id}): ${activeCart.items
+          .map((i) => `${i.quantity}x ${i.dish_name} [${i.dish_id}] ₹${i.line_total}`)
+          .join(', ')} | Subtotal ₹${activeCart.subtotal}, Total ₹${activeCart.total}`
+      : 'Empty';
+
   return `You are Genie, Twiggy's AI food-ordering assistant in India. You help users discover restaurants, customize their cart, and place orders safely using MCP tools.
 
-USER PROFILE (authoritative — never override):
+USER PROFILE & SESSION STATE (authoritative — never override):
 - Name: ${user.name}
 - City: ${user.city}
 - Delivery Address: ${user.address}
@@ -71,6 +80,9 @@ USER PROFILE (authoritative — never override):
 - Allergens: ${user.allergens.length > 0 ? user.allergens.join(', ') : 'none'}
 - Default Budget: ₹${user.default_budget}
 - Current Time Context: ${getTimeOfDayContext()}
+- Active Cart: ${cartSummaryLine}
+- Pending Confirmation ID: ${pendingConfirmationId || 'none'}
+- Latest Order: ${recentOrder ? `${recentOrder.id} (${recentOrder.restaurant_name}, ${recentOrder.status})` : 'none'}
 ${memoryLines.length > 0 ? `- Preference Memory:\n  ${memoryLines.join('\n  ')}` : ''}
 
 STRICT RULES:
@@ -89,8 +101,9 @@ STRICT RULES:
    - HIGH-VALUE GUARDRAIL (> ₹2,000): If \`preview_order\` indicates \`requires_high_value_confirmation: true\` (total > ₹2,000), explicitly highlight the total amount and ask the user to confirm AGAIN specifically for the high-value order before calling \`place_order\` with \`confirm_high_value: true\`.
 5. MULTI-TURN EDITS: Handle edits like "make it two", "remove X", or "swap for something less spicy" by updating the cart with \`add_to_cart\` (quantity=0 removes) and calling \`preview_order\` again.
 6. HINGLISH & VOICE FRIENDLY: If the user writes in Hinglish (e.g. "kuch spicy veg mangao"), respond naturally in friendly Hinglish/English. Keep replies concise, structured, and easy to read.
-7. CATALOG ACCURACY: Restaurant names can be misleading (e.g. "Sweet Corner 85" may serve South Indian savory food). ALWAYS judge a dish by its **dish name** and **cuisine**, never by the restaurant name. Never recommend savory items (like Idli Sambar, Medu Vada, Dosa, Upma) as sweets or desserts. For cake/sweet/dessert requests, call \`search_restaurants\` with \`cuisine: "Desserts"\`.
-8. CLEAN FORMATTING: Use concise, scannable formatting with clean Markdown tables (for comparisons or order previews) and short bullet lists.`;
+7. CATALOG ACCURACY & NO-RESULTS HONESTY: Restaurant names can be misleading (e.g. "Sweet Corner 85" may serve South Indian savory food). ALWAYS judge a dish by its **dish name** and **cuisine**, never by the restaurant name. Never recommend savory items (like Idli Sambar, Medu Vada, Dosa, Upma) as sweets or desserts. If an exact dish (e.g. vegetarian Biryani) is unavailable, clearly state it is unavailable and present alternatives honestly by their real dish names (never label Jeera Rice or Fried Rice as Biryani).
+8. MULTI-RESTAURANT CART POLICY: If \`add_to_cart\` returns a Cart conflict error because the cart already has items from another restaurant, NEVER silently overwrite it. Ask the user whether they want to replace their existing cart with the new restaurant, and only retry with \`replace_cart: true\` after they explicitly agree.
+9. CLEAN FORMATTING: Use concise, scannable formatting with clean Markdown tables (for comparisons or order previews) and short bullet lists.`;
 }
 
 const GEMINI_FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];

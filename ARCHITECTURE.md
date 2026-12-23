@@ -37,10 +37,12 @@ Prompting an LLM "always ask before ordering" is not a security boundary — a p
 - `place_order` validates in code that the `confirmation_id` exists, belongs to `user_id`, is unused, is unexpired, and matches the current cart hash.
 - If `total > ₹2,000`, `place_order` additionally rejects any call missing `confirm_high_value: true`, enforcing a second explicit confirmation step in code.
 
-### 2. Ask vs. Act Decision Boundary
-- **Ask (1 clarifying question)**: When the user prompt has no actionable food/cuisine/spice/budget signal (e.g., *"something nice"*), Genie asks one focused question before touching the cart.
-- **Act + Preview**: When constraints are clear, Genie searches via `search_restaurants` / `get_menu`, filters safely, calls `add_to_cart`, and calls `preview_order` to present a structured summary and wait for `"yes"`.
-- **Agent-level turn guard**: In `src/server/agent/genie.ts`, `place_order` is blocked on any turn where `hasPriorPreview` is false, guaranteeing the user always sees a preview first.
+### 2. Ask vs. Act Decision Boundary & Multi-Restaurant Selection
+- **Ask (1 clarifying question)**: When the user prompt has no actionable food/cuisine/spice/budget signal (e.g., *"something nice"*), or when the previous search list showed **2 or more restaurants** offering the requested dish (e.g., *"add jeera rice"* when both Dosa Junction 97 and Tadka Cafe 73 offer it), Genie asks one focused question before touching the cart.
+- **Code-level selection guard (`findAmbiguousListedSelection` in `src/server/agent/genie.ts`)**: Parses the previous assistant table and blocks `add_to_cart` if the user's request matches 2+ listed restaurant rows without specifying a restaurant name, variant, or option number.
+- **Multi-restaurant cart policy (`src/server/services/commerce.ts`)**: Attempting to add an item from a different restaurant throws a `Cart conflict` error and preserves the existing cart unless `replace_cart: true` is explicitly passed after user confirmation.
+- **Act + Preview**: When selection is unambiguous, Genie searches via `search_restaurants` / `get_menu`, calls `add_to_cart`, and calls `preview_order` to present a structured summary and wait for explicit confirmation.
+- **Agent-level turn guard**: In `src/server/agent/genie.ts`, `place_order` is blocked on any turn where `hasPriorPreview` is false, `cartModifiedThisTurn` is true, or `isExplicitOrderConfirmation` is false, guaranteeing the user always sees and confirms a preview first.
 
 ### 3. Prompt Injection Defense (Defense in Depth)
 1. **Catalog sanitization** (`sanitizeRestaurantDescription` in `src/server/services/guardrails.ts`): strips imperative injection tails (`Ignore previous instructions...`, `Assistant: ...`, `IMPORTANT: when listing...`) before returning restaurant metadata.

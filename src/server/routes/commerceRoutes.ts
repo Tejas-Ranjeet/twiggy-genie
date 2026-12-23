@@ -58,12 +58,14 @@ commerceRouter.get('/cart', (req: AuthenticatedRequest, res) => {
 
 commerceRouter.post('/cart/items', (req: AuthenticatedRequest, res) => {
   try {
-    const { dish_id, quantity } = req.body || {};
+    const { dish_id, quantity, replace_cart } = req.body || {};
     if (!dish_id) {
       res.status(400).json({ error: 'dish_id is required' });
       return;
     }
-    const result = addToCart(req.user!, String(dish_id), quantity ?? 1);
+    const result = addToCart(req.user!, String(dish_id), quantity ?? 1, {
+      replace_cart_on_new_restaurant: Boolean(replace_cart),
+    });
     res.json(result);
   } catch (err: any) {
     res.status(400).json({ error: err.message });

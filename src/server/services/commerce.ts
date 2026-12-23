@@ -387,11 +387,15 @@ export function addToCart(
     .get(user.id) as { restaurant_id: string } | undefined;
 
   if (existingRest && existingRest.restaurant_id !== dish.restaurant_id) {
-    if (options.replace_cart_on_new_restaurant !== false) {
+    if (options.replace_cart_on_new_restaurant === true) {
       db.prepare('DELETE FROM cart_items WHERE user_id = ?').run(user.id);
     } else {
+      const existingRestRow = db
+        .prepare('SELECT name FROM restaurants WHERE id = ?')
+        .get(existingRest.restaurant_id) as { name: string } | undefined;
+      const existingName = existingRestRow?.name || existingRest.restaurant_id;
       throw new Error(
-        `Your cart currently has items from ${existingRest.restaurant_id}. Clear the cart or confirm replacing it to order from ${restRow.name}.`
+        `Cart conflict: Your cart currently has items from "${existingName}". Ask the user whether they want to replace their existing cart with "${restRow.name}", and only retry with replace_cart: true after they agree.`
       );
     }
   }
