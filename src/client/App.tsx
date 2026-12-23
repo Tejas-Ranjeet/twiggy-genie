@@ -21,6 +21,8 @@ import {
   Mic,
   MicOff,
   Package,
+  PanelLeftClose,
+  PanelLeftOpen,
   Pencil,
   Send,
   Settings,
@@ -323,6 +325,7 @@ export default function App() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [sideTab, setSideTab] = useState<'cart' | 'orders'>('cart');
   const [orderFilter, setOrderFilter] = useState<'ALL' | 'ACTIVE' | 'DELIVERED' | 'CANCELLED'>('ALL');
+  const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [voiceTts, setVoiceTts] = useState(false);
@@ -677,17 +680,38 @@ export default function App() {
 
   return (
     <>
-      <div className="ws-shell">
-      {/* Left Floating Icon-Rail Sidebar */}
+      <div className={`ws-shell ${sidebarExpanded ? 'sidebar-expanded' : ''}`}>
+      {/* Left Expandable Light Sidebar */}
       <aside className="ws-rail">
-        <button
-          type="button"
-          className="ws-rail-logo"
-          onClick={() => navigate('/home')}
-          title="Twiggy Genie Home"
+        <div
+          className="ws-rail-top"
+          style={sidebarExpanded ? undefined : { flexDirection: 'column', gap: 8 }}
         >
-          <img src="/images/mascot/happy.png" alt="Twiggy Genie" />
-        </button>
+          <button
+            type="button"
+            className="ws-rail-logo"
+            style={sidebarExpanded ? { width: 'auto', padding: '0 10px', gap: 8, display: 'inline-flex' } : undefined}
+            onClick={() => navigate('/home')}
+            title="Twiggy Genie Home"
+          >
+            <img src="/images/mascot/happy.png" alt="Twiggy Genie" />
+            {sidebarExpanded && (
+              <span style={{ fontWeight: 800, fontSize: 14, color: '#162411', whiteSpace: 'nowrap' }}>
+                Twiggy<span style={{ color: '#4f8f29' }}>Genie</span>
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            className="ws-rail-toggle"
+            onClick={() => setSidebarExpanded((v) => !v)}
+            title={sidebarExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
+            aria-label={sidebarExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
+          >
+            {sidebarExpanded ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}
+          </button>
+        </div>
 
         <nav className="ws-rail-nav">
           <button
@@ -699,7 +723,8 @@ export default function App() {
               navigate('/chat');
             }}
           >
-            <MessageSquare size={19} />
+            <MessageSquare size={18} style={{ flexShrink: 0 }} />
+            <span className="ws-rail-label">Chat with Genie</span>
           </button>
 
           <button
@@ -708,7 +733,8 @@ export default function App() {
             title="Order History"
             onClick={() => navigate('/orders')}
           >
-            <Package size={19} />
+            <Package size={18} style={{ flexShrink: 0 }} />
+            <span className="ws-rail-label">Order History</span>
             {orders.length > 0 && <span className="ws-rail-badge">{orders.length}</span>}
           </button>
 
@@ -718,7 +744,8 @@ export default function App() {
             title="Your Cart"
             onClick={() => setSideTab('cart')}
           >
-            <ShoppingBag size={19} />
+            <ShoppingBag size={18} style={{ flexShrink: 0 }} />
+            <span className="ws-rail-label">Your Cart</span>
             {(cart?.item_count || 0) > 0 && <span className="ws-rail-badge">{cart?.item_count}</span>}
           </button>
 
@@ -728,7 +755,8 @@ export default function App() {
             title="Chat History"
             onClick={() => setShowHistory(true)}
           >
-            <History size={19} />
+            <History size={18} style={{ flexShrink: 0 }} />
+            <span className="ws-rail-label">Chat History</span>
             {sessions.filter((s) => s.message_count > 0).length > 0 && (
               <span className="ws-rail-badge">
                 {sessions.filter((s) => s.message_count > 0).length}
@@ -748,7 +776,8 @@ export default function App() {
               navigate('/chat');
             }}
           >
-            <SquarePen size={18} />
+            <SquarePen size={18} style={{ flexShrink: 0 }} />
+            <span className="ws-rail-label">New Chat</span>
           </button>
 
           <button
@@ -760,7 +789,8 @@ export default function App() {
               navigate(g.share_path);
             }}
           >
-            <Link2 size={19} />
+            <Link2 size={18} style={{ flexShrink: 0 }} />
+            <span className="ws-rail-label">Group Order</span>
           </button>
 
           <button
@@ -769,37 +799,50 @@ export default function App() {
             title="Profile & Guardrails"
             onClick={() => navigate('/profile')}
           >
-            <Settings size={19} />
+            <Settings size={18} style={{ flexShrink: 0 }} />
+            <span className="ws-rail-label">Profile</span>
           </button>
         </nav>
 
         <div className="ws-rail-footer">
           <button
             className="ws-rail-btn"
-            style={{ width: 38, height: 38 }}
+            style={sidebarExpanded ? { height: 36 } : { width: 38, height: 36 }}
             data-label={voiceTts ? 'Voice On' : 'Voice Off'}
             title="Toggle voice readback"
             onClick={() => setVoiceTts((v) => !v)}
           >
-            {voiceTts ? <Volume2 size={17} /> : <VolumeX size={17} />}
+            {voiceTts ? <Volume2 size={17} style={{ flexShrink: 0 }} /> : <VolumeX size={17} style={{ flexShrink: 0 }} />}
+            <span className="ws-rail-label">{voiceTts ? 'Voice On' : 'Voice Off'}</span>
           </button>
 
           <button
             className="ws-rail-btn"
-            style={{ width: 38, height: 38 }}
+            style={sidebarExpanded ? { height: 36 } : { width: 38, height: 36 }}
             data-label="Log out"
             title="Log out"
             onClick={handleLogout}
           >
-            <LogOut size={17} />
+            <LogOut size={17} style={{ flexShrink: 0 }} />
+            <span className="ws-rail-label">Log out</span>
           </button>
 
           <button
-            className="ws-rail-avatar"
+            className="ws-rail-user"
             title={`${user.name} · ${user.city} (${user.diet})`}
             onClick={() => navigate('/profile')}
           >
-            {user.name.charAt(0).toUpperCase()}
+            <span className="ws-rail-avatar">{user.name.charAt(0).toUpperCase()}</span>
+            {sidebarExpanded && (
+              <div style={{ minWidth: 0, textAlign: 'left' }}>
+                <div style={{ fontSize: 12.5, fontWeight: 700, color: '#161b13', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {user.name}
+                </div>
+                <div style={{ fontSize: 11, color: '#6e7867' }}>
+                  {user.city} · {user.diet}
+                </div>
+              </div>
+            )}
           </button>
         </div>
       </aside>
