@@ -8,6 +8,7 @@ import { authRouter } from './routes/authRoutes.js';
 import { commerceRouter } from './routes/commerceRoutes.js';
 import { chatRouter } from './routes/chatRoutes.js';
 import { groupRouter } from './routes/groupRoutes.js';
+import { intelligenceRouter } from './routes/intelligenceRoutes.js';
 import { mcpRouter } from './mcp/http.js';
 
 export function createApp() {
@@ -44,6 +45,7 @@ export function createApp() {
   app.use('/api', commerceRouter);
   app.use('/api', chatRouter);
   app.use('/api', groupRouter);
+  app.use('/api', intelligenceRouter);
 
   // MCP Streamable HTTP endpoint
   app.use('/mcp', mcpRouter);

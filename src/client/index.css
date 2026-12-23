@@ -2600,3 +2600,69 @@ button {
 *::-webkit-scrollbar-thumb:hover {
   background: rgba(79, 143, 41, 0.52);
 }
+
+/* Food Twin, What-If Engine & Food Missions */
+.twin-bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: #e9f2df;
+  overflow: hidden;
+  flex: 1;
+}
+
+.twin-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6cc038 0%, #4f8f29 100%);
+}
+
+.whatif-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+.whatif-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.whatif-card.best {
+  border-color: #88c456;
+  background: #fbfef7;
+}
+
+.mission-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: #eaf3df;
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.mission-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #69be36 0%, #4f8f29 100%);
+  transition: width 0.25s ease;
+}
+
+.badge-pill-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f3faec 0%, #e4f4d4 100%);
+  border: 1px solid #cbe2b4;
+  font-size: 13px;
+  font-weight: 700;
+  color: #275310;
+}

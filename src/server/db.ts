@@ -140,5 +140,54 @@ function initSchema(db: DatabaseSync): void {
       FOREIGN KEY (host_user_id) REFERENCES users(id) ON DELETE CASCADE,
       FOREIGN KEY (restaurant_id) REFERENCES restaurants(id)
     );
+
+    CREATE TABLE IF NOT EXISTS food_twin_snapshots (
+      user_id TEXT PRIMARY KEY,
+      profile_json TEXT NOT NULL,
+      order_count INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS what_if_simulations (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      scenario_type TEXT NOT NULL,
+      input_json TEXT NOT NULL,
+      result_json TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS user_missions (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      category TEXT NOT NULL,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL,
+      difficulty TEXT NOT NULL,
+      target_count INTEGER NOT NULL DEFAULT 1,
+      progress INTEGER NOT NULL DEFAULT 0,
+      criteria_json TEXT NOT NULL,
+      status TEXT NOT NULL,
+      badge_name TEXT NOT NULL,
+      expires_at TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS user_achievements (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      badge_name TEXT NOT NULL,
+      mission_id TEXT NOT NULL,
+      earned_at TEXT NOT NULL,
+      UNIQUE(user_id, badge_name),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_user_missions_user ON user_missions(user_id, status);
+    CREATE INDEX IF NOT EXISTS idx_what_if_user ON what_if_simulations(user_id, created_at);
   `);
 }

@@ -28,6 +28,14 @@ All state is stored in SQLite (`node:sqlite` `DatabaseSync` with WAL mode and fo
 - **`order_confirmations`**: `id` (`conf_...`), `user_id`, `cart_snapshot`, `total`, `requires_high_value_ack`, `expires_at` (5-min TTL), `used_at`.
 - **`orders`**: `id` (`ORD-...`), `user_id`, `restaurant_id`, `items_json`, `subtotal`, `delivery_fee`, `total`, `status` (`PLACED` → `ACCEPTED` → `PREPARING` → `OUT_FOR_DELIVERY` → `DELIVERED` / `CANCELLED`), `delivery_address`, `estimated_eta_minutes`, `confirmation_id`.
 - **`chat_sessions`**: `id`, `user_id`, `messages_json`, `pending_confirmation_id`.
+- **`food_twin_snapshots`**: `user_id` (PK), `profile_json`, `order_count`, `updated_at` — per-user Food Twin cache invalidated on completed orders.
+- **`what_if_simulations`**: `id`, `user_id`, `scenario_type`, `input_json`, `result_json`, `created_at` — read-only counterfactual simulation log.
+- **`user_missions` & `user_achievements`**: personalized discovery challenges (`AVAILABLE → IN_PROGRESS → COMPLETED → CLAIMED | EXPIRED`) and unique badge awards (`UNIQUE(user_id, badge_name)`).
+
+## Intelligence Ecosystem (Food Twin → What-If Engine → Food Missions)
+1. **Genie Food Twin (`src/server/services/foodTwin.ts`)**: Computes a 5-dimension food personality from verified order history and time-decay affinities (`userPatternAnalyzer.ts`), remaining in cold-start until orders exist.
+2. **Genie What-If Engine (`src/server/services/whatIfEngine.ts`)**: Read-only counterfactual simulator (`budget_change`, `restaurant_comparison`, `delivery_speed`, `cart_optimization`, `group_order`, `preference_change`) that compares real catalog options without touching `cart_items` or `orders`.
+3. **Genie Food Missions (`src/server/services/foodMission.ts`)**: Generates Food Twin-aligned challenges, advances progress strictly on server-verified orders inside `placeOrder`, and awards achievements transactionally.
 
 ## Key Design Decisions & Trade-offs
 

@@ -155,6 +155,29 @@ export const api = {
       `/api/groups/${encodeURIComponent(code)}/sync`,
       { method: 'POST' }
     ),
+
+  getFoodTwin: () => apiFetch<any>('/api/profile/food-twin'),
+
+  refreshFoodTwin: () => apiFetch<any>('/api/profile/food-twin/refresh', { method: 'POST' }),
+
+  runWhatIf: (payload: {
+    scenario_type: string;
+    query?: string;
+    cuisine?: string;
+    new_budget?: number;
+    max_spice?: number;
+    group_size?: number;
+    priority?: string;
+  }) =>
+    apiFetch<any>('/api/what-if/simulate', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  getMissions: () => apiFetch<any>('/api/missions'),
+
+  claimMission: (id: string) =>
+    apiFetch<any>(`/api/missions/${encodeURIComponent(id)}/claim`, { method: 'POST' }),
 };
 
 export interface StreamHandlers {

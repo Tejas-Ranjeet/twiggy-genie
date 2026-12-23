@@ -8,6 +8,7 @@ import {
   Check,
   CheckCircle2,
   Code2,
+  Compass,
   Copy,
   Cpu,
   Github,
@@ -25,15 +26,18 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Pencil,
+  RefreshCw,
   Send,
   Settings,
   ShieldCheck,
   ShoppingBag,
+  SlidersHorizontal,
   Sparkles,
   SquarePen,
   Store,
   Terminal,
   Trash2,
+  Trophy,
   User,
   Volume2,
   VolumeX,
@@ -687,7 +691,13 @@ export default function App() {
   }
 
   // Protected routes redirect to /login if signed out
-  const isProtected = path === '/chat' || path === '/orders' || path === '/profile';
+  const isProtected =
+    path === '/chat' ||
+    path === '/orders' ||
+    path === '/profile' ||
+    path === '/profile/food-twin' ||
+    path === '/what-if' ||
+    path === '/missions';
   if (isProtected && !user) {
     return (
       <AuthSetupPage
@@ -696,7 +706,7 @@ export default function App() {
         onModeChange={(m) => navigate(m === 'login' ? '/login' : '/signup', true)}
         onSuccess={async () => {
           await loadWorkspace();
-          navigate(path === '/orders' ? '/orders' : path === '/profile' ? '/profile' : '/chat');
+          navigate(path);
         }}
       />
     );
@@ -802,6 +812,26 @@ export default function App() {
           </button>
 
           <button
+            className={`ws-rail-btn ${path === '/what-if' ? 'active' : ''}`}
+            data-label="Explore What If?"
+            title="Explore What If?"
+            onClick={() => navigate('/what-if')}
+          >
+            <SlidersHorizontal size={18} style={{ flexShrink: 0 }} />
+            <span className="ws-rail-label">What-If</span>
+          </button>
+
+          <button
+            className={`ws-rail-btn ${path === '/missions' ? 'active' : ''}`}
+            data-label="Food Missions"
+            title="Food Missions"
+            onClick={() => navigate('/missions')}
+          >
+            <Trophy size={18} style={{ flexShrink: 0 }} />
+            <span className="ws-rail-label">Missions</span>
+          </button>
+
+          <button
             className="ws-rail-btn"
             data-label="Chat History"
             title="Chat History"
@@ -878,12 +908,13 @@ export default function App() {
         </div>
       </aside>
 
-      {/* Center Pane: Profile, Order History, or Genie Chat */}
+      {/* Center Pane: Profile, Food Twin, What-If, Missions, Order History, or Genie Chat */}
       <section className="ws-center">
-        {path === '/profile' ? (
+        {path === '/profile' || path === '/profile/food-twin' ? (
           <ProfilePage
             user={user}
             orders={orders}
+            initialTab={path === '/profile/food-twin' ? 'twin' : 'overview'}
             onNavigate={(to) => navigate(to)}
             onReorder={(prompt) => {
               navigate('/chat');
@@ -891,6 +922,24 @@ export default function App() {
             }}
             onSaved={(u) => {
               setUser(u);
+            }}
+          />
+        ) : path === '/what-if' ? (
+          <WhatIfView
+            user={user}
+            cart={cart}
+            onCartUpdated={(c) => {
+              setCart(c);
+              setSideTab('cart');
+            }}
+            onNavigate={(to) => navigate(to)}
+          />
+        ) : path === '/missions' ? (
+          <MissionsView
+            user={user}
+            onExplore={(prompt) => {
+              navigate('/chat');
+              handleSend(prompt);
             }}
           />
         ) : path === '/orders' ? (
@@ -3201,17 +3250,35 @@ function AllergenPicker({
 function ProfilePage({
   user,
   orders,
+  initialTab = 'overview',
   onNavigate,
   onReorder,
   onSaved,
 }: {
   user: UserProfile;
   orders: Order[];
+  initialTab?: 'overview' | 'details' | 'twin';
   onNavigate: (path: string) => void;
   onReorder: (prompt: string) => void;
   onSaved: (u: UserProfile) => void;
 }) {
-  const [tab, setTab] = useState<'overview' | 'details'>('overview');
+  const [tab, setTab] = useState<'overview' | 'details' | 'twin'>(initialTab);
+  const [twin, setTwin] = useState<any>(null);
+  const [twinLoading, setTwinLoading] = useState(false);
+
+  useEffect(() => {
+    setTab(initialTab);
+  }, [initialTab]);
+
+  useEffect(() => {
+    if (tab !== 'twin') return;
+    setTwinLoading(true);
+    api
+      .getFoodTwin()
+      .then(setTwin)
+      .catch(() => {})
+      .finally(() => setTwinLoading(false));
+  }, [tab, orders.length]);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(() => {
     try {
       return localStorage.getItem(`twiggy_avatar_${user.id}`);
@@ -3353,6 +3420,9 @@ function ProfilePage({
           <button className={`prof-tab ${tab === 'overview' ? 'active' : ''}`} onClick={() => setTab('overview')}>
             Overview
           </button>
+          <button className={`prof-tab ${tab === 'twin' ? 'active' : ''}`} onClick={() => setTab('twin')}>
+            <Sparkles size={14} /> My Food Twin
+          </button>
           <button className={`prof-tab ${tab === 'details' ? 'active' : ''}`} onClick={() => setTab('details')}>
             Profile Details
           </button>
@@ -3377,7 +3447,166 @@ function ProfilePage({
           </div>
         )}
 
-        {tab === 'overview' ? (
+        {tab === 'twin' ? (
+          twinLoading && !twin ? (
+            <div className="prof-card" style={{ textAlign: 'center', padding: 36, color: '#6e7867' }}>
+              <Loader2 size={24} color="#4f8f29" />
+              <div style={{ marginTop: 8 }}>Analyzing your Food Twin...</div>
+            </div>
+          ) : twin ? (
+            <>
+              <div className="prof-card" style={{ background: 'linear-gradient(135deg, #f7fcf2 0%, #eaf6de 100%)', borderColor: '#cfe5b8' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                      <span className="prof-pref-pill">Confidence {twin.confidence}%</span>
+                      <span style={{ fontSize: 11.5, color: '#6e7867' }}>
+                        Updated {new Date(twin.data_freshness).toLocaleTimeString()}
+                      </span>
+                    </div>
+                    <h3 style={{ margin: '4px 0', fontSize: 21, fontWeight: 800, color: '#1b380c' }}>
+                      {twin.personality_title}
+                    </h3>
+                    <p style={{ margin: 0, fontSize: 13.5, color: '#425239', maxWidth: 620 }}>
+                      {twin.personality_description}
+                    </p>
+                  </div>
+                  <button
+                    className="btn"
+                    style={{ borderRadius: 999, padding: '6px 14px', fontSize: 12.5 }}
+                    disabled={twinLoading}
+                    onClick={async () => {
+                      setTwinLoading(true);
+                      try {
+                        setTwin(await api.refreshFoodTwin());
+                      } finally {
+                        setTwinLoading(false);
+                      }
+                    }}
+                  >
+                    <RefreshCw size={13} /> {twinLoading ? 'Refreshing...' : 'Refresh Twin'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="prof-kpis">
+                <div className="prof-kpi-card">
+                  <div>
+                    <div style={{ fontSize: 11.5, color: '#6e7867', fontWeight: 600 }}>Favourite Cuisine</div>
+                    <div style={{ fontSize: 17, fontWeight: 800, marginTop: 2 }}>
+                      {twin.cuisine_personality.preferred_cuisine || 'Exploring'}
+                    </div>
+                  </div>
+                </div>
+                <div className="prof-kpi-card">
+                  <div>
+                    <div style={{ fontSize: 11.5, color: '#6e7867', fontWeight: 600 }}>Taste &amp; Spice</div>
+                    <div style={{ fontSize: 17, fontWeight: 800, marginTop: 2 }}>
+                      {twin.taste_personality.spice_label}
+                      {twin.taste_personality.spice_mean ? ` (${twin.taste_personality.spice_mean}/5)` : ''}
+                    </div>
+                  </div>
+                </div>
+                <div className="prof-kpi-card">
+                  <div>
+                    <div style={{ fontSize: 11.5, color: '#6e7867', fontWeight: 600 }}>Avg Spend</div>
+                    <div style={{ fontSize: 17, fontWeight: 800, marginTop: 2 }}>
+                      {twin.spending_personality.avg_spend > 0
+                        ? `₹${twin.spending_personality.avg_spend}`
+                        : `₹${twin.spending_personality.default_budget} cap`}
+                    </div>
+                  </div>
+                </div>
+                <div className="prof-kpi-card">
+                  <div>
+                    <div style={{ fontSize: 11.5, color: '#6e7867', fontWeight: 600 }}>Discovery Progress</div>
+                    <div style={{ fontSize: 17, fontWeight: 800, marginTop: 2 }}>
+                      {twin.discovery_personality.cuisines_tried}/{twin.discovery_personality.total_city_cuisines} cuisines
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="prof-grid-2">
+                <div className="prof-card">
+                  <h3 style={{ margin: '0 0 12px', fontSize: 15.5, fontWeight: 800 }}>Cuisine Affinity Distribution</h3>
+                  {twin.cuisine_personality.distribution.length === 0 ? (
+                    <p style={{ fontSize: 13, color: '#6e7867', margin: 0 }}>
+                      Complete an order to unlock your cuisine affinity breakdown.
+                    </p>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                      {twin.cuisine_personality.distribution.map((c: any) => (
+                        <div key={c.cuisine} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13 }}>
+                          <span style={{ width: 110, fontWeight: 600 }}>{c.cuisine}</span>
+                          <div className="twin-bar-track">
+                            <div className="twin-bar-fill" style={{ width: `${Math.round(c.score * 100)}%` }} />
+                          </div>
+                          <span style={{ width: 38, textAlign: 'right', fontWeight: 700, color: '#2f6114' }}>
+                            {Math.round(c.score * 100)}%
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {twin.cuisine_personality.unexplored_cuisines.length > 0 && (
+                    <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: '#6e7867', marginBottom: 6 }}>
+                        Unexplored Cuisines in {user.city}
+                      </div>
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                        {twin.cuisine_personality.unexplored_cuisines.map((c: string) => (
+                          <button
+                            key={c}
+                            className="chip"
+                            onClick={() => onReorder(`Show me ${c} options in ${user.city}`)}
+                          >
+                            + {c}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="prof-card">
+                  <h3 style={{ margin: '0 0 10px', fontSize: 15.5, fontWeight: 800 }}>Suggested Next Discovery</h3>
+                  {twin.discovery_personality.suggested_next_discovery ? (
+                    <div style={{ padding: 12, borderRadius: 12, background: '#f8fcf4', border: '1px solid #dcedca', marginBottom: 14 }}>
+                      <div style={{ fontWeight: 800, fontSize: 14.5 }}>
+                        {twin.discovery_personality.suggested_next_discovery.dish_name}
+                      </div>
+                      <div style={{ fontSize: 12.5, color: '#4c5746', margin: '3px 0 10px' }}>
+                        {twin.discovery_personality.suggested_next_discovery.restaurant_name} ({twin.discovery_personality.suggested_next_discovery.cuisine}) · ₹{twin.discovery_personality.suggested_next_discovery.price} · ~{twin.discovery_personality.suggested_next_discovery.eta_minutes} mins
+                      </div>
+                      <button
+                        className="btn btn-primary"
+                        style={{ padding: '6px 14px', fontSize: 12.5 }}
+                        onClick={() =>
+                          onReorder(
+                            `Show me ${twin.discovery_personality.suggested_next_discovery.dish_name} from ${twin.discovery_personality.suggested_next_discovery.restaurant_name}`
+                          )
+                        }
+                      >
+                        Explore with Genie →
+                      </button>
+                    </div>
+                  ) : null}
+
+                  <div style={{ fontSize: 12.5, fontWeight: 700, color: '#6e7867', marginBottom: 6 }}>
+                    Why Your Food Twin Inferred This
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12.5, color: '#485242', display: 'flex', flexDirection: 'column', gap: 5 }}>
+                    {twin.inference_explanations.map((ex: string, i: number) => (
+                      <li key={i}>{ex}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </>
+          ) : null
+        ) : tab === 'overview' ? (
           <>
             {/* 4 KPI Cards */}
             <div className="prof-kpis">
@@ -3746,5 +3975,353 @@ function ProfileModal({
         </form>
       </div>
     </div>
+  );
+}
+
+function WhatIfView({
+  user,
+  cart,
+  onCartUpdated,
+  onNavigate,
+}: {
+  user: UserProfile;
+  cart: CartSummary | null;
+  onCartUpdated: (c: CartSummary) => void;
+  onNavigate: (path: string) => void;
+}) {
+  const [scenario, setScenario] = useState<string>('budget_change');
+  const [priority, setPriority] = useState<string>('best_match');
+  const [budget, setBudget] = useState<number>(user.default_budget + 100);
+  const [groupSize, setGroupSize] = useState<number>(4);
+  const [query, setQuery] = useState<string>('');
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<any>(null);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const runSim = async (overrideScenario?: string) => {
+    const activeScenario = overrideScenario || scenario;
+    setLoading(true);
+    setStatusMsg(null);
+    try {
+      const res = await api.runWhatIf({
+        scenario_type: activeScenario,
+        priority,
+        new_budget: budget,
+        group_size: groupSize,
+        query: query.trim() || undefined,
+      });
+      setResult(res);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    runSim('budget_change');
+  }, []);
+
+  const applyOption = async (opt: any) => {
+    const hasDifferentRest = cart?.restaurant_id && cart.restaurant_id !== opt.restaurant_id && cart.items.length > 0;
+    const msg = hasDifferentRest
+      ? `Replace your current ${cart?.restaurant_name} cart with "${opt.dish_name}" from ${opt.restaurant_name} (₹${opt.unit_price})?`
+      : `Add "${opt.dish_name}" from ${opt.restaurant_name} (₹${opt.unit_price}) to your cart?`;
+    if (!window.confirm(msg)) return;
+    try {
+      const res = await api.addToCart(opt.dish_id, 1, Boolean(hasDifferentRest));
+      onCartUpdated(res.cart);
+      setStatusMsg(`Added ${opt.dish_name} from ${opt.restaurant_name} to your cart!`);
+    } catch (err: any) {
+      setStatusMsg(err.message);
+    }
+  };
+
+  return (
+    <>
+      <div className="ws-center-header">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <SlidersHorizontal size={18} color="#4f8f29" />
+          <div>
+            <span style={{ fontWeight: 800, fontSize: 15 }}>Explore What If?</span>
+            <span style={{ color: '#6e7867', fontSize: 13, marginLeft: 8 }}>
+              · Read-only counterfactual simulator (cart untouched)
+            </span>
+          </div>
+        </div>
+        <button className="btn" style={{ padding: '6px 12px', fontSize: 12.5 }} onClick={() => onNavigate('/chat')}>
+          Back to Chat
+        </button>
+      </div>
+
+      <div className="orders-page">
+        <div className="prof-card">
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+            {(
+              [
+                ['budget_change', 'Budget Change'],
+                ['restaurant_comparison', 'Compare Restaurants'],
+                ['delivery_speed', 'Fastest Delivery'],
+                ['cart_optimization', 'Cheaper Cart'],
+                ['group_order', 'Group Split'],
+                ['preference_change', 'Less Spicy'],
+              ] as const
+            ).map(([k, label]) => (
+              <button
+                key={k}
+                className={`orders-filter-pill ${scenario === k ? 'active' : ''}`}
+                onClick={() => {
+                  setScenario(k);
+                  runSim(k);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+            <div className="field" style={{ margin: 0, minWidth: 160, flex: 1 }}>
+              <label>Dish / Keyword (optional)</label>
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. biryani, dosa, paneer" />
+            </div>
+            {scenario === 'budget_change' && (
+              <div className="field" style={{ margin: 0, width: 130 }}>
+                <label>New Budget (₹)</label>
+                <input type="number" min={50} value={budget} onChange={(e) => setBudget(Number(e.target.value))} />
+              </div>
+            )}
+            {scenario === 'group_order' && (
+              <div className="field" style={{ margin: 0, width: 120 }}>
+                <label>Group Size</label>
+                <input type="number" min={2} max={20} value={groupSize} onChange={(e) => setGroupSize(Number(e.target.value))} />
+              </div>
+            )}
+            <div className="field" style={{ margin: 0, width: 165 }}>
+              <label>Optimize For</label>
+              <select value={priority} onChange={(e) => setPriority(e.target.value)}>
+                <option value="best_match">Best Personal Match</option>
+                <option value="lowest_cost">Lowest Cost</option>
+                <option value="fastest_delivery">Fastest Delivery</option>
+                <option value="highest_rating">Highest Rating</option>
+                <option value="best_value">Best Value</option>
+              </select>
+            </div>
+            <button className="btn btn-primary" onClick={() => runSim()} disabled={loading}>
+              {loading ? 'Simulating...' : 'Simulate'}
+            </button>
+          </div>
+        </div>
+
+        {statusMsg && (
+          <div style={{ padding: '10px 14px', borderRadius: 12, background: '#eef7e3', border: '1px solid #c5deac', color: '#2f6114', fontSize: 13, fontWeight: 600 }}>
+            {statusMsg}
+          </div>
+        )}
+
+        {result && (
+          <>
+            <div className="prof-card" style={{ background: '#f6faf1', borderColor: '#d7e8c4' }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: '#4f8f29', marginBottom: 4 }}>
+                BASELINE · {result.baseline.label}
+              </div>
+              <div style={{ fontSize: 14.5, fontWeight: 700, color: '#161b13' }}>
+                Total ₹{result.baseline.total}
+                {result.baseline.eta_minutes ? ` · ~${result.baseline.eta_minutes} mins ETA` : ''}
+              </div>
+              <div style={{ fontSize: 13, color: '#485242', marginTop: 4 }}>{result.trade_off_summary}</div>
+            </div>
+
+            <div className="whatif-grid">
+              {result.alternatives.map((opt: any, idx: number) => (
+                <div key={opt.dish_id} className={`whatif-card ${idx === 0 ? 'best' : ''}`}>
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                      <span className="prof-pref-pill">Match {opt.match_score}/100</span>
+                      {opt.savings_vs_baseline > 0 && (
+                        <span style={{ fontSize: 11.5, fontWeight: 700, color: '#2f6114' }}>
+                          Save ₹{opt.savings_vs_baseline}
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ fontWeight: 800, fontSize: 15, marginTop: 4 }}>{opt.dish_name}</div>
+                    <div style={{ fontSize: 12.5, color: '#6e7867', marginBottom: 8 }}>
+                      {opt.restaurant_name} ({opt.cuisine}) · ⭐ {opt.rating}
+                    </div>
+                    <div style={{ fontSize: 13, fontWeight: 700 }}>
+                      ₹{opt.total_cost}{' '}
+                      <span style={{ fontWeight: 500, color: '#6e7867', fontSize: 12 }}>
+                        (Item ₹{opt.unit_price} + {opt.delivery_fee === 0 ? 'FREE' : `₹${opt.delivery_fee}`} del) · ~{opt.eta_minutes} mins
+                      </span>
+                    </div>
+                    <p style={{ fontSize: 12, color: '#485242', margin: '8px 0 0' }}>{opt.explanation}</p>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+                    <button className="btn btn-primary" style={{ flex: 1, fontSize: 12, padding: '7px 10px' }} onClick={() => applyOption(opt)}>
+                      Apply This Option
+                    </button>
+                    <button className="btn" style={{ fontSize: 12, padding: '7px 10px' }} onClick={() => setStatusMsg('Kept your original selection.')}>
+                      Keep Original
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+function MissionsView({
+  user,
+  onExplore,
+}: {
+  user: UserProfile;
+  onExplore: (prompt: string) => void;
+}) {
+  const [data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      setData(await api.getMissions());
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const claim = async (id: string) => {
+    try {
+      const res = await api.claimMission(id);
+      setMsg(`Badge unlocked: ${res.achievement.badge_name}!`);
+      await load();
+    } catch (err: any) {
+      setMsg(err.message);
+    }
+  };
+
+  return (
+    <>
+      <div className="ws-center-header">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <Trophy size={18} color="#4f8f29" />
+          <div>
+            <span style={{ fontWeight: 800, fontSize: 15 }}>Your Food Adventure</span>
+            <span style={{ color: '#6e7867', fontSize: 13, marginLeft: 8 }}>
+              · Personalized discovery challenges in {user.city}
+            </span>
+          </div>
+        </div>
+        <button className="btn btn-primary" style={{ padding: '6px 14px', fontSize: 12.5 }} onClick={() => onExplore('Suggest a dish to help complete my active food mission')}>
+          <Compass size={14} /> Explore with Genie
+        </button>
+      </div>
+
+      <div className="orders-page">
+        {msg && (
+          <div style={{ padding: '10px 14px', borderRadius: 12, background: '#eef7e3', border: '1px solid #c5deac', color: '#2f6114', fontWeight: 700, fontSize: 13 }}>
+            {msg}
+          </div>
+        )}
+
+        {loading || !data ? (
+          <div className="prof-card" style={{ textAlign: 'center', padding: 36, color: '#6e7867' }}>
+            <Loader2 size={24} color="#4f8f29" />
+          </div>
+        ) : (
+          <>
+            <div className="orders-stats-row">
+              <div className="orders-stat-card">
+                <div className="orders-stat-label">Active Missions</div>
+                <div className="orders-stat-value">{data.stats.active_count}</div>
+              </div>
+              <div className="orders-stat-card">
+                <div className="orders-stat-label">Ready to Claim</div>
+                <div className="orders-stat-value" style={{ color: 'var(--green-dark)' }}>{data.completed.length}</div>
+              </div>
+              <div className="orders-stat-card">
+                <div className="orders-stat-label">Badges Earned</div>
+                <div className="orders-stat-value">{data.achievements.length}</div>
+              </div>
+              <div className="orders-stat-card">
+                <div className="orders-stat-label">Completed Total</div>
+                <div className="orders-stat-value">{data.stats.total_completed}</div>
+              </div>
+            </div>
+
+            {data.achievements.length > 0 && (
+              <div className="prof-card">
+                <h3 style={{ margin: '0 0 10px', fontSize: 15.5, fontWeight: 800 }}>Earned Achievement Badges</h3>
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  {data.achievements.map((a: any) => (
+                    <div key={a.id} className="badge-pill-card">
+                      <Trophy size={15} color="#4f8f29" />
+                      <span>{a.badge_name}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {data.completed.length > 0 && (
+              <div className="prof-card" style={{ borderColor: '#88c456', background: '#f9fdf4' }}>
+                <h3 style={{ margin: '0 0 10px', fontSize: 15.5, fontWeight: 800 }}>Completed — Claim Your Badge!</h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {data.completed.map((m: any) => (
+                    <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                      <div>
+                        <div style={{ fontWeight: 800, fontSize: 14 }}>{m.title}</div>
+                        <div style={{ fontSize: 12.5, color: '#485242' }}>{m.description}</div>
+                      </div>
+                      <button className="btn btn-primary" style={{ padding: '7px 14px', fontSize: 12.5 }} onClick={() => claim(m.id)}>
+                        Claim "{m.badge_name}"
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="whatif-grid">
+              {data.active.map((m: any) => {
+                const pct = Math.round((m.progress / Math.max(1, m.target_count)) * 100);
+                return (
+                  <div key={m.id} className="whatif-card">
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                        <span className="prof-pref-pill">{m.category}</span>
+                        <span style={{ fontSize: 11.5, fontWeight: 700, color: '#6e7867' }}>{m.difficulty}</span>
+                      </div>
+                      <div style={{ fontWeight: 800, fontSize: 15 }}>{m.title}</div>
+                      <p style={{ fontSize: 12.5, color: '#485242', margin: '4px 0 8px' }}>{m.description}</p>
+                      <div className="mission-progress">
+                        <div className="mission-progress-fill" style={{ width: `${pct}%` }} />
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: '#6e7867' }}>
+                        <span>Progress: {m.progress} / {m.target_count}</span>
+                        <span>Badge: {m.badge_name}</span>
+                      </div>
+                    </div>
+                    <button
+                      className="btn"
+                      style={{ width: '100%', fontSize: 12.5, marginTop: 6 }}
+                      onClick={() => onExplore(`Help me complete the "${m.title}" food mission: ${m.description}`)}
+                    >
+                      Find Qualifying Dishes →
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </div>
+    </>
   );
 }

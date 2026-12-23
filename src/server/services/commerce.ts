@@ -14,6 +14,8 @@ import {
   scoreDishForUser,
   type ScoredDish,
 } from './recommender.js';
+import { invalidateFoodTwinCache } from './foodTwin.js';
+import { evaluateMissionsForOrder } from './foodMission.js';
 import type {
   CartItem,
   CartSummary,
@@ -642,6 +644,12 @@ export function placeOrder(
 
   const order = getOrder(user, orderId);
   scheduleOrderLifecycle(orderId, user.id);
+  try {
+    invalidateFoodTwinCache(user.id);
+    evaluateMissionsForOrder(user, order);
+  } catch {
+    // Non-blocking: Food Twin & Mission updates should never block order placement
+  }
   return order;
 }
 

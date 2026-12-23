@@ -335,4 +335,107 @@ describe('Twiggy Genie API, Guardrails & MCP Server', () => {
     expect(recs.recommendations[0].dish.match_score).toBeGreaterThan(0);
     expect(Array.isArray(recs.recommendations[0].dish.match_reasons)).toBe(true);
   });
+
+  it('supports Food Twin, read-only What-If Engine, and server-verified Food Missions with user isolation', async () => {
+    const tokenA = await getEvalToken({ diet: 'veg', allergens: [], city: 'Bengaluru', budget: 500 });
+    const tokenB = await getEvalToken({ diet: 'veg', allergens: [], city: 'Bengaluru', budget: 500 });
+
+    // 1. Cold-start Food Twin
+    const coldTwin = await fetch(`${baseUrl}/api/profile/food-twin`, {
+      headers: { Authorization: `Bearer ${tokenA}` },
+    }).then((r) => r.json());
+    expect(coldTwin.cold_start).toBe(true);
+    expect(coldTwin.confidence).toBe(0);
+
+    // 2. Add D0001 to User A cart and run What-If Engine (must NOT mutate cart or place orders)
+    await fetch(`${baseUrl}/api/cart/items`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` },
+      body: JSON.stringify({ dish_id: 'D0001', quantity: 1 }),
+    });
+    const cartBefore = await fetch(`${baseUrl}/api/cart`, {
+      headers: { Authorization: `Bearer ${tokenA}` },
+    }).then((r) => r.json());
+
+    const sim = await fetch(`${baseUrl}/api/what-if/simulate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` },
+      body: JSON.stringify({ scenario_type: 'group_order', group_size: 4 }),
+    }).then((r) => r.json());
+    expect(sim.read_only).toBe(true);
+    expect(sim.alternatives.length).toBeGreaterThan(0);
+    expect(sim.alternatives[0].per_person_cost).toBeGreaterThan(0);
+
+    const cartAfterSim = await fetch(`${baseUrl}/api/cart`, {
+      headers: { Authorization: `Bearer ${tokenA}` },
+    }).then((r) => r.json());
+    expect(cartAfterSim.items).toEqual(cartBefore.items);
+
+    const ordersBefore = await fetch(`${baseUrl}/api/orders`, {
+      headers: { Authorization: `Bearer ${tokenA}` },
+    }).then((r) => r.json());
+    expect(ordersBefore.orders).toHaveLength(0);
+
+    // 3. Missions: cannot claim before completing
+    const missionsBefore = await fetch(`${baseUrl}/api/missions`, {
+      headers: { Authorization: `Bearer ${tokenA}` },
+    }).then((r) => r.json());
+    expect(missionsBefore.active.length).toBeGreaterThanOrEqual(4);
+    const localLover = missionsBefore.active.find((m: any) => m.title === 'Local Food Lover');
+    expect(localLover).toBeTruthy();
+
+    const prematureClaim = await fetch(`${baseUrl}/api/missions/${localLover.id}/claim`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tokenA}` },
+    });
+    expect(prematureClaim.status).toBe(400);
+
+    // 4. Place qualifying order -> updates Food Twin & completes Local Food Lover mission
+    const prev = await fetch(`${baseUrl}/api/orders/preview`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tokenA}` },
+    }).then((r) => r.json());
+    const placed = await fetch(`${baseUrl}/api/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenA}` },
+      body: JSON.stringify({ confirmation_id: prev.confirmation_id }),
+    });
+    expect(placed.status).toBe(201);
+
+    const missionsAfter = await fetch(`${baseUrl}/api/missions`, {
+      headers: { Authorization: `Bearer ${tokenA}` },
+    }).then((r) => r.json());
+    const readyMission = missionsAfter.completed.find((m: any) => m.id === localLover.id);
+    expect(readyMission).toBeTruthy();
+
+    // Cross-user claim must fail (404)
+    const crossClaim = await fetch(`${baseUrl}/api/missions/${localLover.id}/claim`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tokenB}` },
+    });
+    expect(crossClaim.status).toBe(404);
+
+    // Owner claim succeeds once, duplicate claim fails (400)
+    const claimOk = await fetch(`${baseUrl}/api/missions/${localLover.id}/claim`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tokenA}` },
+    });
+    expect(claimOk.status).toBe(200);
+    const dupClaim = await fetch(`${baseUrl}/api/missions/${localLover.id}/claim`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tokenA}` },
+    });
+    expect(dupClaim.status).toBe(400);
+
+    // Food Twin now reflects 1 completed order; User B remains cold-start
+    const twinA = await fetch(`${baseUrl}/api/profile/food-twin`, {
+      headers: { Authorization: `Bearer ${tokenA}` },
+    }).then((r) => r.json());
+    const twinB = await fetch(`${baseUrl}/api/profile/food-twin`, {
+      headers: { Authorization: `Bearer ${tokenB}` },
+    }).then((r) => r.json());
+    expect(twinA.cold_start).toBe(false);
+    expect(twinA.ordering_personality.total_orders).toBe(1);
+    expect(twinB.cold_start).toBe(true);
+  });
 });
