@@ -719,10 +719,19 @@ export default function App() {
     return (
       <ProfilePage
         user={user}
-        onBack={() => navigate('/chat')}
+        orders={orders}
+        cartCount={cart?.item_count || 0}
+        onNavigate={(to) => navigate(to)}
+        onReorder={(prompt) => {
+          navigate('/chat');
+          handleSend(prompt);
+        }}
+        onCreateGroup={async () => {
+          const g = await api.createGroupOrder(cart?.restaurant_id || undefined);
+          navigate(g.share_path);
+        }}
         onSaved={(u) => {
           setUser(u);
-          navigate('/chat');
         }}
       />
     );
@@ -3229,13 +3238,22 @@ function AllergenPicker({
 
 function ProfilePage({
   user,
-  onBack,
+  orders,
+  cartCount,
+  onNavigate,
+  onReorder,
+  onCreateGroup,
   onSaved,
 }: {
   user: UserProfile;
-  onBack: () => void;
+  orders: Order[];
+  cartCount: number;
+  onNavigate: (path: string) => void;
+  onReorder: (prompt: string) => void;
+  onCreateGroup: () => void;
   onSaved: (u: UserProfile) => void;
 }) {
+  const [tab, setTab] = useState<'overview' | 'details' | 'addresses' | 'preferences'>('overview');
   const [name, setName] = useState(user.name);
   const [city, setCity] = useState(user.city);
   const [address, setAddress] = useState(user.address);
@@ -3243,10 +3261,36 @@ function ProfilePage({
   const [allergens, setAllergens] = useState<string[]>(user.allergens);
   const [budget, setBudget] = useState(user.default_budget);
   const [saving, setSaving] = useState(false);
+  const [savedMsg, setSavedMsg] = useState<string | null>(null);
+
+  const nonCancelled = orders.filter((o) => o.status !== 'CANCELLED');
+  const deliveredCount = orders.filter((o) => o.status === 'DELIVERED').length;
+  const favMap = new Map<string, { name: string; count: number; lastTotal: number }>();
+  for (const o of nonCancelled) {
+    const prev = favMap.get(o.restaurant_id) || { name: o.restaurant_name, count: 0, lastTotal: o.total };
+    prev.count += 1;
+    favMap.set(o.restaurant_id, prev);
+  }
+  const favoriteRestaurants = [...favMap.entries()]
+    .sort((a, b) => b[1].count - a[1].count)
+    .slice(0, 3);
+  const recentOrder = [...orders].sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  )[0];
+
+  const dietLabel =
+    diet === 'veg'
+      ? 'Vegetarian'
+      : diet === 'jain'
+        ? 'Jain'
+        : diet === 'eggetarian'
+          ? 'Eggetarian'
+          : 'Non-Veg';
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    setSavedMsg(null);
     try {
       const res = await api.updateProfile({
         name,
@@ -3257,89 +3301,419 @@ function ProfilePage({
         default_budget: budget,
       });
       onSaved(res.user);
+      setSavedMsg('Profile & guardrails updated!');
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="auth-fullpage">
-      <div className="auth-mascot-side">
-        <img src={MASCOT.preferences} alt="Preferences" style={{ width: 150, height: 'auto', marginBottom: 18 }} />
-        <h2 style={{ margin: '0 0 8px', fontSize: 22, fontWeight: 800 }}>Your Guardrails Profile</h2>
-        <p style={{ margin: 0, fontSize: 13.5, color: '#485242', maxWidth: 320 }}>
-          Changes take effect immediately across both the Genie chat agent and the remote MCP server.
-        </p>
-      </div>
+    <div className="prof-shell">
+      {/* Left Navigation Sidebar */}
+      <aside className="prof-sidebar">
+        <div>
+          <button
+            type="button"
+            className="wordmark"
+            onClick={() => onNavigate('/home')}
+            style={{ marginBottom: 16 }}
+          >
+            <img
+              src="/images/logo-twiggy-genie.png"
+              alt="Twiggy Genie"
+              style={{ height: 34, width: 'auto', display: 'block' }}
+            />
+          </button>
 
-      <div className="auth-form-side">
-        <button
-          type="button"
-          onClick={onBack}
-          style={{
-            background: 'none',
-            border: 'none',
-            color: '#4f8f29',
-            fontWeight: 600,
-            fontSize: 13,
-            alignSelf: 'flex-start',
-            padding: 0,
-            marginBottom: 14,
-          }}
-        >
-          ← Back to Chat
-        </button>
-        <h1 style={{ margin: '0 0 18px', fontSize: 26, fontWeight: 800 }}>Profile &amp; Preferences</h1>
-        <form onSubmit={save}>
-          <div className="field">
-            <label>Full Name</label>
-            <input value={name} onChange={(e) => setName(e.target.value)} required />
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            <div className="field">
-              <label>City</label>
-              <select value={city} onChange={(e) => setCity(e.target.value)}>
-                {CITIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
-              <label>Diet</label>
-              <select value={diet} onChange={(e) => setDiet(e.target.value as DietType)}>
-                <option value="veg">Vegetarian</option>
-                <option value="jain">Jain</option>
-                <option value="eggetarian">Eggetarian</option>
-                <option value="nonveg">Non-Veg</option>
-              </select>
-            </div>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 12 }}>
-            <div className="field">
-              <label>Delivery Address</label>
-              <input value={address} onChange={(e) => setAddress(e.target.value)} required />
-            </div>
-            <div className="field">
-              <label>Default Budget (₹)</label>
-              <input type="number" min={50} value={budget} onChange={(e) => setBudget(Number(e.target.value))} />
-            </div>
-          </div>
-          <div className="field">
-            <label>Allergens to Block Automatically</label>
-            <AllergenPicker allergens={allergens} onChange={setAllergens} />
-          </div>
-          <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
-            <button type="button" className="btn" onClick={onBack}>
-              Cancel
+          <nav className="ws-nav" style={{ marginTop: 8 }}>
+            <button className="ws-nav-item" onClick={() => onNavigate('/chat')}>
+              <span className="ws-nav-left">
+                <MessageSquare size={16} /> Chat with Genie
+              </span>
             </button>
-            <button type="submit" className="btn btn-glossy btn-lg" disabled={saving}>
-              {saving ? 'Saving...' : 'Save Preferences'}
+            <button className="ws-nav-item" onClick={() => onNavigate('/orders')}>
+              <span className="ws-nav-left">
+                <Package size={16} /> Orders
+              </span>
+              {orders.length > 0 && <span className="ws-badge">{orders.length}</span>}
             </button>
+            <button className="ws-nav-item" onClick={() => onNavigate('/chat')}>
+              <span className="ws-nav-left">
+                <ShoppingBag size={16} /> Your Cart
+              </span>
+              {cartCount > 0 && <span className="ws-badge">{cartCount}</span>}
+            </button>
+            <button className="ws-nav-item" onClick={onCreateGroup}>
+              <span className="ws-nav-left">
+                <Link2 size={16} /> Group Order
+              </span>
+            </button>
+            <button className="ws-nav-item active" onClick={() => setTab('overview')}>
+              <span className="ws-nav-left">
+                <User size={16} /> Profile
+              </span>
+            </button>
+          </nav>
+        </div>
+
+        <div className="prof-promo">
+          <img
+            src={MASCOT.happy}
+            alt="Genie"
+            style={{ width: 68, height: 'auto', marginBottom: 8 }}
+          />
+          <div style={{ fontWeight: 800, fontSize: 14, color: '#161b13', marginBottom: 8 }}>
+            Upgrade Your Food Experience
           </div>
-        </form>
-      </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12, color: '#4c5746', textAlign: 'left', marginBottom: 12 }}>
+            <div>✓ Smarter recommendations</div>
+            <div>✓ Fast reordering</div>
+            <div>✓ Hard allergen guardrails</div>
+          </div>
+          <button
+            className="btn btn-primary"
+            style={{ width: '100%', fontSize: 12.5, padding: '8px 12px', borderRadius: 999 }}
+            onClick={() => onNavigate('/chat')}
+          >
+            Try Genie Now →
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Profile Dashboard */}
+      <main className="prof-main">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <div>
+            <h1 style={{ margin: 0, fontSize: 28, fontWeight: 800 }}>My Profile</h1>
+            <p style={{ margin: '4px 0 0', fontSize: 13.5, color: '#6e7867' }}>
+              Manage your account, preferences and delivery details
+            </p>
+          </div>
+          <button
+            className="btn"
+            style={{ borderRadius: 999, padding: '8px 16px' }}
+            onClick={() => setTab(tab === 'overview' ? 'preferences' : 'overview')}
+          >
+            <Pencil size={14} /> {tab === 'overview' ? 'Edit Profile' : 'Back to Overview'}
+          </button>
+        </div>
+
+        {/* Hero Banner */}
+        <div className="prof-hero">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+            <div className="prof-avatar">{user.name.charAt(0).toUpperCase()}</div>
+            <div>
+              <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>{user.name}</h2>
+              <div style={{ fontSize: 13.5, color: '#485242', margin: '3px 0 8px' }}>{user.email}</div>
+              <span className="prof-pref-pill">
+                <CheckCircle2 size={13} style={{ marginRight: 5 }} /> Verified Account
+              </span>
+            </div>
+          </div>
+          <img
+            src={MASCOT.orderPlaced}
+            alt="Twiggy Genie"
+            style={{ width: 112, height: 'auto', flexShrink: 0 }}
+          />
+        </div>
+
+        {/* Sub-Navigation Tabs */}
+        <div className="prof-tabs">
+          <button className={`prof-tab ${tab === 'overview' ? 'active' : ''}`} onClick={() => setTab('overview')}>
+            Overview
+          </button>
+          <button className={`prof-tab ${tab === 'details' ? 'active' : ''}`} onClick={() => setTab('details')}>
+            Profile Details
+          </button>
+          <button className={`prof-tab ${tab === 'addresses' ? 'active' : ''}`} onClick={() => setTab('addresses')}>
+            Addresses
+          </button>
+          <button className={`prof-tab ${tab === 'preferences' ? 'active' : ''}`} onClick={() => setTab('preferences')}>
+            Preferences
+          </button>
+          <button className="prof-tab" onClick={() => onNavigate('/orders')}>
+            Order History
+          </button>
+        </div>
+
+        {savedMsg && (
+          <div
+            style={{
+              padding: '10px 14px',
+              borderRadius: 12,
+              background: '#eef7e3',
+              border: '1px solid #c5deac',
+              color: '#2f6114',
+              fontWeight: 600,
+              fontSize: 13,
+            }}
+          >
+            {savedMsg}
+          </div>
+        )}
+
+        {tab === 'overview' ? (
+          <>
+            {/* 4 KPI Cards */}
+            <div className="prof-kpis">
+              <div className="prof-kpi-card">
+                <div className="prof-kpi-icon" style={{ background: '#eaf5df', color: '#4f8f29' }}>
+                  <ShoppingBag size={20} />
+                </div>
+                <div>
+                  <div style={{ fontSize: 22, fontWeight: 800 }}>{orders.length}</div>
+                  <div style={{ fontSize: 12, color: '#6e7867' }}>Total Orders</div>
+                </div>
+              </div>
+              <div className="prof-kpi-card">
+                <div className="prof-kpi-icon" style={{ background: '#fef6e0', color: '#d97706' }}>
+                  <CheckCircle2 size={20} />
+                </div>
+                <div>
+                  <div style={{ fontSize: 22, fontWeight: 800 }}>{deliveredCount}</div>
+                  <div style={{ fontSize: 12, color: '#6e7867' }}>Delivered Orders</div>
+                </div>
+              </div>
+              <div className="prof-kpi-card">
+                <div className="prof-kpi-icon" style={{ background: '#fdecee', color: '#dc2626' }}>
+                  <Store size={20} />
+                </div>
+                <div>
+                  <div style={{ fontSize: 22, fontWeight: 800 }}>{favMap.size}</div>
+                  <div style={{ fontSize: 12, color: '#6e7867' }}>Favourite Spots</div>
+                </div>
+              </div>
+              <div className="prof-kpi-card">
+                <div className="prof-kpi-icon" style={{ background: '#eaf5df', color: '#2f6114' }}>
+                  <ShieldCheck size={20} />
+                </div>
+                <div>
+                  <div style={{ fontSize: 22, fontWeight: 800 }}>₹{user.default_budget}</div>
+                  <div style={{ fontSize: 12, color: '#6e7867' }}>Default Budget</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Actions + Your Preferences */}
+            <div className="prof-grid-2">
+              <div className="prof-card">
+                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800 }}>Quick Actions</h3>
+                <div className="prof-quick-grid">
+                  <button
+                    className="prof-quick-btn"
+                    onClick={() => {
+                      if (recentOrder) {
+                        const summary = recentOrder.items.map((i) => `${i.quantity}x ${i.dish_name}`).join(', ');
+                        onReorder(`Reorder from ${recentOrder.restaurant_name}: ${summary}`);
+                      } else {
+                        onNavigate('/chat');
+                      }
+                    }}
+                  >
+                    <span>Reorder Previous Order</span>
+                    <ArrowRight size={15} color="#4f8f29" />
+                  </button>
+                  <button className="prof-quick-btn" onClick={() => onNavigate('/orders')}>
+                    <span>View Order History</span>
+                    <ArrowRight size={15} color="#4f8f29" />
+                  </button>
+                  <button className="prof-quick-btn" onClick={() => setTab('addresses')}>
+                    <span>Update Address</span>
+                    <ArrowRight size={15} color="#4f8f29" />
+                  </button>
+                  <button className="prof-quick-btn" onClick={() => setTab('preferences')}>
+                    <span>Update Preferences</span>
+                    <ArrowRight size={15} color="#4f8f29" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="prof-card">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                  <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800 }}>Your Preferences</h3>
+                  <button className="btn" style={{ padding: '5px 12px', fontSize: 12, borderRadius: 999 }} onClick={() => setTab('preferences')}>
+                    <Pencil size={12} /> Edit
+                  </button>
+                </div>
+                <div className="prof-pref-row">
+                  <span style={{ color: '#6e7867' }}>Diet Type</span>
+                  <span className="prof-pref-pill">{dietLabel}</span>
+                </div>
+                <div className="prof-pref-row">
+                  <span style={{ color: '#6e7867' }}>Delivery City</span>
+                  <span className="prof-pref-pill">{user.city} · {user.address}</span>
+                </div>
+                <div className="prof-pref-row">
+                  <span style={{ color: '#6e7867' }}>Allergies Blocked</span>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                    {user.allergens.length > 0 ? (
+                      user.allergens.map((a) => (
+                        <span key={a} className="prof-pref-pill">
+                          No {a}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="prof-pref-pill">None</span>
+                    )}
+                  </div>
+                </div>
+                <div className="prof-pref-row">
+                  <span style={{ color: '#6e7867' }}>Default Budget</span>
+                  <span className="prof-pref-pill">₹{user.default_budget}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Favourite Restaurants + Recent Order */}
+            <div className="prof-grid-2">
+              <div className="prof-card">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                  <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800 }}>Favourite Restaurants</h3>
+                  <button className="btn" style={{ padding: '4px 10px', fontSize: 12 }} onClick={() => onNavigate('/orders')}>
+                    View All →
+                  </button>
+                </div>
+                {favoriteRestaurants.length === 0 ? (
+                  <div style={{ fontSize: 13, color: '#6e7867', padding: '12px 0' }}>
+                    Place an order with Genie to build your favourite restaurants list.
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {favoriteRestaurants.map(([restId, info]) => (
+                      <div
+                        key={restId}
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          padding: '10px 12px',
+                          borderRadius: 12,
+                          border: '1px solid var(--border)',
+                          background: '#fafcf8',
+                        }}
+                      >
+                        <div>
+                          <div style={{ fontWeight: 700, fontSize: 14 }}>{info.name}</div>
+                          <div style={{ fontSize: 12, color: '#6e7867' }}>
+                            Ordered {info.count} time{info.count > 1 ? 's' : ''}
+                          </div>
+                        </div>
+                        <button
+                          className="btn"
+                          style={{ padding: '5px 10px', fontSize: 12 }}
+                          onClick={() => onReorder(`Order my usual from ${info.name}`)}
+                        >
+                          Order Again
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="prof-card">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                  <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800 }}>Recent Order</h3>
+                  <button className="btn" style={{ padding: '4px 10px', fontSize: 12 }} onClick={() => onNavigate('/orders')}>
+                    View All →
+                  </button>
+                </div>
+                {!recentOrder ? (
+                  <div style={{ fontSize: 13, color: '#6e7867', padding: '12px 0' }}>
+                    No recent orders yet. Start a conversation with Genie!
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: 14 }}>
+                          {recentOrder.items.map((i) => `${i.quantity}× ${i.dish_name}`).join(', ')}
+                        </div>
+                        <div style={{ fontSize: 12.5, color: '#6e7867', marginTop: 2 }}>
+                          {recentOrder.restaurant_name} · {new Date(recentOrder.created_at).toLocaleString()}
+                        </div>
+                      </div>
+                      <div style={{ fontWeight: 800, fontSize: 16 }}>₹{recentOrder.total}</div>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span className={`status-badge status-${recentOrder.status}`}>{recentOrder.status}</span>
+                      <button
+                        className="btn"
+                        style={{ padding: '6px 14px', fontSize: 12.5, borderRadius: 999 }}
+                        onClick={() => {
+                          const summary = recentOrder.items.map((i) => `${i.quantity}x ${i.dish_name}`).join(', ');
+                          onReorder(`Reorder from ${recentOrder.restaurant_name}: ${summary}`);
+                        }}
+                      >
+                        ↻ Reorder
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="prof-card" style={{ maxWidth: 680 }}>
+            <h3 style={{ margin: '0 0 14px', fontSize: 17, fontWeight: 800 }}>
+              {tab === 'details'
+                ? 'Edit Profile Details'
+                : tab === 'addresses'
+                  ? 'Edit Delivery City & Address'
+                  : 'Edit Diet, Budget & Allergen Guardrails'}
+            </h3>
+            <form onSubmit={save}>
+              <div className="field">
+                <label>Full Name</label>
+                <input value={name} onChange={(e) => setName(e.target.value)} required />
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div className="field">
+                  <label>City</label>
+                  <select value={city} onChange={(e) => setCity(e.target.value)}>
+                    {CITIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="field">
+                  <label>Diet</label>
+                  <select value={diet} onChange={(e) => setDiet(e.target.value as DietType)}>
+                    <option value="veg">Vegetarian</option>
+                    <option value="jain">Jain</option>
+                    <option value="eggetarian">Eggetarian</option>
+                    <option value="nonveg">Non-Veg</option>
+                  </select>
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 12 }}>
+                <div className="field">
+                  <label>Delivery Address</label>
+                  <input value={address} onChange={(e) => setAddress(e.target.value)} required />
+                </div>
+                <div className="field">
+                  <label>Default Budget (₹)</label>
+                  <input type="number" min={50} value={budget} onChange={(e) => setBudget(Number(e.target.value))} />
+                </div>
+              </div>
+              <div className="field">
+                <label>Allergens to Block Automatically</label>
+                <AllergenPicker allergens={allergens} onChange={setAllergens} />
+              </div>
+              <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
+                <button type="button" className="btn" onClick={() => setTab('overview')}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-glossy btn-lg" disabled={saving}>
+                  {saving ? 'Saving...' : 'Save Preferences'}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </main>
     </div>
   );
 }
