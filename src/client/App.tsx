@@ -1113,35 +1113,60 @@ export default function App() {
 
         <div className="chat-messages">
           {messages.length === 0 && (
-            <div className="empty-state">
-              <img
-                src={MASCOT.welcome}
-                alt="Twiggy Genie mascot"
-                className="mascot-float"
-                style={{ width: 120, height: 'auto', marginBottom: 8 }}
-              />
-              <div
-                style={{
-                  fontFamily: "'Caveat', cursive",
-                  fontSize: 32,
-                  color: '#3d731e',
-                  marginBottom: 4,
-                }}
-              >
-                Fresh &amp; Ready, {user.name}!
+            <div style={{ margin: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18, width: '100%' }}>
+              <div className="empty-state" style={{ margin: 0 }}>
+                <img
+                  src={MASCOT.welcome}
+                  alt="Twiggy Genie mascot"
+                  className="mascot-float"
+                  style={{ width: 120, height: 'auto', marginBottom: 8 }}
+                />
+                <div
+                  style={{
+                    fontFamily: "'Caveat', cursive",
+                    fontSize: 32,
+                    color: '#3d731e',
+                    marginBottom: 4,
+                  }}
+                >
+                  Fresh &amp; Ready, {user.name}!
+                </div>
+                <p style={{ margin: '0 0 14px', color: '#485242', fontSize: 14 }}>
+                  Tell me what you're craving in <strong>{user.city}</strong>. Your{' '}
+                  <strong>{user.diet}</strong> diet
+                  {user.allergens.length > 0 ? ` and ${user.allergens.join(', ')} allergy` : ''}{' '}
+                  guardrails are active on every order.
+                </p>
+                <div style={{ display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span className="pill accent">Diet: {user.diet}</span>
+                  <span className="pill">Budget: ₹{user.default_budget}</span>
+                  <span className="pill">
+                    Allergens: {user.allergens.length > 0 ? user.allergens.join(', ') : 'none'}
+                  </span>
+                </div>
               </div>
-              <p style={{ margin: '0 0 14px', color: '#485242', fontSize: 14 }}>
-                Tell me what you're craving in <strong>{user.city}</strong>. Your{' '}
-                <strong>{user.diet}</strong> diet
-                {user.allergens.length > 0 ? ` and ${user.allergens.join(', ')} allergy` : ''}{' '}
-                guardrails are active on every order.
-              </p>
-              <div style={{ display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <span className="pill accent">Diet: {user.diet}</span>
-                <span className="pill">Budget: ₹{user.default_budget}</span>
-                <span className="pill">
-                  Allergens: {user.allergens.length > 0 ? user.allergens.join(', ') : 'none'}
-                </span>
+
+              <div className="start-suggestions-wrap">
+                <div className="start-suggestions-title">Try asking Genie...</div>
+                <div className="start-suggestions-row">
+                  {[
+                    { icon: '🔥', label: 'Order spicy under ₹300', prompt: QUICK_PROMPTS[0] },
+                    { icon: '🌿', label: 'Kuch light aur veg dinner', prompt: QUICK_PROMPTS[1] },
+                    { icon: '⭐', label: 'My favorite restaurants', prompt: QUICK_PROMPTS[2] },
+                    { icon: '🎲', label: 'Surprise me', prompt: QUICK_PROMPTS[3] },
+                  ].map((item) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      className="start-suggestion-chip"
+                      onClick={() => handleSend(item.prompt)}
+                      disabled={sending}
+                    >
+                      <span>{item.icon}</span>
+                      <span>{item.label}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           )}
@@ -1208,14 +1233,6 @@ export default function App() {
           <div ref={chatEndRef} />
         </div>
 
-        <div className="suggestions-bar">
-          {QUICK_PROMPTS.map((p) => (
-            <button key={p} className="chip" onClick={() => handleSend(p)} disabled={sending}>
-              {p}
-            </button>
-          ))}
-        </div>
-
         <form
           className="ws-pill-input-wrap"
           onSubmit={(e) => {
@@ -1224,10 +1241,11 @@ export default function App() {
           }}
         >
           <div className="ws-pill-input">
+            <Sparkles size={17} color="#4f8f29" style={{ flexShrink: 0 }} />
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Type a message..."
+              placeholder="Ask for a dish, cuisine, or budget in English or Hinglish..."
               disabled={sending}
             />
             <button
