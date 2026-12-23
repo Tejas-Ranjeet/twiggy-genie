@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
-import { getDb } from '../server/db.js';
+import { resetDbForTests } from '../server/db.js';
 import { seedDatabase } from '../server/seed.js';
 import { createEvalUser } from '../server/auth.js';
 import { runGenieTurn } from '../server/agent/genie.js';
@@ -30,7 +30,7 @@ interface IntentCase {
 }
 
 async function main() {
-  const db = getDb();
+  const db = resetDbForTests(':memory:');
   seedDatabase(db);
 
   const intentsPath = path.resolve(process.cwd(), 'dataset', 'twiggy_genie_v1', 'intents.json');

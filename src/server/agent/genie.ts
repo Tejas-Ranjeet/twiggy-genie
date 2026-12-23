@@ -116,7 +116,7 @@ function getLlmTargets(): LlmTarget[] {
   const primaryModel = process.env.LLM_MODEL || 'gemini-3.5-flash-lite';
 
   if (primaryKey) {
-    const primaryClient = new OpenAI({ apiKey: primaryKey, baseURL: primaryBase, maxRetries: 1 });
+    const primaryClient = new OpenAI({ apiKey: primaryKey, baseURL: primaryBase, maxRetries: 1, timeout: 25000 });
     const isGemini = primaryBase.includes('generativelanguage.googleapis.com');
     const isGroq = primaryBase.includes('api.groq.com');
     const fallbacks = isGemini ? GEMINI_FALLBACK_MODELS : isGroq ? GROQ_FALLBACK_MODELS : [];
@@ -128,7 +128,7 @@ function getLlmTargets(): LlmTarget[] {
 
   const groqKey = process.env.GROQ_API_KEY;
   if (groqKey && groqKey !== primaryKey) {
-    const groqClient = new OpenAI({ apiKey: groqKey, baseURL: 'https://api.groq.com/openai/v1', maxRetries: 1 });
+    const groqClient = new OpenAI({ apiKey: groqKey, baseURL: 'https://api.groq.com/openai/v1', maxRetries: 1, timeout: 20000 });
     for (const m of GROQ_FALLBACK_MODELS) {
       targets.push({ client: groqClient, model: m, provider: 'groq' });
     }
@@ -204,7 +204,7 @@ export async function runGenieTurn(
           break;
         } catch (err: any) {
           lastErr = err;
-          if (err?.status === 429 || err?.status === 503 || err?.status === 404) {
+          if (err?.status === 429 || err?.status === 503 || err?.status === 404 || err?.name === 'APIConnectionTimeoutError') {
             continue; // fall back to next model / provider
           }
           throw err;
