@@ -1131,29 +1131,22 @@ export default function App() {
                 >
                   Fresh &amp; Ready, {user.name}!
                 </div>
-                <p style={{ margin: '0 0 14px', color: '#485242', fontSize: 14 }}>
+                <p style={{ margin: 0, color: '#485242', fontSize: 14 }}>
                   Tell me what you're craving in <strong>{user.city}</strong>. Your{' '}
                   <strong>{user.diet}</strong> diet
                   {user.allergens.length > 0 ? ` and ${user.allergens.join(', ')} allergy` : ''}{' '}
                   guardrails are active on every order.
                 </p>
-                <div style={{ display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  <span className="pill accent">Diet: {user.diet}</span>
-                  <span className="pill">Budget: ₹{user.default_budget}</span>
-                  <span className="pill">
-                    Allergens: {user.allergens.length > 0 ? user.allergens.join(', ') : 'none'}
-                  </span>
-                </div>
               </div>
 
               <div className="start-suggestions-wrap">
                 <div className="start-suggestions-title">Try asking Genie...</div>
                 <div className="start-suggestions-row">
                   {[
-                    { icon: '🔥', label: 'Order spicy under ₹300', prompt: QUICK_PROMPTS[0] },
-                    { icon: '🌿', label: 'Kuch light aur veg dinner', prompt: QUICK_PROMPTS[1] },
-                    { icon: '⭐', label: 'My favorite restaurants', prompt: QUICK_PROMPTS[2] },
-                    { icon: '🎲', label: 'Surprise me', prompt: QUICK_PROMPTS[3] },
+                    { icon: '🔥', label: 'Order a veg thali under ₹300', prompt: 'Order a veg thali under ₹300' },
+                    { icon: '🌿', label: 'Something light for dinner', prompt: 'Something light for dinner' },
+                    { icon: '⭐', label: 'Top-rated biryani near me', prompt: 'Top-rated biryani near me' },
+                    { icon: '🎲', label: 'Surprise me', prompt: 'Surprise me' },
                   ].map((item) => (
                     <button
                       key={item.label}
