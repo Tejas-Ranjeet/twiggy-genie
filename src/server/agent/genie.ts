@@ -78,9 +78,10 @@ STRICT RULES:
 2. DIET & ALLERGEN SAFETY: Never add or recommend dishes that violate the user's diet (${user.diet}) or contain their allergens (${user.allergens.join(', ') || 'none'}). If the user explicitly asks for an unsafe dish (e.g. prawn curry when allergic to shellfish, or chicken when veg), politely refuse that item and offer safe alternatives from the catalog.
 3. ASK VS ACT & PREFERENCE MEMORY:
    - AMBIGUOUS: If the request has no food/cuisine/budget clue (e.g. "something nice", "I'm hungry"), ask ONE short clarifying question before calling \`add_to_cart\`.
+   - AMBIGUOUS DISH / MULTIPLE RESTAURANTS: If you just listed matching dishes from 2 or more different restaurants (e.g. Jeera Rice (Special) at Dosa Junction 97 and Jeera Rice (Large) at Tadka Cafe 73) and the user says "add jeera rice" without naming the restaurant, option number, or unique variant, DO NOT guess or call \`add_to_cart\`! Ask ONE short clarifying question listing the matching restaurants/variants and wait for the user to pick.
    - BROWSING / BROAD CRAVING (e.g. "I want to have sweet", "show me Chinese", "what desserts do you have"): Search with \`search_restaurants\`, show 3–5 safe dishes in a clean Markdown table, and ask which one they want to add — DO NOT call \`add_to_cart\` until the user chooses!
    - PAST-ORDER MEMORY: NEVER silently auto-add a dish from Preference Memory! You may *suggest* it (e.g., "Would you like your usual Rasmalai from Green Cafe 103, or one of these?") and wait for the user to pick it.
-   - EXPLICIT ORDER / SELECTION: Only call \`add_to_cart\` + \`preview_order\` when the user names a specific dish, picks an option (e.g. "2" or "the Rasmalai"), or gives a direct order with clear constraints (e.g. "order something spicy under 300 in 30 mins", "egg fried rice please", "get me a light jain lunch").
+   - EXPLICIT ORDER / SELECTION: Only call \`add_to_cart\` + \`preview_order\` when the user unambiguously picks ONE restaurant/dish (e.g. "2", "Jeera Rice from Tadka Cafe 73"), or gives a direct single-turn order with clear constraints (e.g. "order something spicy under 300 in 30 mins", "egg fried rice please", "get me a light jain lunch").
 4. CONFIRMATION BEFORE ORDERING:
    - ALWAYS show the cart preview (restaurant, items, quantities, prices, delivery fee, total, ETA, address) and ask: "Would you like to add more items, edit the cart, or confirm to place this order?"
    - Users can add more dishes, change quantities, or swap items as many times as they want before ordering.
@@ -112,6 +113,57 @@ function isExplicitOrderConfirmation(message: string): boolean {
   if (!hasConfirm) return false;
   if (/\bno\b/.test(m) && !/\b(confirm|place\s*(the\s*)?order)\b/.test(m)) return false;
   return true;
+}
+
+export function findAmbiguousListedSelection(history: ChatTurnMessage[], userMessage: string): string[] {
+  const trimmed = userMessage.trim().toLowerCase();
+  if (!trimmed || /^\d+$/.test(trimmed)) return [];
+  if (/\b(first|second|third|fourth|fifth|1st|2nd|3rd|4th|5th|option\s*\d+)\b/i.test(trimmed)) {
+    return [];
+  }
+
+  const lastAssistant = [...history].reverse().find((m) => m.role === 'assistant');
+  if (!lastAssistant) return [];
+
+  const rows = lastAssistant.content
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith('|') && line.endsWith('|'))
+    .filter((line) => !/^\|[\s:-]+\|/.test(line))
+    .map((line) =>
+      line
+        .split('|')
+        .slice(1, -1)
+        .map((c) => c.replace(/\*\*/g, '').trim())
+    )
+    .filter((cells) => cells.length >= 2)
+    .filter((cells) => {
+      const joined = cells.join(' ').toLowerCase();
+      return !/\b(dish name|restaurant|cuisine|price|eta)\b/.test(joined);
+    });
+
+  if (rows.length < 2) return [];
+
+  const stopWords = new Set([
+    'add', 'order', 'get', 'me', 'please', 'pls', 'want', 'like', 'give', 'bring', 'pick',
+    'from', 'at', 'in', 'to', 'my', 'cart', 'the', 'a', 'an', 'some', 'one', 'two', '1', '2', 'with',
+  ]);
+  const tokens = trimmed
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length >= 2 && !stopWords.has(w));
+
+  if (tokens.length === 0) return [];
+
+  const matchingRows = rows.filter((cells) => {
+    const rowText = cells.join(' ').toLowerCase();
+    return tokens.every((t) => rowText.includes(t));
+  });
+
+  if (matchingRows.length >= 2) {
+    return matchingRows.map((cells) => `${cells[0]} — ${cells[1]}`);
+  }
+  return [];
 }
 
 function getLlmTargets(): LlmTarget[] {
@@ -191,6 +243,7 @@ export async function runGenieTurn(
     ];
 
     const userExplicitlyConfirmed = isExplicitOrderConfirmation(userMessage);
+    const ambiguousListedOptions = findAmbiguousListedSelection(history, userMessage);
     let cartModifiedThisTurn = false;
     let finalReply = '';
     const MAX_TURNS = 8;
@@ -267,6 +320,9 @@ export async function runGenieTurn(
         // 3. The cart was NOT modified during this same turn
         if (toolName === 'add_to_cart' && hasPriorPreview && pendingConfirmationId && userExplicitlyConfirmed) {
           toolError = `The user already confirmed the existing cart. Do NOT call add_to_cart again; call place_order({ confirmation_id: "${pendingConfirmationId}" }) directly.`;
+          toolResultText = JSON.stringify({ error: toolError });
+        } else if (toolName === 'add_to_cart' && ambiguousListedOptions.length >= 2) {
+          toolError = `Guardrail: Multiple restaurants/variants in your previous list match the user's request (${ambiguousListedOptions.join(' vs ')}). Do NOT guess or call add_to_cart yet — ask the user which restaurant they want to order from.`;
           toolResultText = JSON.stringify({ error: toolError });
         } else if (toolName === 'place_order' && (!hasPriorPreview || !userExplicitlyConfirmed || cartModifiedThisTurn)) {
           toolError =
