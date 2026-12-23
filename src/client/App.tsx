@@ -734,30 +734,18 @@ export default function App() {
         />
         <div className="ws-rail-top">
           {sidebarExpanded ? (
-            <>
-              <button
-                type="button"
-                className="ws-rail-logo"
-                style={{ width: 'auto', padding: '0 10px', gap: 8, display: 'inline-flex' }}
-                onClick={() => navigate('/home')}
-                title="Twiggy Genie Home"
-              >
-                <img src="/images/mascot/happy.png" alt="Twiggy Genie" />
-                <span style={{ fontWeight: 800, fontSize: 14, color: '#162411', whiteSpace: 'nowrap' }}>
-                  Twiggy<span style={{ color: '#4f8f29' }}>Genie</span>
-                </span>
-              </button>
-
-              <button
-                type="button"
-                className="ws-rail-toggle"
-                data-label="Toggle sidebar  Ctrl+Shift+S"
-                onClick={() => setSidebarExpanded(false)}
-                aria-label="Collapse sidebar"
-              >
-                <PanelLeftClose size={16} />
-              </button>
-            </>
+            <button
+              type="button"
+              className="ws-rail-logo"
+              style={{ width: '100%', padding: '0 12px', gap: 8, display: 'inline-flex', justifyContent: 'flex-start' }}
+              onClick={() => navigate('/home')}
+              title="Twiggy Genie Home"
+            >
+              <img src="/images/mascot/happy.png" alt="Twiggy Genie" />
+              <span style={{ fontWeight: 800, fontSize: 14, color: '#162411', whiteSpace: 'nowrap' }}>
+                Twiggy<span style={{ color: '#4f8f29' }}>Genie</span>
+              </span>
+            </button>
           ) : (
             <button
               type="button"
