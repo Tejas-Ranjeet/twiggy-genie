@@ -133,7 +133,7 @@ button {
 
 /* Landing Page */
 .tg-landing {
-  background: #ffffff;
+  background: #fdf7e9;
   color: var(--text);
 }
 
@@ -169,8 +169,8 @@ button {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: url('/images/hero-feast-bg.jpg') right center / cover no-repeat, #f8f9f3;
-  border-bottom: 1px solid var(--border);
+  background: url('/images/hero-feast-bg.jpg') right center / cover no-repeat, #fdf7e9;
+  border-bottom: 1px solid rgba(214, 210, 192, 0.75);
 }
 
 .tg-nav {
@@ -436,8 +436,8 @@ button {
 
 /* Ecosystem Bar */
 .ecosystem-bar {
-  border-bottom: 1px solid var(--border);
-  background: #ffffff;
+  border-bottom: 1px solid rgba(214, 210, 192, 0.75);
+  background: #fdf7e9;
   padding: 22px 34px;
 }
 
@@ -969,9 +969,9 @@ button {
 }
 
 .cities-strip {
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  background: #fafcf8;
+  border-top: 1px solid rgba(214, 210, 192, 0.75);
+  border-bottom: 1px solid rgba(214, 210, 192, 0.75);
+  background: #fdf7e9;
   padding: 18px 28px;
 }
 
