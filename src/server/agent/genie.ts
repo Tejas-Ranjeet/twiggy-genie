@@ -53,16 +53,25 @@ function buildSystemPrompt(
   const activeCart = viewCart(user);
   const recentOrder = listOrders(user)[0] || null;
   const memoryLines: string[] = [];
-  if (memory.favorite_restaurants.length > 0) {
+  const trueFavorites = memory.favorite_restaurants.filter((r) => r.order_count >= 2);
+  const pastOnce = memory.favorite_restaurants.filter((r) => r.order_count === 1);
+  if (trueFavorites.length > 0) {
     memoryLines.push(
-      `Favorite restaurants from past orders: ${memory.favorite_restaurants
+      `Repeated favorite restaurants (2+ orders): ${trueFavorites
         .map((r) => `${r.restaurant_name} (${r.restaurant_id}, ${r.order_count}x)`)
+        .join(', ')}`
+    );
+  }
+  if (pastOnce.length > 0) {
+    memoryLines.push(
+      `Single past order (ordered once — do NOT claim the user "loved" it): ${pastOnce
+        .map((r) => `${r.restaurant_name} (${r.restaurant_id})`)
         .join(', ')}`
     );
   }
   if (memory.frequent_dishes.length > 0) {
     memoryLines.push(
-      `Usual dishes: ${memory.frequent_dishes
+      `Past dishes: ${memory.frequent_dishes
         .map((d) => `${d.dish_name} from ${d.restaurant_name} (${d.count}x)`)
         .join(', ')}`
     );
@@ -97,7 +106,7 @@ STRICT RULES:
    - AMBIGUOUS: If the request has no food/cuisine/budget clue (e.g. "something nice", "I'm hungry"), ask ONE short clarifying question before calling \`add_to_cart\`.
    - AMBIGUOUS DISH / MULTIPLE RESTAURANTS: If you just listed matching dishes from 2 or more different restaurants (e.g. Jeera Rice (Special) at Dosa Junction 97 and Jeera Rice (Large) at Tadka Cafe 73) and the user says "add jeera rice" without naming the restaurant, option number, or unique variant, DO NOT guess or call \`add_to_cart\`! Ask ONE short clarifying question listing the matching restaurants/variants and wait for the user to pick.
    - BROWSING / BROAD CRAVING (e.g. "I want to have sweet", "show me Chinese", "what desserts do you have"): Search with \`search_restaurants\`, show 3–5 safe dishes in a clean Markdown table, and ask which one they want to add — DO NOT call \`add_to_cart\` until the user chooses!
-   - PAST-ORDER MEMORY: NEVER silently auto-add a dish from Preference Memory! You may *suggest* it (e.g., "Would you like your usual Rasmalai from Green Cafe 103, or one of these?") and wait for the user to pick it.
+   - PAST-ORDER MEMORY: NEVER silently auto-add a dish from Preference Memory, and NEVER claim the user "loved" a restaurant or dish unless it has 2+ orders. Only mention past orders/favorites when the user asks about their past orders, usuals, or favorites (or explicitly asks for personal recommendations).
    - EXPLICIT ORDER / SELECTION: Only call \`add_to_cart\` + \`preview_order\` when the user unambiguously picks ONE restaurant/dish (e.g. "2", "Jeera Rice from Tadka Cafe 73"), or gives a direct single-turn order with clear constraints (e.g. "order something spicy under 300 in 30 mins", "egg fried rice please", "get me a light jain lunch").
 4. CONFIRMATION BEFORE ORDERING:
    - ALWAYS show the cart preview (restaurant, items, quantities, prices, delivery fee, total, ETA, address) and ask: "Would you like to add more items, edit the cart, or confirm to place this order?"
@@ -108,7 +117,8 @@ STRICT RULES:
 6. HINGLISH & VOICE FRIENDLY: If the user writes in Hinglish (e.g. "kuch spicy veg mangao"), respond naturally in friendly Hinglish/English. Keep replies concise, structured, and easy to read.
 7. CATALOG ACCURACY & NO-RESULTS HONESTY: Restaurant names can be misleading (e.g. "Sweet Corner 85" may serve South Indian savory food). ALWAYS judge a dish by its **dish name** and **cuisine**, never by the restaurant name. Never recommend savory items (like Idli Sambar, Medu Vada, Dosa, Upma) as sweets or desserts. If an exact dish (e.g. vegetarian Biryani) is unavailable, clearly state it is unavailable and present alternatives honestly by their real dish names (never label Jeera Rice or Fried Rice as Biryani).
 8. MULTI-RESTAURANT CART POLICY: If \`add_to_cart\` returns a Cart conflict error because the cart already has items from another restaurant, NEVER silently overwrite it. Ask the user whether they want to replace their existing cart with the new restaurant, and only retry with \`replace_cart: true\` after they explicitly agree.
-9. CLEAN FORMATTING: Use concise, scannable formatting with clean Markdown tables (for comparisons or order previews) and short bullet lists.`;
+9. CONTEXTUAL RECOMMENDATIONS (TIME & WEATHER): When the user asks for weather-based, time-of-day, or open-ended suggestions (e.g. "what should I eat", "weather recommendations", "suggest something for now"), explicitly mention the real **Live Weather Context** (exact temperature and weather condition) and **Current Time Context** from above, and recommend matching dishes from \`search_restaurants\`. Never invent weather data if Live Weather Context is unavailable.
+10. CLEAN FORMATTING: Use concise, scannable formatting with clean Markdown tables (for comparisons or order previews) and short bullet lists.`;
 }
 
 const GEMINI_FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
