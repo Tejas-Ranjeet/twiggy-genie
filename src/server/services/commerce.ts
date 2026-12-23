@@ -8,6 +8,12 @@ import {
   checkDishDiet,
   sanitizeRestaurantDescription,
 } from './guardrails.js';
+import {
+  analyzeUserPatterns,
+  getCachedCityWeatherSummary,
+  scoreDishForUser,
+  type ScoredDish,
+} from './recommender.js';
 import type {
   CartItem,
   CartSummary,
@@ -110,11 +116,13 @@ export function searchRestaurants(
   user: UserProfile,
   params: SearchRestaurantsParams = {}
 ): {
-  restaurants: (Restaurant & { matching_dishes?: (Dish & { eta_minutes: number })[] })[];
+  restaurants: (Restaurant & { matching_dishes?: ScoredDish[] })[];
   total_found: number;
 } {
   const db = getDb();
   const city = params.city?.trim() || user.city;
+  const patterns = analyzeUserPatterns(user, params.query || '');
+  const weatherSummary = getCachedCityWeatherSummary(user.lat, user.lng);
   const conditions: string[] = ['LOWER(r.city) = LOWER(?)'];
   const values: (string | number)[] = [city];
 
@@ -134,7 +142,7 @@ export function searchRestaurants(
   const rows = db.prepare(sql).all(...values) as unknown as RestaurantRow[];
 
   const queryLower = params.query?.trim().toLowerCase() || '';
-  const results: (Restaurant & { matching_dishes?: (Dish & { eta_minutes: number })[] })[] = [];
+  const results: (Restaurant & { matching_dishes?: ScoredDish[]; _top_score?: number })[] = [];
 
   for (const row of rows) {
     const dishRows = db
@@ -170,7 +178,16 @@ export function searchRestaurants(
         }
         return true;
       })
-      .sort((a, b) => b.rating - a.rating);
+      .map((d) =>
+        scoreDishForUser(
+          d,
+          { id: row.id, name: row.name, cuisine: row.cuisine, rating: row.rating },
+          user,
+          patterns,
+          weatherSummary
+        )
+      )
+      .sort((a, b) => b.match_score - a.match_score || b.rating - a.rating);
 
     // If dish-level filters are active and no dish matches, skip this restaurant
     const hasDishFilters =
@@ -201,12 +218,21 @@ export function searchRestaurants(
     results.push({
       ...rest,
       matching_dishes: safeMatchingDishes.slice(0, 5),
+      _top_score: safeMatchingDishes[0]?.match_score ?? 0,
+    });
+  }
+
+  // Re-rank open restaurants by top personalized match_score for general discovery
+  if (!queryLower) {
+    results.sort((a, b) => {
+      if (a.is_open !== b.is_open) return a.is_open ? -1 : 1;
+      return (b._top_score || 0) - (a._top_score || 0) || b.rating - a.rating;
     });
   }
 
   const limit = Math.min(params.limit || 10, 30);
   return {
-    restaurants: results.slice(0, limit),
+    restaurants: results.slice(0, limit).map(({ _top_score, ...rest }) => rest),
     total_found: results.length,
   };
 }

@@ -79,6 +79,8 @@ export function createTwiggyMcpServer(userId: string): McpServer {
               allergens: d.allergens,
               price: d.price,
               eta_minutes: d.eta_minutes,
+              match_score: d.match_score,
+              match_reasons: d.match_reasons,
             })),
           })),
         };

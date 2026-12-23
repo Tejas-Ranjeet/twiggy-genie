@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { AuthenticatedRequest, requireAuth } from '../auth.js';
 import { analyzeUserPatterns } from '../services/userPatternAnalyzer.js';
+import { getPersonalizedRecommendations } from '../services/recommender.js';
 import {
   addToCart,
   cancelOrder,
@@ -55,6 +56,12 @@ commerceRouter.get('/restaurants/:id/menu', (req: AuthenticatedRequest, res) => 
 
 commerceRouter.get('/profile/insights', (req: AuthenticatedRequest, res) => {
   res.json(analyzeUserPatterns(req.user!));
+});
+
+commerceRouter.get('/recommendations', (req: AuthenticatedRequest, res) => {
+  const search = searchRestaurants(req.user!, { open_only: true, limit: 25 });
+  const recommendations = getPersonalizedRecommendations(req.user!, search.restaurants, 8);
+  res.json({ recommendations });
 });
 
 commerceRouter.get('/cart', (req: AuthenticatedRequest, res) => {
@@ -130,6 +137,12 @@ commerceRouter.get('/profile/insights', (req: AuthenticatedRequest, res) => {
   res.json(analyzeUserPatterns(req.user!));
 });
 
+commerceRouter.get('/recommendations', (req: AuthenticatedRequest, res) => {
+  const search = searchRestaurants(req.user!, { open_only: true, limit: 25 });
+  const recommendations = getPersonalizedRecommendations(req.user!, search.restaurants, 8);
+  res.json({ recommendations });
+});
+
 commerceRouter.post('/orders/:id/cancel', (req: AuthenticatedRequest, res) => {
   try {
     res.json(cancelOrder(req.user!, String(req.params.id)));
@@ -169,4 +182,10 @@ commerceRouter.get('/orders/:id/stream', (req: AuthenticatedRequest, res) => {
 
 commerceRouter.get('/profile/insights', (req: AuthenticatedRequest, res) => {
   res.json(analyzeUserPatterns(req.user!));
+});
+
+commerceRouter.get('/recommendations', (req: AuthenticatedRequest, res) => {
+  const search = searchRestaurants(req.user!, { open_only: true, limit: 25 });
+  const recommendations = getPersonalizedRecommendations(req.user!, search.restaurants, 8);
+  res.json({ recommendations });
 });

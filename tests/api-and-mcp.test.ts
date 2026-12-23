@@ -326,5 +326,13 @@ describe('Twiggy Genie API, Guardrails & MCP Server', () => {
     expect(learned.preferred_spice).toBeTruthy();
     expect(learned.strong_favorites).toHaveLength(1);
     expect(learned.strong_favorites[0].order_count).toBe(2);
+
+    // Hybrid recommendation engine returns personalized match_score + match_reasons
+    const recs = await fetch(`${baseUrl}/api/recommendations`, {
+      headers: { Authorization: `Bearer ${token}` },
+    }).then((r) => r.json());
+    expect(recs.recommendations.length).toBeGreaterThan(0);
+    expect(recs.recommendations[0].dish.match_score).toBeGreaterThan(0);
+    expect(Array.isArray(recs.recommendations[0].dish.match_reasons)).toBe(true);
   });
 });

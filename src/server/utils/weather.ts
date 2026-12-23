@@ -18,6 +18,15 @@ function describeWmoCode(code: number, tempC: number): string {
   return `Partly Cloudy (${tempC}°C)`;
 }
 
+export function getCachedCityWeatherSummary(lat: number, lng: number): string | null {
+  const key = `${lat.toFixed(2)},${lng.toFixed(2)}`;
+  const cached = WEATHER_CACHE.get(key);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.summary;
+  }
+  return null;
+}
+
 export async function getCityWeatherContext(
   lat: number,
   lng: number,
