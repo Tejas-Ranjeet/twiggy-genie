@@ -1827,15 +1827,13 @@ function LandingView({
 
         <section id="home" className="tg-hero">
           <div style={{ maxWidth: 520 }}>
-            <h1 className="hero-brand-title" style={{ display: 'inline-flex', alignItems: 'flex-start', gap: 6 }}>
-              <span>
-                Twiggy <span style={{ color: '#4f8f29' }}>Genie</span>
-              </span>
+            <h1 className="hero-brand-title" style={{ display: 'inline-flex', alignItems: 'flex-start', gap: 6, color: '#4f8f29' }}>
+              <span>Twiggy Genie</span>
               <svg width="26" height="26" viewBox="0 0 26 26" fill="none" style={{ marginTop: -4 }}>
                 <path d="M5 10L2 4M13 8L15 2M19 14L25 11" stroke="#4f8f29" strokeWidth="2.4" strokeLinecap="round" />
               </svg>
             </h1>
-            <h2 className="hero-sub-title">Order Food from Any AI Assistant</h2>
+            <h2 className="hero-sub-title" style={{ fontSize: 30 }}>Order Food from Any AI Assistant</h2>
             <p className="hero-copy">
               Your AI food ordering agent, powered by MCP. Tell Genie what you want — cuisine,
               budget, dietary needs — and get it ordered safely, every time.
