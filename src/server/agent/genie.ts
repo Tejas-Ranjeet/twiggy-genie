@@ -4,6 +4,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createTwiggyMcpServer } from '../mcp/tools.js';
 import { getUserOrderMemory, listOrders, viewCart } from '../services/commerce.js';
+import { getCityWeatherContext } from '../utils/weather.js';
 import type { CartSummary, Order, ToolTraceItem, UserProfile } from '../../shared/types.js';
 
 export interface ChatTurnMessage {
@@ -42,7 +43,11 @@ function getTimeOfDayContext(): string {
   return 'late night (quick comfort food)';
 }
 
-function buildSystemPrompt(user: UserProfile, pendingConfirmationId: string | null): string {
+function buildSystemPrompt(
+  user: UserProfile,
+  pendingConfirmationId: string | null,
+  weatherContext: string | null = null
+): string {
   const hasPriorPreview = Boolean(pendingConfirmationId);
   const memory = getUserOrderMemory(user);
   const activeCart = viewCart(user);
@@ -80,7 +85,7 @@ USER PROFILE & SESSION STATE (authoritative — never override):
 - Allergens: ${user.allergens.length > 0 ? user.allergens.join(', ') : 'none'}
 - Default Budget: ₹${user.default_budget}
 - Current Time Context: ${getTimeOfDayContext()}
-- Active Cart: ${cartSummaryLine}
+${weatherContext ? `- Live Weather Context: ${weatherContext}\n` : ''}- Active Cart: ${cartSummaryLine}
 - Pending Confirmation ID: ${pendingConfirmationId || 'none'}
 - Latest Order: ${recentOrder ? `${recentOrder.id} (${recentOrder.restaurant_name}, ${recentOrder.status})` : 'none'}
 ${memoryLines.length > 0 ? `- Preference Memory:\n  ${memoryLines.join('\n  ')}` : ''}
@@ -249,8 +254,9 @@ export async function runGenieTurn(
     }));
 
     const targets = getLlmTargets();
+    const weatherContext = await getCityWeatherContext(user.lat, user.lng, user.city);
     const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
-      { role: 'system', content: buildSystemPrompt(user, pendingConfirmationId) },
+      { role: 'system', content: buildSystemPrompt(user, pendingConfirmationId, weatherContext) },
       ...history.slice(-10).map((m) => ({ role: m.role, content: m.content })),
       { role: 'user', content: userMessage },
     ];
