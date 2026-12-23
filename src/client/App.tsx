@@ -1748,9 +1748,6 @@ function LandingView({
             <a href="#home" className="tg-nav-link active">
               Home
             </a>
-            <a href="#highlights" className="tg-nav-link">
-              Restaurants
-            </a>
             <a href="#how-it-works" className="tg-nav-link">
               How It Works
             </a>
@@ -1763,9 +1760,6 @@ function LandingView({
               }}
             >
               MCP API
-            </a>
-            <a href="#highlights" className="tg-nav-link">
-              Developer
             </a>
             <a href="#why" className="tg-nav-link">
               About
@@ -2437,7 +2431,6 @@ function LandingView({
         </div>
         <div style={{ display: 'flex', gap: 22, flexWrap: 'wrap', fontSize: 13, color: '#485242' }}>
           <a href="#home" style={{ color: 'inherit', textDecoration: 'none' }}>Home</a>
-          <a href="#highlights" style={{ color: 'inherit', textDecoration: 'none' }}>Restaurants</a>
           <a href="#how-it-works" style={{ color: 'inherit', textDecoration: 'none' }}>How It Works</a>
           <a
             href="#mcp"
@@ -2449,7 +2442,6 @@ function LandingView({
           >
             MCP API
           </a>
-          <a href="#highlights" style={{ color: 'inherit', textDecoration: 'none' }}>Developer</a>
           <a href="#why" style={{ color: 'inherit', textDecoration: 'none' }}>About</a>
         </div>
         <div style={{ display: 'flex', gap: 14, alignItems: 'center', color: '#161b13' }}>
