@@ -320,6 +320,7 @@ export default function App() {
   const [cart, setCart] = useState<CartSummary | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [sideTab, setSideTab] = useState<'cart' | 'orders'>('cart');
+  const [orderFilter, setOrderFilter] = useState<'ALL' | 'ACTIVE' | 'DELIVERED' | 'CANCELLED'>('ALL');
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [voiceTts, setVoiceTts] = useState(false);
@@ -704,20 +705,19 @@ export default function App() {
           </button>
 
           <button
-            className={`ws-nav-item ${path === '/orders' || sideTab === 'orders' ? 'active' : ''}`}
+            className={`ws-nav-item ${path === '/orders' ? 'active' : ''}`}
             onClick={() => {
-              setSideTab('orders');
               navigate('/orders');
             }}
           >
             <span className="ws-nav-left">
-              <Package size={16} /> Orders
+              <Package size={16} /> Order History
             </span>
             {orders.length > 0 && <span className="ws-badge">{orders.length}</span>}
           </button>
 
           <button
-            className={`ws-nav-item ${sideTab === 'cart' && path !== '/orders' ? '' : ''}`}
+            className="ws-nav-item"
             onClick={() => setSideTab('cart')}
           >
             <span className="ws-nav-left">
@@ -841,8 +841,222 @@ export default function App() {
         </div>
       </aside>
 
-      {/* Center Genie Chat */}
+      {/* Center Pane: Order History or Genie Chat */}
       <section className="ws-center">
+        {path === '/orders' ? (
+          <>
+            <div className="ws-center-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <img src={MASCOT.orderPlaced} alt="Orders" className="mascot-avatar-sm" />
+                <div>
+                  <span style={{ fontWeight: 800, fontSize: 15 }}>Order History</span>
+                  <span style={{ color: '#6e7867', fontSize: 13, marginLeft: 8 }}>
+                    · Live tracking & past orders
+                  </span>
+                </div>
+              </div>
+              <button
+                className="btn btn-primary"
+                style={{ padding: '7px 14px', fontSize: 12.5 }}
+                onClick={() => navigate('/chat')}
+              >
+                <MessageSquare size={14} /> Order with Genie
+              </button>
+            </div>
+
+            <div className="orders-page">
+              {(() => {
+                const activeCount = orders.filter(
+                  (o) => o.status !== 'DELIVERED' && o.status !== 'CANCELLED'
+                ).length;
+                const deliveredCount = orders.filter((o) => o.status === 'DELIVERED').length;
+                const totalSpent = orders
+                  .filter((o) => o.status !== 'CANCELLED')
+                  .reduce((sum, o) => sum + o.total, 0);
+                const sorted = [...orders].sort(
+                  (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+                );
+                const filtered = sorted.filter((o) => {
+                  if (orderFilter === 'ACTIVE') {
+                    return o.status !== 'DELIVERED' && o.status !== 'CANCELLED';
+                  }
+                  if (orderFilter === 'DELIVERED') return o.status === 'DELIVERED';
+                  if (orderFilter === 'CANCELLED') return o.status === 'CANCELLED';
+                  return true;
+                });
+                const steps = [
+                  { key: 'PLACED', label: 'Placed' },
+                  { key: 'ACCEPTED', label: 'Accepted' },
+                  { key: 'PREPARING', label: 'Preparing' },
+                  { key: 'OUT_FOR_DELIVERY', label: 'On the way' },
+                  { key: 'DELIVERED', label: 'Delivered' },
+                ];
+
+                return (
+                  <>
+                    <div className="orders-stats-row">
+                      <div className="orders-stat-card">
+                        <div className="orders-stat-label">Total Orders</div>
+                        <div className="orders-stat-value">{orders.length}</div>
+                      </div>
+                      <div className="orders-stat-card">
+                        <div className="orders-stat-label">Active Now</div>
+                        <div className="orders-stat-value" style={{ color: 'var(--green-dark)' }}>
+                          {activeCount}
+                        </div>
+                      </div>
+                      <div className="orders-stat-card">
+                        <div className="orders-stat-label">Delivered</div>
+                        <div className="orders-stat-value">{deliveredCount}</div>
+                      </div>
+                      <div className="orders-stat-card">
+                        <div className="orders-stat-label">Total Spent</div>
+                        <div className="orders-stat-value">₹{totalSpent}</div>
+                      </div>
+                    </div>
+
+                    <div className="orders-filter-row">
+                      {(
+                        [
+                          ['ALL', `All (${orders.length})`],
+                          ['ACTIVE', `Active (${activeCount})`],
+                          ['DELIVERED', `Delivered (${deliveredCount})`],
+                          [
+                            'CANCELLED',
+                            `Cancelled (${orders.filter((o) => o.status === 'CANCELLED').length})`,
+                          ],
+                        ] as const
+                      ).map(([key, label]) => (
+                        <button
+                          key={key}
+                          className={`orders-filter-pill ${orderFilter === key ? 'active' : ''}`}
+                          onClick={() => setOrderFilter(key)}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {filtered.length === 0 ? (
+                      <div className="card" style={{ textAlign: 'center', padding: '36px 20px', color: '#6e7867' }}>
+                        <img
+                          src={MASCOT.nothingYet}
+                          alt="No orders"
+                          style={{ width: 96, height: 'auto', marginBottom: 10 }}
+                        />
+                        <div style={{ fontWeight: 700, fontSize: 15, color: '#161b13', marginBottom: 4 }}>
+                          No orders in this view
+                        </div>
+                        <div style={{ fontSize: 13, marginBottom: 14 }}>
+                          Ask Genie to find something delicious in {user.city}.
+                        </div>
+                        <button className="btn btn-primary" onClick={() => navigate('/chat')}>
+                          Start an Order
+                        </button>
+                      </div>
+                    ) : (
+                      filtered.map((ord) => {
+                        const stepIdx = steps.findIndex((s) => s.key === ord.status);
+                        return (
+                          <div key={ord.id} className="order-history-card">
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+                              <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                                <img
+                                  src={getStatusMascot(ord.status)}
+                                  alt={ord.status}
+                                  className="order-mascot-thumb"
+                                />
+                                <div>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                    <span style={{ fontWeight: 800, fontSize: 15 }}>{ord.restaurant_name}</span>
+                                    <span className={`status-badge status-${ord.status}`}>{ord.status}</span>
+                                  </div>
+                                  <div style={{ fontSize: 12, color: '#6e7867', marginTop: 2 }}>
+                                    {ord.id} · {new Date(ord.created_at).toLocaleString()} · {ord.delivery_address}
+                                  </div>
+                                </div>
+                              </div>
+                              <div style={{ textAlign: 'right' }}>
+                                <div style={{ fontWeight: 800, fontSize: 16 }}>₹{ord.total}</div>
+                                <div style={{ fontSize: 11.5, color: '#6e7867' }}>
+                                  ETA {ord.estimated_eta_minutes} mins
+                                </div>
+                              </div>
+                            </div>
+
+                            {ord.status !== 'CANCELLED' && (
+                              <div className="order-stepper">
+                                {steps.map((st, idx) => {
+                                  const isDone = stepIdx > idx || ord.status === 'DELIVERED';
+                                  const isCurrent = stepIdx === idx && ord.status !== 'DELIVERED';
+                                  return (
+                                    <div
+                                      key={st.key}
+                                      className={`order-step ${isDone ? 'done' : ''} ${isCurrent ? 'current' : ''}`}
+                                    >
+                                      <span className="order-step-dot" />
+                                      <span>{st.label}</span>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, borderTop: '1px solid var(--border)', paddingTop: 10 }}>
+                              {ord.items.map((item) => (
+                                <div
+                                  key={`${ord.id}_${item.dish_id}`}
+                                  style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}
+                                >
+                                  <span>
+                                    <strong>{item.quantity}×</strong> {item.dish_name}
+                                  </span>
+                                  <span style={{ color: '#4c5746', fontWeight: 600 }}>₹{item.line_total}</span>
+                                </div>
+                              ))}
+                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#6e7867', paddingTop: 4 }}>
+                                <span>Subtotal ₹{ord.subtotal} · Delivery {ord.delivery_fee === 0 ? 'FREE' : `₹${ord.delivery_fee}`}</span>
+                              </div>
+                            </div>
+
+                            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                              <button
+                                className="btn"
+                                style={{ padding: '6px 12px', fontSize: 12.5 }}
+                                onClick={() => {
+                                  const summary = ord.items
+                                    .map((i) => `${i.quantity}x ${i.dish_name}`)
+                                    .join(', ');
+                                  navigate('/chat');
+                                  sendMessage(`Reorder from ${ord.restaurant_name}: ${summary}`);
+                                }}
+                              >
+                                Reorder with Genie
+                              </button>
+                              {ord.status !== 'DELIVERED' && ord.status !== 'CANCELLED' && (
+                                <button
+                                  className="btn btn-danger"
+                                  style={{ padding: '6px 12px', fontSize: 12.5 }}
+                                  onClick={async () => {
+                                    const updated = await api.cancelOrder(ord.id);
+                                    setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
+                                  }}
+                                >
+                                  Cancel Order
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </>
+                );
+              })()}
+            </div>
+          </>
+        ) : (
+          <>
         <div className="ws-center-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <img src={MASCOT.happy} alt="Genie" className="mascot-avatar-sm" />
@@ -1035,6 +1249,8 @@ export default function App() {
             </button>
           </div>
         </form>
+          </>
+        )}
       </section>
 
       {/* Right Cart & Orders Panel */}
@@ -1166,49 +1382,63 @@ export default function App() {
                 <div>Start ordering to track live status here.</div>
               </div>
             ) : (
-              orders.map((ord) => (
-                <div key={ord.id} className="card">
-                  <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 8 }}>
-                    <img
-                      src={getStatusMascot(ord.status)}
-                      alt={ord.status}
-                      className="order-mascot-thumb"
-                    />
-                    <div style={{ flex: 1 }}>
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          marginBottom: 2,
-                        }}
-                      >
-                        <strong style={{ fontSize: 13 }}>{ord.id}</strong>
-                        <span className={`status-badge status-${ord.status}`}>{ord.status}</span>
+              <>
+                {path !== '/orders' && (
+                  <button
+                    className="btn"
+                    style={{ width: '100%', fontSize: 12, padding: '7px 10px' }}
+                    onClick={() => navigate('/orders')}
+                  >
+                    Open Full Order History →
+                  </button>
+                )}
+                {orders.map((ord) => (
+                  <div key={ord.id} className="card">
+                    <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 8 }}>
+                      <img
+                        src={getStatusMascot(ord.status)}
+                        alt={ord.status}
+                        className="order-mascot-thumb"
+                      />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            marginBottom: 2,
+                            gap: 4,
+                          }}
+                        >
+                          <strong style={{ fontSize: 12.5, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {ord.id}
+                          </strong>
+                          <span className={`status-badge status-${ord.status}`}>{ord.status}</span>
+                        </div>
+                        <div style={{ fontSize: 13, fontWeight: 600 }}>{ord.restaurant_name}</div>
                       </div>
-                      <div style={{ fontSize: 13, fontWeight: 600 }}>{ord.restaurant_name}</div>
+                    </div>
+                    <div style={{ fontSize: 12.5, color: '#6e7867', margin: '0 0 10px' }}>
+                      {ord.items.map((i) => `${i.quantity}× ${i.dish_name}`).join(', ')}
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                      <span style={{ fontWeight: 700 }}>₹{ord.total}</span>
+                      {ord.status !== 'DELIVERED' && ord.status !== 'CANCELLED' && (
+                        <button
+                          className="btn btn-danger"
+                          style={{ padding: '4px 10px', fontSize: 12 }}
+                          onClick={async () => {
+                            const updated = await api.cancelOrder(ord.id);
+                            setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
+                          }}
+                        >
+                          Cancel
+                        </button>
+                      )}
                     </div>
                   </div>
-                  <div style={{ fontSize: 12.5, color: '#6e7867', margin: '0 0 10px' }}>
-                    {ord.items.map((i) => `${i.quantity}× ${i.dish_name}`).join(', ')}
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
-                    <span style={{ fontWeight: 700 }}>₹{ord.total}</span>
-                    {ord.status !== 'DELIVERED' && ord.status !== 'CANCELLED' && (
-                      <button
-                        className="btn btn-danger"
-                        style={{ padding: '4px 10px', fontSize: 12 }}
-                        onClick={async () => {
-                          const updated = await api.cancelOrder(ord.id);
-                          setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
-                        }}
-                      >
-                        Cancel
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))
+                ))}
+              </>
             )}
           </div>
         </aside>
