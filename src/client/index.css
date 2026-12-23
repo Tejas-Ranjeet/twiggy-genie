@@ -522,23 +522,25 @@ button {
   margin: 0 0 32px;
 }
 
-/* 5-Step Winding Road Flow */
+/* 5-Step Alternating Zigzag Road Flow */
 .how-showcase-wrap {
   position: relative;
   overflow: hidden;
   background: #fdf7e9;
-  padding: 72px 34px;
+  padding: 68px 34px;
 }
 
-.how-showcase-grid {
+.how-showcase-inner {
   position: relative;
   z-index: 1;
-  max-width: 1200px;
+  max-width: 1180px;
   margin: 0 auto;
-  display: grid;
-  grid-template-columns: 0.36fr 0.64fr;
-  gap: 36px;
-  align-items: center;
+}
+
+.how-showcase-top {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 44px;
 }
 
 .how-pill-badge {
@@ -551,7 +553,7 @@ button {
   color: #3a7316;
   font-size: 12px;
   font-weight: 700;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .how-pill-badge-dot {
@@ -565,12 +567,12 @@ button {
 }
 
 .how-big-title {
-  font-size: clamp(34px, 4vw, 48px);
+  font-size: clamp(32px, 3.8vw, 44px);
   font-weight: 800;
-  line-height: 1.08;
+  line-height: 1.12;
   letter-spacing: -0.025em;
   color: #1c2219;
-  margin: 0 0 18px;
+  margin: 0 0 14px;
 }
 
 .how-title-rule {
@@ -578,71 +580,71 @@ button {
   height: 2.5px;
   background: #4f8f29;
   border-radius: 999px;
-  margin: 0 0 18px;
+  margin: 0 auto 14px;
 }
 
 .how-left-sub {
   font-size: 15px;
   color: #545d4e;
   line-height: 1.6;
-  max-width: 270px;
-  margin: 0;
+  margin: 0 auto;
 }
 
-.how-road-wrap {
+.how-zigzag-wrap {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding-left: 62px;
+  gap: 20px;
 }
 
-.how-road-svg {
+.how-zigzag-svg {
   position: absolute;
-  left: 0;
-  top: 26px;
-  bottom: 26px;
-  width: 112px;
-  height: calc(100% - 52px);
+  left: 50%;
+  transform: translateX(-50%);
+  top: 36px;
+  bottom: 36px;
+  width: 120px;
+  height: calc(100% - 72px);
   pointer-events: none;
   z-index: 1;
 }
 
-.how-road-row {
+.how-zigzag-row {
   position: relative;
-  display: flex;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 120px 1fr;
   align-items: center;
 }
 
-.how-road-row.staggered {
-  margin-left: 44px;
+.how-center-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 4px 8px rgba(62, 124, 24, 0.25));
 }
 
-.how-pin {
-  position: absolute;
-  left: -58px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 28px;
-  height: 34px;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  filter: drop-shadow(0 4px 8px rgba(62, 124, 24, 0.25));
+.how-center-pin.pin-left {
+  justify-content: flex-start;
+  padding-left: 8px;
+}
+
+.how-center-pin.pin-right {
+  justify-content: flex-end;
+  padding-right: 8px;
 }
 
 .how-pill-card {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 590px;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 15px;
   background: rgba(255, 255, 255, 0.97);
   border: 1px solid #e7ece0;
   border-radius: 999px;
-  padding: 13px 26px 13px 15px;
+  padding: 13px 24px 13px 14px;
   box-shadow: 0 10px 26px rgba(24, 32, 18, 0.05);
   transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
 }
@@ -654,8 +656,8 @@ button {
 }
 
 .how-card-icon {
-  width: 56px;
-  height: 56px;
+  width: 54px;
+  height: 54px;
   border-radius: 16px;
   background: #eef6e3;
   color: #4f8f29;
@@ -677,7 +679,7 @@ button {
 
 .how-card-body h4 {
   margin: 0 0 2px;
-  font-size: 16.5px;
+  font-size: 16px;
   font-weight: 800;
   color: #161b13;
 }
@@ -689,29 +691,17 @@ button {
   line-height: 1.45;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 900px) {
   .how-showcase-wrap {
     padding: 48px 20px;
   }
-  .how-showcase-grid {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-  .how-left-sub {
-    max-width: none;
-  }
-}
-
-@media (max-width: 640px) {
-  .how-road-wrap {
-    padding-left: 0;
-  }
-  .how-road-svg,
-  .how-pin {
+  .how-zigzag-svg,
+  .how-center-pin,
+  .how-zigzag-spacer {
     display: none;
   }
-  .how-road-row.staggered {
-    margin-left: 0;
+  .how-zigzag-row {
+    grid-template-columns: 1fr;
   }
   .how-pill-card {
     border-radius: 22px;

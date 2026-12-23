@@ -1943,9 +1943,9 @@ function LandingView({
           <path d="M1240 700 C1310 610 1360 560 1440 530 L1440 700 Z" fill="#cde8ab" opacity="0.45" />
         </svg>
 
-        <div className="how-showcase-grid">
-          {/* Left Column */}
-          <div>
+        <div className="how-showcase-inner">
+          {/* Top Centered Heading */}
+          <div className="how-showcase-top">
             <div className="how-pill-badge">
               <span className="how-pill-badge-dot" aria-hidden="true">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
@@ -1956,8 +1956,7 @@ function LandingView({
             </div>
 
             <h2 className="how-big-title">
-              How
-              <br />
+              How{' '}
               <span style={{ color: '#4f8f29', position: 'relative', display: 'inline-block' }}>
                 Twiggy Genie
                 <svg
@@ -1966,12 +1965,11 @@ function LandingView({
                   height="22"
                   viewBox="0 0 26 26"
                   fill="none"
-                  style={{ position: 'absolute', right: -16, top: -12 }}
+                  style={{ position: 'absolute', right: -18, top: -12 }}
                 >
                   <path d="M5 12L2 5M13 9L15 2M19 15L25 12" stroke="#4f8f29" strokeWidth="2.4" strokeLinecap="round" />
                 </svg>
-              </span>
-              <br />
+              </span>{' '}
               Works
             </h2>
 
@@ -1982,23 +1980,23 @@ function LandingView({
             </p>
           </div>
 
-          {/* Right Column: Winding Path + 5 Pill Cards */}
-          <div className="how-road-wrap">
+          {/* Alternating Left & Right Zigzag Steps */}
+          <div className="how-zigzag-wrap">
             <svg
               aria-hidden="true"
-              className="how-road-svg"
-              viewBox="0 0 112 500"
+              className="how-zigzag-svg"
+              viewBox="0 0 120 500"
               preserveAspectRatio="none"
               fill="none"
             >
               <path
-                d="M18 28 C18 75, 62 85, 62 135 C62 185, 18 195, 18 250 C18 305, 62 315, 62 365 C62 415, 18 425, 18 474"
+                d="M22 28 C22 80, 98 85, 98 138 C98 190, 22 195, 22 250 C22 305, 98 310, 98 362 C98 415, 22 420, 22 472"
                 stroke="#d6ecc0"
                 strokeWidth="22"
                 strokeLinecap="round"
               />
               <path
-                d="M18 28 C18 75, 62 85, 62 135 C62 185, 18 195, 18 250 C18 305, 62 315, 62 365 C62 415, 18 425, 18 474"
+                d="M22 28 C22 80, 98 85, 98 138 C98 190, 22 195, 22 250 C22 305, 98 310, 98 362 C98 415, 22 420, 22 472"
                 stroke="#4f8f29"
                 strokeWidth="2.4"
                 strokeDasharray="6 6"
@@ -2009,50 +2007,41 @@ function LandingView({
             {[
               {
                 num: '01',
-                icon: <MessageSquare size={26} strokeWidth={2} />,
+                icon: <MessageSquare size={25} strokeWidth={2} />,
                 title: 'Tell Genie',
                 desc: 'Tell Genie what you want in natural language.',
-                staggered: false,
+                side: 'left' as const,
               },
               {
                 num: '02',
-                icon: <SlidersHorizontal size={26} strokeWidth={2} />,
+                icon: <SlidersHorizontal size={25} strokeWidth={2} />,
                 title: 'Genie Understands',
                 desc: 'Understands your intent and checks your profile (diet, allergies, budget).',
-                staggered: true,
+                side: 'right' as const,
               },
               {
                 num: '03',
-                icon: <Store size={26} strokeWidth={2} />,
+                icon: <Store size={25} strokeWidth={2} />,
                 title: 'Finds Your Food',
                 desc: 'Searches nearby restaurants, gets menus, and prepares the best options using MCP tools.',
-                staggered: false,
+                side: 'left' as const,
               },
               {
                 num: '04',
-                icon: <ShieldCheck size={26} strokeWidth={2} />,
+                icon: <ShieldCheck size={25} strokeWidth={2} />,
                 title: 'Smart Safety Checks',
                 desc: 'Ensures no allergens, respects your diet, and checks budget limits before ordering.',
-                staggered: true,
+                side: 'right' as const,
               },
               {
                 num: '05',
-                icon: <Bike size={26} strokeWidth={2} />,
+                icon: <Bike size={25} strokeWidth={2} />,
                 title: 'Confirm & Track',
                 desc: 'You confirm, we place the order, and you track it live till delivery.',
-                staggered: false,
+                side: 'left' as const,
               },
-            ].map((s) => (
-              <div key={s.num} className={`how-road-row${s.staggered ? ' staggered' : ''}`}>
-                <span className="how-pin" aria-hidden="true">
-                  <svg width="26" height="32" viewBox="0 0 28 34" fill="none">
-                    <path
-                      d="M14 1C7.37 1 2 6.37 2 13c0 8.25 12 20 12 20s12-11.75 12-20c0-6.63-5.37-12-12-12z"
-                      fill="#4f8f29"
-                    />
-                    <circle cx="14" cy="13" r="4.5" fill="#ffffff" />
-                  </svg>
-                </span>
+            ].map((s) => {
+              const card = (
                 <div className="how-pill-card">
                   <div className="how-card-icon">{s.icon}</div>
                   <span className="how-card-num">{s.num}</span>
@@ -2061,8 +2050,26 @@ function LandingView({
                     <p>{s.desc}</p>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+
+              return (
+                <div key={s.num} className="how-zigzag-row">
+                  {s.side === 'left' ? card : <div className="how-zigzag-spacer" />}
+
+                  <div className={`how-center-pin ${s.side === 'left' ? 'pin-left' : 'pin-right'}`} aria-hidden="true">
+                    <svg width="26" height="32" viewBox="0 0 28 34" fill="none">
+                      <path
+                        d="M14 1C7.37 1 2 6.37 2 13c0 8.25 12 20 12 20s12-11.75 12-20c0-6.63-5.37-12-12-12z"
+                        fill="#4f8f29"
+                      />
+                      <circle cx="14" cy="13" r="4.5" fill="#ffffff" />
+                    </svg>
+                  </div>
+
+                  {s.side === 'right' ? card : <div className="how-zigzag-spacer" />}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
