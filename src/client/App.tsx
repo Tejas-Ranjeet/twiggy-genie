@@ -1826,7 +1826,7 @@ function LandingView({
         </nav>
 
         <section id="home" className="tg-hero">
-          <div style={{ maxWidth: 520 }}>
+          <div style={{ maxWidth: 445 }}>
             <div className="hero-badge" style={{ marginBottom: 14 }}>
               <Sparkles size={13} color="#4f8f29" /> AI-Powered Food Ordering
             </div>
@@ -1836,7 +1836,7 @@ function LandingView({
                 <path d="M5 10L2 4M13 8L15 2M19 14L25 11" stroke="#4f8f29" strokeWidth="2.4" strokeLinecap="round" />
               </svg>
             </h1>
-            <h2 className="hero-sub-title" style={{ fontSize: 30, position: 'relative', display: 'inline-block' }}>
+            <h2 className="hero-sub-title" style={{ fontSize: 26, position: 'relative', display: 'inline-block' }}>
               Order Food from Any AI Assistant
               <svg viewBox="0 0 320 10" fill="none" style={{ display: 'block', width: '78%', height: 8, marginTop: 2 }}>
                 <path d="M2 7C95 2 225 2 318 6" stroke="#85bc5e" strokeWidth="2.4" strokeLinecap="round" />
