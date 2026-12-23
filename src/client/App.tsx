@@ -802,17 +802,6 @@ export default function App() {
 
           <button
             className="ws-rail-btn"
-            data-label="Your Cart"
-            title="Your Cart"
-            onClick={() => setSideTab('cart')}
-          >
-            <ShoppingBag size={18} style={{ flexShrink: 0 }} />
-            <span className="ws-rail-label">Your Cart</span>
-            {(cart?.item_count || 0) > 0 && <span className="ws-rail-badge">{cart?.item_count}</span>}
-          </button>
-
-          <button
-            className="ws-rail-btn"
             data-label="Chat History"
             title="Chat History"
             onClick={() => setShowHistory(true)}
@@ -854,30 +843,9 @@ export default function App() {
             <Link2 size={18} style={{ flexShrink: 0 }} />
             <span className="ws-rail-label">Group Order</span>
           </button>
-
-          <button
-            className={`ws-rail-btn ${path === '/profile' ? 'active' : ''}`}
-            data-label="Profile & Guardrails"
-            title="Profile & Guardrails"
-            onClick={() => navigate('/profile')}
-          >
-            <Settings size={18} style={{ flexShrink: 0 }} />
-            <span className="ws-rail-label">Profile</span>
-          </button>
         </nav>
 
         <div className="ws-rail-footer">
-          <button
-            className="ws-rail-btn"
-            style={sidebarExpanded ? { height: 36 } : { width: 38, height: 36 }}
-            data-label={voiceTts ? 'Voice On' : 'Voice Off'}
-            title="Toggle voice readback"
-            onClick={() => setVoiceTts((v) => !v)}
-          >
-            {voiceTts ? <Volume2 size={17} style={{ flexShrink: 0 }} /> : <VolumeX size={17} style={{ flexShrink: 0 }} />}
-            <span className="ws-rail-label">{voiceTts ? 'Voice On' : 'Voice Off'}</span>
-          </button>
-
           <button
             className="ws-rail-btn"
             style={sidebarExpanded ? { height: 36 } : { width: 38, height: 36 }}
@@ -1146,12 +1114,22 @@ export default function App() {
               <span style={{ color: '#6e7867', fontSize: 13, marginLeft: 8 }}>· AI Food Agent</span>
             </div>
           </div>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
             <span className="pill">
               <MapPin size={12} /> {user.city}
             </span>
             <span className="pill accent">Diet: {user.diet}</span>
             <span className="pill">Budget: ₹{user.default_budget}</span>
+            <button
+              type="button"
+              className={`pill ${voiceTts ? 'accent' : ''}`}
+              style={{ cursor: 'pointer' }}
+              title={voiceTts ? 'Voice readback On (click to mute)' : 'Voice readback Off (click to enable)'}
+              onClick={() => setVoiceTts((v) => !v)}
+            >
+              {voiceTts ? <Volume2 size={13} /> : <VolumeX size={13} />}
+              <span>{voiceTts ? 'Voice On' : 'Voice Off'}</span>
+            </button>
           </div>
         </div>
 
