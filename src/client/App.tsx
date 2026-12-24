@@ -334,6 +334,7 @@ export default function App() {
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [voiceTts, setVoiceTts] = useState(false);
+  const [voiceLang, setVoiceLang] = useState<'auto' | 'en-IN' | 'hi-IN'>('auto');
   const [listening, setListening] = useState(false);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
@@ -341,11 +342,22 @@ export default function App() {
   const chatInputRef = useRef<HTMLInputElement | null>(null);
   const recognitionRef = useRef<any>(null);
   const voiceTtsRef = useRef(false);
+  const activeAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  const stopAllSpeech = () => {
+    if (activeAudioRef.current) {
+      activeAudioRef.current.pause();
+      activeAudioRef.current = null;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  };
 
   useEffect(() => {
     voiceTtsRef.current = voiceTts;
-    if (!voiceTts && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
+    if (!voiceTts) {
+      stopAllSpeech();
     }
   }, [voiceTts]);
 
@@ -457,22 +469,62 @@ export default function App() {
     return () => controller.abort();
   }, [user?.id]);
 
-  const speakText = (text: string, force = false) => {
-    if ((!force && !voiceTtsRef.current) || typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      return;
-    }
+  const speakWithBrowserFallback = (clean: string, targetLang: 'en-IN' | 'hi-IN') => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
-    // Strip markdown formatting/tables so speech output sounds natural
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = targetLang;
+    const voices = window.speechSynthesis.getVoices();
+    const preferred =
+      voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase() && /neerja|swara|prabhat|madhur|natural|google/i.test(v.name)) ||
+      voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase()) ||
+      voices.find((v) => v.lang.toLowerCase().startsWith(targetLang.slice(0, 2)));
+    if (preferred) utter.voice = preferred;
+    window.speechSynthesis.speak(utter);
+  };
+
+  const speakText = async (text: string, force = false) => {
+    if (!force && !voiceTtsRef.current) return;
+    stopAllSpeech();
     const clean = text
       .replace(/\|[^\n]*\|/g, ' ')
       .replace(/[#*_`~>-]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim()
-      .slice(0, 350);
+      .slice(0, 480);
     if (!clean) return;
-    const utter = new SpeechSynthesisUtterance(clean);
-    utter.lang = 'en-IN';
-    window.speechSynthesis.speak(utter);
+
+    const fallbackLang: 'en-IN' | 'hi-IN' =
+      voiceLang === 'hi-IN' || (voiceLang === 'auto' && /[\u0900-\u097F]/.test(clean)) ? 'hi-IN' : 'en-IN';
+
+    try {
+      const token = getStoredToken();
+      const res = await fetch('/api/voice/tts', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ text: clean, lang: voiceLang, gender: 'female' }),
+      });
+      if (!res.ok) throw new Error('TTS HTTP error');
+      const blob = await res.blob();
+      if (!voiceTtsRef.current && !force) return;
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      activeAudioRef.current = audio;
+      audio.onended = () => {
+        URL.revokeObjectURL(url);
+        if (activeAudioRef.current === audio) activeAudioRef.current = null;
+      };
+      audio.onerror = () => {
+        URL.revokeObjectURL(url);
+        if (activeAudioRef.current === audio) activeAudioRef.current = null;
+      };
+      await audio.play();
+    } catch {
+      speakWithBrowserFallback(clean, fallbackLang);
+    }
   };
 
   const handleSend = async (textOverride?: string, fromVoice = false) => {
@@ -586,16 +638,14 @@ export default function App() {
       setErrorBanner('Voice input requires Chrome or Edge.');
       return;
     }
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
+    stopAllSpeech();
     if (listening && recognitionRef.current) {
       recognitionRef.current.stop();
       setListening(false);
       return;
     }
     const rec = new SpeechRec();
-    rec.lang = 'en-IN';
+    rec.lang = voiceLang === 'hi-IN' ? 'hi-IN' : 'en-IN';
     rec.interimResults = true;
     rec.continuous = false;
     let sentFinal = false;
@@ -1160,6 +1210,21 @@ export default function App() {
               {voiceTts ? <Volume2 size={13} /> : <VolumeX size={13} />}
               <span>{voiceTts ? 'Voice On' : 'Voice Off'}</span>
             </button>
+            {voiceTts && (
+              <button
+                type="button"
+                className="pill"
+                style={{ cursor: 'pointer' }}
+                title="Switch Indian voice language (Auto EN+HI / Indian English / Hindi)"
+                onClick={() =>
+                  setVoiceLang((prev) => (prev === 'auto' ? 'en-IN' : prev === 'en-IN' ? 'hi-IN' : 'auto'))
+                }
+              >
+                <span>
+                  {voiceLang === 'auto' ? '🇮🇳 Auto (EN+HI)' : voiceLang === 'en-IN' ? '🇮🇳 Neerja (EN)' : '🇮🇳 Swara (HI)'}
+                </span>
+              </button>
+            )}
           </div>
         </div>
 
