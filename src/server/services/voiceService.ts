@@ -52,6 +52,7 @@ const HINGLISH_MARKERS =
 
 export function cleanSpeechText(text: string): string {
   return text
+    .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '')
     .replace(/\|[^\n]*\|/g, ' ')
     .replace(/https?:\/\/\S+/g, ' ')
     .replace(/[#*_`~>]/g, ' ')

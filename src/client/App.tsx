@@ -682,8 +682,9 @@ export default function App() {
     stopAllSpeech();
 
     const rec = new SpeechRec();
-    // hi-IN recognizes both Hindi (Devanagari) and English/Hinglish words in Chrome/Edge
-    rec.lang = voiceLang === 'en-IN' ? 'en-IN' : 'hi-IN';
+    // en-IN recognizes English cleanly and Romanized Hinglish without converting English into Devanagari;
+    // hi-IN is used when the user explicitly selects Hindi mode.
+    rec.lang = voiceLang === 'hi-IN' ? 'hi-IN' : 'en-IN';
     rec.interimResults = true;
     rec.continuous = false;
     let sentFinal = false;
@@ -1293,13 +1294,17 @@ export default function App() {
                 type="button"
                 className="pill"
                 style={{ cursor: 'pointer' }}
-                title="Switch Indian voice language (Auto EN+HI / Indian English / Hindi)"
+                title="Switch Indian voice mode (Auto EN/Hinglish, Indian English, or Hindi)"
                 onClick={() =>
                   setVoiceLang((prev) => (prev === 'auto' ? 'en-IN' : prev === 'en-IN' ? 'hi-IN' : 'auto'))
                 }
               >
                 <span>
-                  {voiceLang === 'auto' ? '🇮🇳 Auto (EN+HI)' : voiceLang === 'en-IN' ? '🇮🇳 Neerja (EN)' : '🇮🇳 Swara (HI)'}
+                  {voiceLang === 'auto'
+                    ? 'Auto (EN / Hinglish)'
+                    : voiceLang === 'en-IN'
+                      ? 'Neerja (EN)'
+                      : 'Swara (HI)'}
                 </span>
               </button>
             )}

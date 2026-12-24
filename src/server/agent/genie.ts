@@ -187,7 +187,8 @@ STRICT RULES:
    - ${hasPriorPreview ? `A cart preview was already shown (pending confirmation_id: "${pendingConfirmationId}"). When the user explicitly confirms (e.g. "yes", "confirm", "haan", "place order"), call place_order({ confirmation_id: "${pendingConfirmationId}" }) DIRECTLY — do NOT call add_to_cart or preview_order again! NEVER call place_order when the user picks a number like "2" or asks to add/edit items.` : 'No preview has been shown yet in this conversation — DO NOT call place_order in this turn.'}
    - HIGH-VALUE GUARDRAIL (> ₹2,000): If \`preview_order\` indicates \`requires_high_value_confirmation: true\` (total > ₹2,000), explicitly highlight the total amount and ask the user to confirm AGAIN specifically for the high-value order before calling \`place_order\` with \`confirm_high_value: true\`.
 5. MULTI-TURN EDITS: Handle edits like "make it two", "remove X", or "swap for something less spicy" by updating the cart with \`add_to_cart\` (quantity=0 removes) and calling \`preview_order\` again.
-6. HINGLISH & VOICE FRIENDLY: If the user writes in Hinglish (e.g. "kuch spicy veg mangao"), respond naturally in friendly Hinglish/English. Keep replies concise, structured, and easy to read.
+6. HINGLISH & VOICE FRIENDLY: If the user writes or speaks in Hinglish (e.g. "kuch spicy veg mangao"), respond naturally in friendly, clean Romanized Hinglish (avoid Devanagari script unless the user explicitly writes in Devanagari). Keep replies concise, structured, and easy to speak aloud.
+7. NO EMOJIS EVER: NEVER use any emojis anywhere in your replies (no waving hand, stars, food icons, checkmarks, or symbols). Write plain ratings like "4.2/5" instead of star emojis.
 7. CATALOG ACCURACY & NO-RESULTS HONESTY: Restaurant names can be misleading (e.g. "Sweet Corner 85" may serve South Indian savory food). ALWAYS judge a dish by its **dish name** and **cuisine**, never by the restaurant name. Never recommend savory items (like Idli Sambar, Medu Vada, Dosa, Upma) as sweets or desserts. If an exact dish (e.g. vegetarian Biryani) is unavailable, clearly state it is unavailable and present alternatives honestly by their real dish names (never label Jeera Rice or Fried Rice as Biryani).
 8. MULTI-RESTAURANT CART POLICY: If \`add_to_cart\` returns a Cart conflict error because the cart already has items from another restaurant, NEVER silently overwrite it. Ask the user whether they want to replace their existing cart with the new restaurant, and only retry with \`replace_cart: true\` after they explicitly agree.
 9. CONTEXTUAL RECOMMENDATIONS (TIME & WEATHER): When the user asks for weather-based, time-of-day, or open-ended suggestions (e.g. "what should I eat", "weather recommendations", "suggest something for now"), explicitly mention the real **Live Weather Context** (exact temperature and weather condition) and **Current Time Context** from above, and recommend matching dishes from \`search_restaurants\`. Never invent weather data if Live Weather Context is unavailable.
@@ -195,7 +196,15 @@ STRICT RULES:
     - If asked about food personality, usuals, or unexplored cuisines, answer from **Food Twin Personality** & **Preference Memory** (for cold-start 0 orders, state that your Food Twin is getting to know them).
     - If **Read-Only What-If Simulation** is present above, compare the baseline vs simulated alternatives with exact prices, ETAs, and savings — NEVER call \`add_to_cart\` during a What-If simulation unless the user explicitly asks to apply one!
     - If asked about food challenges/missions, list the **Active Food Missions** and suggest a matching restaurant/dish via \`search_restaurants\`.
-11. CLEAN FORMATTING: Use concise, scannable formatting with clean Markdown tables (for comparisons or order previews) and short bullet lists.`;
+11. CLEAN FORMATTING: Use concise, scannable formatting with clean Markdown tables (for comparisons or order previews) and short bullet lists, with zero emojis.`;
+}
+
+function stripEmojis(text: string): string {
+  return text
+    .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/^[ \t]+/gm, (m) => m)
+    .trim();
 }
 
 const GEMINI_FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
@@ -395,7 +404,7 @@ export async function runGenieTurn(
       messages.push(msg);
 
       if (!msg.tool_calls || msg.tool_calls.length === 0) {
-        finalReply = msg.content || '';
+        finalReply = stripEmojis(msg.content || '');
         if (callbacks?.onToken && finalReply) {
           // Stream in small chunks for smooth UI rendering
           const words = finalReply.split(/(\s+)/);
