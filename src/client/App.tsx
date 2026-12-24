@@ -335,6 +335,7 @@ export default function App() {
   const [sending, setSending] = useState(false);
   const [voiceTts, setVoiceTts] = useState(false);
   const [voiceLang, setVoiceLang] = useState<'auto' | 'en-IN' | 'hi-IN'>('auto');
+  const [continuousVoice, setContinuousVoice] = useState(false);
   const [listening, setListening] = useState(false);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
@@ -342,6 +343,8 @@ export default function App() {
   const chatInputRef = useRef<HTMLInputElement | null>(null);
   const recognitionRef = useRef<any>(null);
   const voiceTtsRef = useRef(false);
+  const continuousVoiceRef = useRef(false);
+  const sendingRef = useRef(false);
   const activeAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const stopAllSpeech = () => {
@@ -357,9 +360,20 @@ export default function App() {
   useEffect(() => {
     voiceTtsRef.current = voiceTts;
     if (!voiceTts) {
+      continuousVoiceRef.current = false;
+      setContinuousVoice(false);
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {}
+      }
       stopAllSpeech();
     }
   }, [voiceTts]);
+
+  useEffect(() => {
+    sendingRef.current = sending;
+  }, [sending]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -469,8 +483,20 @@ export default function App() {
     return () => controller.abort();
   }, [user?.id]);
 
+  const resumeContinuousListening = () => {
+    if (!continuousVoiceRef.current || sendingRef.current) return;
+    setTimeout(() => {
+      if (continuousVoiceRef.current && !sendingRef.current && !activeAudioRef.current) {
+        startListening();
+      }
+    }, 280);
+  };
+
   const speakWithBrowserFallback = (clean: string, targetLang: 'en-IN' | 'hi-IN') => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      resumeContinuousListening();
+      return;
+    }
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(clean);
     utter.lang = targetLang;
@@ -480,6 +506,8 @@ export default function App() {
       voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase()) ||
       voices.find((v) => v.lang.toLowerCase().startsWith(targetLang.slice(0, 2)));
     if (preferred) utter.voice = preferred;
+    utter.onend = () => resumeContinuousListening();
+    utter.onerror = () => resumeContinuousListening();
     window.speechSynthesis.speak(utter);
   };
 
@@ -492,7 +520,10 @@ export default function App() {
       .replace(/\s+/g, ' ')
       .trim()
       .slice(0, 480);
-    if (!clean) return;
+    if (!clean) {
+      resumeContinuousListening();
+      return;
+    }
 
     const fallbackLang: 'en-IN' | 'hi-IN' =
       voiceLang === 'hi-IN' || (voiceLang === 'auto' && /[\u0900-\u097F]/.test(clean)) ? 'hi-IN' : 'en-IN';
@@ -516,10 +547,12 @@ export default function App() {
       audio.onended = () => {
         URL.revokeObjectURL(url);
         if (activeAudioRef.current === audio) activeAudioRef.current = null;
+        resumeContinuousListening();
       };
       audio.onerror = () => {
         URL.revokeObjectURL(url);
         if (activeAudioRef.current === audio) activeAudioRef.current = null;
+        resumeContinuousListening();
       };
       await audio.play();
     } catch {
@@ -631,24 +664,30 @@ export default function App() {
     }
   };
 
-  const toggleVoiceInput = () => {
+  const startListening = () => {
     const SpeechRec =
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRec) {
       setErrorBanner('Voice input requires Chrome or Edge.');
+      continuousVoiceRef.current = false;
+      setContinuousVoice(false);
       return;
+    }
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.onend = null;
+        recognitionRef.current.stop();
+      } catch {}
     }
     stopAllSpeech();
-    if (listening && recognitionRef.current) {
-      recognitionRef.current.stop();
-      setListening(false);
-      return;
-    }
+
     const rec = new SpeechRec();
-    rec.lang = voiceLang === 'hi-IN' ? 'hi-IN' : 'en-IN';
+    // hi-IN recognizes both Hindi (Devanagari) and English/Hinglish words in Chrome/Edge
+    rec.lang = voiceLang === 'en-IN' ? 'en-IN' : 'hi-IN';
     rec.interimResults = true;
     rec.continuous = false;
     let sentFinal = false;
+    let fatalError = false;
 
     rec.onresult = (e: any) => {
       let interim = '';
@@ -664,25 +703,64 @@ export default function App() {
       }
       if (finalText.trim() && !sentFinal) {
         sentFinal = true;
-        setVoiceTts(true);
-        voiceTtsRef.current = true;
         setListening(false);
+        try {
+          rec.stop();
+        } catch {}
         handleSend(finalText.trim(), true);
       }
     };
     rec.onerror = (ev: any) => {
       setListening(false);
       if (ev?.error === 'not-allowed' || ev?.error === 'service-not-allowed') {
+        fatalError = true;
+        continuousVoiceRef.current = false;
+        setContinuousVoice(false);
         setErrorBanner('Microphone permission denied. Please allow mic access in your browser.');
+      } else if (ev?.error === 'aborted') {
+        fatalError = true;
       }
     };
     rec.onend = () => {
       setListening(false);
-      requestAnimationFrame(() => chatInputRef.current?.focus());
+      if (continuousVoiceRef.current && !sentFinal && !fatalError && !sendingRef.current && !activeAudioRef.current) {
+        setTimeout(() => {
+          if (continuousVoiceRef.current && !sendingRef.current && !activeAudioRef.current) {
+            startListening();
+          }
+        }, 250);
+      } else {
+        requestAnimationFrame(() => chatInputRef.current?.focus());
+      }
     };
     recognitionRef.current = rec;
     setListening(true);
-    rec.start();
+    try {
+      rec.start();
+    } catch {
+      setListening(false);
+    }
+  };
+
+  const toggleVoiceInput = () => {
+    if (listening || continuousVoiceRef.current) {
+      continuousVoiceRef.current = false;
+      setContinuousVoice(false);
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.onend = null;
+          recognitionRef.current.stop();
+        } catch {}
+      }
+      stopAllSpeech();
+      setListening(false);
+      return;
+    }
+    continuousVoiceRef.current = true;
+    setContinuousVoice(true);
+    setVoiceTts(true);
+    voiceTtsRef.current = true;
+    startListening();
   };
 
   const handleCheckoutFromCart = async () => {
@@ -1397,17 +1475,19 @@ export default function App() {
             <button
               type="button"
               style={{
-                background: 'none',
+                background: continuousVoice ? '#eef6e3' : 'none',
                 border: 'none',
-                color: listening ? '#b91c1c' : '#6e7867',
+                borderRadius: 999,
+                color: listening ? '#b91c1c' : continuousVoice ? '#4f8f29' : '#6e7867',
                 padding: 6,
                 display: 'grid',
                 placeItems: 'center',
+                cursor: 'pointer',
               }}
               onClick={toggleVoiceInput}
-              title="Voice input"
+              title={continuousVoice ? 'Continuous voice chat active (click to stop)' : 'Start continuous voice chat (Hindi & English)'}
             >
-              {listening ? <MicOff size={17} /> : <Mic size={17} />}
+              {continuousVoice ? <MicOff size={17} /> : <Mic size={17} />}
             </button>
             <button
               type="submit"

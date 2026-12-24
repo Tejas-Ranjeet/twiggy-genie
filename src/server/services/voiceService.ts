@@ -66,7 +66,7 @@ export function detectIndianLanguage(text: string): 'en-IN' | 'hi-IN' {
     return 'hi-IN';
   }
   const matches = text.match(new RegExp(HINGLISH_MARKERS.source, 'gi'));
-  if (matches && matches.length >= 2) {
+  if (matches && matches.length >= 1) {
     return 'hi-IN';
   }
   return 'en-IN';
