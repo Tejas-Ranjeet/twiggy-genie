@@ -812,26 +812,6 @@ export default function App() {
           </button>
 
           <button
-            className={`ws-rail-btn ${path === '/what-if' ? 'active' : ''}`}
-            data-label="Explore What If?"
-            title="Explore What If?"
-            onClick={() => navigate('/what-if')}
-          >
-            <SlidersHorizontal size={18} style={{ flexShrink: 0 }} />
-            <span className="ws-rail-label">What-If</span>
-          </button>
-
-          <button
-            className={`ws-rail-btn ${path === '/missions' ? 'active' : ''}`}
-            data-label="Food Missions"
-            title="Food Missions"
-            onClick={() => navigate('/missions')}
-          >
-            <Trophy size={18} style={{ flexShrink: 0 }} />
-            <span className="ws-rail-label">Missions</span>
-          </button>
-
-          <button
             className="ws-rail-btn"
             data-label="Chat History"
             title="Chat History"
