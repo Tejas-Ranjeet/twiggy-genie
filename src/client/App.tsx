@@ -2345,75 +2345,39 @@ function LandingView({
       </section>
 
       {/* Footer */}
-      <footer className="tg-footer">
-        <div className="tg-footer-inner">
-          <div className="tg-footer-grid">
-            <div>
-              <img
-                src="/images/logo-twiggy-genie.png"
-                alt="Twiggy Genie"
-                style={{ height: 34, width: 'auto', display: 'block', marginBottom: 12 }}
-              />
-              <p style={{ margin: '0 0 14px', fontSize: 13.5, color: '#4c5645', lineHeight: 1.6, maxWidth: 320 }}>
-                AI-powered conversational food ordering built on Model Context Protocol (MCP) — diet, allergen &amp; budget safe.
-              </p>
-              <span className="pill accent" style={{ fontSize: 11.5 }}>
-                <span style={{ width: 7, height: 7, borderRadius: 999, background: '#4f8f29', display: 'inline-block' }} />
-                MCP Streamable HTTP Ready
-              </span>
-            </div>
-
-            <div>
-              <h4 className="tg-footer-col-title">Product</h4>
-              <div className="tg-footer-links">
-                <a href="#home">Home</a>
-                <a href="#how-it-works">How It Works</a>
-                <a href="#highlights">Project Highlights</a>
-                <a
-                  href="/chat"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    if (signedInUser) onBackToApp();
-                    else onOpenAuth('login');
-                  }}
-                >
-                  Open Genie Chat
-                </a>
-              </div>
-            </div>
-
-            <div>
-              <h4 className="tg-footer-col-title">Platform &amp; API</h4>
-              <div className="tg-footer-links">
-                <a
-                  href="#mcp"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setShowMcpModal(true);
-                  }}
-                >
-                  MCP API &amp; Tools
-                </a>
-                <a href="/api/health" target="_blank" rel="noreferrer">
-                  Health Check
-                </a>
-                <a href="#why">Why Twiggy Genie</a>
-                <a
-                  href="https://github.com/Tejas-Ranjeet/twiggy-genie"
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-                >
-                  <Github size={14} /> GitHub Repository
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <div className="tg-footer-bottom">
-            <span>© {new Date().getFullYear()} Twiggy Genie. Built by Tejas Ranjeet.</span>
-            <span>120 Restaurants · 3,000 Dishes · Veg, Non-Veg, Jain &amp; Eggetarian Guardrails</span>
-          </div>
+      <footer className="tg-footer" style={{ borderTop: '1px solid #e1e8d8' }}>
+        <div className="wordmark">
+          <img
+            src="/images/logo-twiggy-genie.png"
+            alt="Twiggy Genie"
+            style={{ height: 32, width: 'auto', display: 'block' }}
+          />
+        </div>
+        <div style={{ display: 'flex', gap: 22, flexWrap: 'wrap', fontSize: 13, color: '#485242' }}>
+          <a href="#home" style={{ color: 'inherit', textDecoration: 'none' }}>Home</a>
+          <a href="#how-it-works" style={{ color: 'inherit', textDecoration: 'none' }}>How It Works</a>
+          <a
+            href="#mcp"
+            style={{ color: 'inherit', textDecoration: 'none' }}
+            onClick={(e) => {
+              e.preventDefault();
+              setShowMcpModal(true);
+            }}
+          >
+            MCP API
+          </a>
+          <a href="#why" style={{ color: 'inherit', textDecoration: 'none' }}>About</a>
+        </div>
+        <div style={{ display: 'flex', gap: 14, alignItems: 'center', color: '#161b13' }}>
+          <a href="https://github.com/Tejas-Ranjeet/twiggy-genie" target="_blank" rel="noreferrer" style={{ color: 'inherit' }} aria-label="GitHub">
+            <Github size={18} />
+          </a>
+          <a href="https://www.linkedin.com" target="_blank" rel="noreferrer" style={{ color: 'inherit' }} aria-label="LinkedIn">
+            <Linkedin size={18} />
+          </a>
+          <a href="https://www.youtube.com" target="_blank" rel="noreferrer" style={{ color: 'inherit' }} aria-label="YouTube">
+            <Youtube size={18} />
+          </a>
         </div>
       </footer>
 
