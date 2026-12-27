@@ -1362,10 +1362,10 @@ export default function App() {
                 <div className="start-suggestions-title">Try asking Genie...</div>
                 <div className="start-suggestions-row">
                   {[
-                    { icon: '🔥', label: 'Order a veg thali under ₹300', prompt: 'Order a veg thali under ₹300' },
-                    { icon: '🌿', label: 'Something light for dinner', prompt: 'Something light for dinner' },
-                    { icon: '⭐', label: 'Top-rated biryani near me', prompt: 'Top-rated biryani near me' },
-                    { icon: '🎲', label: 'Surprise me', prompt: 'Surprise me' },
+                    { label: 'Order a veg thali under ₹300', prompt: 'Order a veg thali under ₹300' },
+                    { label: 'Something light for dinner', prompt: 'Something light for dinner' },
+                    { label: 'Top-rated biryani near me', prompt: 'Top-rated biryani near me' },
+                    { label: 'Surprise me', prompt: 'Surprise me' },
                   ].map((item) => (
                     <button
                       key={item.label}
@@ -1374,7 +1374,6 @@ export default function App() {
                       onClick={() => handleSend(item.prompt)}
                       disabled={sending}
                     >
-                      <span>{item.icon}</span>
                       <span>{item.label}</span>
                     </button>
                   ))}
