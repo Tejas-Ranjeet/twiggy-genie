@@ -2354,7 +2354,7 @@ button {
 /* Full-page Auth & Profile Setup View */
 .auth-fullpage {
   min-height: 100vh;
-  background: linear-gradient(125deg, #f3f8ec 0%, #e7f2da 45%, #ffffff 45.2%, #ffffff 100%);
+  background: linear-gradient(90deg, #eff7e4 0%, #f5faee 38%, #ffffff 62%, #ffffff 100%);
   display: grid;
   grid-template-columns: 0.95fr 1.15fr;
   align-items: center;
