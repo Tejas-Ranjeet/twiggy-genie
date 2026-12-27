@@ -3012,11 +3012,12 @@ function AuthSetupPage({
           </span>
           <button
             type="button"
-            className="btn btn-try-outline"
+            className="btn btn-try-outline btn-pill"
+            style={{ padding: '8px 16px', fontSize: 13, fontWeight: 600, gap: 7 }}
             onClick={quickDemo}
             disabled={loading}
           >
-            <Sparkles size={13} color="#4f8f29" /> Continue with Demo Account
+            <User size={14} color="#3b6e19" /> Continue with Demo Account <ArrowRight size={13} color="#4f8f29" />
           </button>
         </div>
       </div>
