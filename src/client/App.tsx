@@ -2398,47 +2398,13 @@ function LandingView({
                   Health Check
                 </a>
                 <a href="#why">Why Twiggy Genie</a>
-                <a href="https://github.com/Tejas-Ranjeet/twiggy-genie" target="_blank" rel="noreferrer">
-                  GitHub Repository
-                </a>
-              </div>
-            </div>
-
-            <div>
-              <h4 className="tg-footer-col-title">Architecture &amp; Connect</h4>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
-                <span className="pill" style={{ fontSize: 11 }}>MCP</span>
-                <span className="pill" style={{ fontSize: 11 }}>Streamable HTTP</span>
-                <span className="pill" style={{ fontSize: 11 }}>Voice AI</span>
-                <span className="pill" style={{ fontSize: 11 }}>Guardrails</span>
-              </div>
-              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                 <a
                   href="https://github.com/Tejas-Ranjeet/twiggy-genie"
                   target="_blank"
                   rel="noreferrer"
-                  className="tg-footer-social-btn"
-                  aria-label="GitHub"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
                 >
-                  <Github size={16} />
-                </a>
-                <a
-                  href="https://www.linkedin.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="tg-footer-social-btn"
-                  aria-label="LinkedIn"
-                >
-                  <Linkedin size={16} />
-                </a>
-                <a
-                  href="https://www.youtube.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="tg-footer-social-btn"
-                  aria-label="YouTube"
-                >
-                  <Youtube size={16} />
+                  <Github size={14} /> GitHub Repository
                 </a>
               </div>
             </div>
@@ -2446,7 +2412,7 @@ function LandingView({
 
           <div className="tg-footer-bottom">
             <span>© {new Date().getFullYear()} Twiggy Genie. Built by Tejas Ranjeet.</span>
-            <span>120 Restaurants · 3,000+ Dishes · Veg, Non-Veg, Jain &amp; Eggetarian Guardrails</span>
+            <span>120 Restaurants · 3,000 Dishes · Veg, Non-Veg, Jain &amp; Eggetarian Guardrails</span>
           </div>
         </div>
       </footer>
