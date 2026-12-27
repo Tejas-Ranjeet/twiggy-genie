@@ -1946,42 +1946,12 @@ function LandingView({
           </div>
 
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-            {signedInUser ? (
-              <button
-                className="btn btn-glossy btn-pill"
-                onClick={onBackToApp}
-              >
-                <User size={14} /> {signedInUser.name}
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="tg-login-pill-btn"
-                onClick={() => onOpenAuth('login')}
-                aria-label="Login"
-              >
-                <span className="tg-login-pill-circle" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                    <path
-                      d="M12 5a7 7 0 1 0 0 14"
-                      stroke="#ffffff"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                    />
-                    <g className="tg-login-arrow">
-                      <path
-                        d="M19 12H10m0 0l3.2-3.2M10 12l3.2 3.2"
-                        stroke="#ffffff"
-                        strokeWidth="2.4"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </g>
-                  </svg>
-                </span>
-                <span className="tg-login-pill-text">LOGIN</span>
-              </button>
-            )}
+            <button
+              className="btn btn-glossy btn-pill"
+              onClick={() => (signedInUser ? onBackToApp() : onOpenAuth('login'))}
+            >
+              <User size={14} /> {signedInUser ? signedInUser.name : 'Login / Sign Up'}
+            </button>
           </div>
         </nav>
 
@@ -2956,43 +2926,17 @@ function AuthSetupPage({
             </>
           )}
 
-          {mode === 'login' ? (
-            <button
-              type="submit"
-              className="tg-login-pill-btn"
-              style={{ display: 'flex', width: '100%', maxWidth: 230, margin: '8px auto 0', padding: '6px 16px' }}
-              disabled={loading}
-            >
-              <span className="tg-login-pill-circle" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="M12 5a7 7 0 1 0 0 14"
-                    stroke="#ffffff"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                  />
-                  <g className="tg-login-arrow">
-                    <path
-                      d="M19 12H10m0 0l3.2-3.2M10 12l3.2 3.2"
-                      stroke="#ffffff"
-                      strokeWidth="2.4"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </g>
-                </svg>
-              </span>
-              <span className="tg-login-pill-text">{loading ? 'LOGGING IN...' : 'LOGIN'}</span>
-            </button>
-          ) : (
-            <button
-              className="btn btn-glossy btn-lg"
-              style={{ width: '100%', marginTop: 6 }}
-              disabled={loading}
-            >
-              {loading ? 'Please wait...' : 'Save Profile & Start Ordering'}
-            </button>
-          )}
+          <button
+            className="btn btn-glossy btn-lg"
+            style={{ width: '100%', marginTop: 6 }}
+            disabled={loading}
+          >
+            {loading
+              ? 'Please wait...'
+              : mode === 'login'
+                ? 'Sign In'
+                : 'Save Profile & Start Ordering'}
+          </button>
         </form>
 
         <div
