@@ -1282,32 +1282,20 @@ export default function App() {
             <button
               type="button"
               className={`pill ${voiceTts ? 'accent' : ''}`}
-              style={{ cursor: 'pointer' }}
-              title={voiceTts ? 'Voice readback On (click to mute)' : 'Voice readback Off (click to enable)'}
+              style={{
+                cursor: 'pointer',
+                width: 30,
+                height: 30,
+                padding: 0,
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+              aria-label={voiceTts ? 'Mute voice readback' : 'Enable voice readback'}
+              title={voiceTts ? 'Voice On (click to mute)' : 'Voice Off (click to enable)'}
               onClick={() => setVoiceTts((v) => !v)}
             >
-              {voiceTts ? <Volume2 size={13} /> : <VolumeX size={13} />}
-              <span>{voiceTts ? 'Voice On' : 'Voice Off'}</span>
+              {voiceTts ? <Volume2 size={14} /> : <VolumeX size={14} />}
             </button>
-            {voiceTts && (
-              <button
-                type="button"
-                className="pill"
-                style={{ cursor: 'pointer' }}
-                title="Switch Indian voice mode (Auto EN/Hinglish, Indian English, or Hindi)"
-                onClick={() =>
-                  setVoiceLang((prev) => (prev === 'auto' ? 'en-IN' : prev === 'en-IN' ? 'hi-IN' : 'auto'))
-                }
-              >
-                <span>
-                  {voiceLang === 'auto'
-                    ? 'Auto (EN / Hinglish)'
-                    : voiceLang === 'en-IN'
-                      ? 'Neerja (EN)'
-                      : 'Swara (HI)'}
-                </span>
-              </button>
-            )}
           </div>
         </div>
 
