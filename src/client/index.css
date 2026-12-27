@@ -877,7 +877,7 @@ button {
 
 .phone-frame {
   width: 174px;
-  background: #ffffff;
+  background: linear-gradient(180deg, #f9fcf6 0%, #edf6e2 100%);
   border: 5px solid #232720;
   border-radius: 26px;
   padding: 10px 12px 14px;
