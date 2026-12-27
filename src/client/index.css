@@ -168,11 +168,11 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   background: #ffffff;
   border: 2.5px solid #161b13;
   border-radius: 999px;
-  padding: 5px 18px 5px 6px;
+  padding: 4px 14px 4px 5px;
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(22, 27, 19, 0.08);
   transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;

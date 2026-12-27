@@ -2960,7 +2960,7 @@ function AuthSetupPage({
             <button
               type="submit"
               className="tg-login-pill-btn"
-              style={{ width: '100%', marginTop: 6, padding: '7px 20px' }}
+              style={{ display: 'flex', width: '100%', maxWidth: 230, margin: '8px auto 0', padding: '6px 16px' }}
               disabled={loading}
             >
               <span className="tg-login-pill-circle" aria-hidden="true">
