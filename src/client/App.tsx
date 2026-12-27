@@ -2215,197 +2215,22 @@ function LandingView({
         </div>
       </section>
 
-      {/* Laptop + Phone + Project Highlights (Exact match) */}
-      <section id="highlights" className="tg-section" style={{ paddingTop: 20 }}>
-        <div className="laptop-phone-highlights">
-          <div className="device-showcase" style={{ alignItems: 'flex-end', gap: 18 }}>
-            <div className="laptop-wrap">
-              <div className="laptop-frame">
-                <div className="laptop-grid">
-                  <div style={{ padding: 10, borderRight: '1px solid #e1e8d8', background: '#fafcf8' }}>
-                    <div className="wordmark" style={{ marginBottom: 12 }}>
-                      <img
-                        src="/images/logo-twiggy-genie.png"
-                        alt="Twiggy Genie"
-                        style={{ height: 20, width: 'auto', display: 'block' }}
-                      />
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <div className="laptop-nav-item active">
-                        <MessageSquare size={11} /> Chat with Genie
-                      </div>
-                      <div className="laptop-nav-item">
-                        <Store size={11} /> Restaurants
-                      </div>
-                      <div className="laptop-nav-item">
-                        <Package size={11} /> Orders
-                      </div>
-                      <div className="laptop-nav-item" style={{ justifyContent: 'space-between' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                          <ShoppingBag size={11} /> Cart
-                        </span>
-                        <span style={{ background: '#4f8f29', color: '#fff', borderRadius: 999, fontSize: 9, padding: '1px 5px', fontWeight: 700 }}>
-                          2
-                        </span>
-                      </div>
-                      <div className="laptop-nav-item">
-                        <User size={11} /> Profile
-                      </div>
-                    </div>
-                  </div>
-
-                  <div style={{ padding: 10, borderRight: '1px solid #e1e8d8', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, borderBottom: '1px solid #e1e8d8', paddingBottom: 5 }}>
-                        <span style={{ width: 18, height: 18, borderRadius: 999, background: '#4f8f29', color: '#fff', display: 'grid', placeItems: 'center' }}>
-                          <Sparkles size={10} />
-                        </span>
-                        Genie Chat <span style={{ color: '#6e7867', fontWeight: 500, fontSize: 10 }}>· AI Food Agent</span>
-                      </div>
-                      <div style={{ alignSelf: 'flex-end', background: '#eaf4df', padding: '6px 8px', borderRadius: 8, maxWidth: '90%' }}>
-                        Make it two and swap the paneer for something less spicy.
-                      </div>
-                      <div style={{ background: '#f8faf5', border: '1px solid #e1e8d8', padding: '7px 8px', borderRadius: 8 }}>
-                        <strong>Sure! Updated your cart:</strong>
-                        <div>• 2 × Veg Hakka Noodles (Spicy)</div>
-                        <div>• 2 × Veg Korma Bowl (Mild)</div>
-                        <div style={{ marginTop: 4, fontWeight: 700 }}>Total: ₹796</div>
-                        <div style={{ marginBottom: 6 }}>Shall I place the order?</div>
-                        <div style={{ display: 'flex', gap: 5 }}>
-                          <span style={{ padding: '3px 7px', border: '1px solid #c9d4bc', borderRadius: 5, fontSize: 9.5, background: '#fff', fontWeight: 600 }}>
-                            Edit Cart
-                          </span>
-                          <span style={{ padding: '3px 8px', background: '#4f8f29', color: '#fff', borderRadius: 5, fontSize: 9.5, fontWeight: 700 }}>
-                            Place Order
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, border: '1px solid #dce5d1', borderRadius: 999, padding: '4px 6px 4px 10px', background: '#ffffff' }}>
-                      <span style={{ flex: 1, fontSize: 10, color: '#9ca3af' }}>Type a message...</span>
-                      <Mic size={11} color="#6e7867" />
-                      <span style={{ width: 18, height: 18, borderRadius: 999, background: '#4f8f29', color: '#fff', display: 'grid', placeItems: 'center' }}>
-                        <Send size={9} />
-                      </span>
-                    </div>
-                  </div>
-
-                  <div style={{ padding: 10, background: '#fcfdfb' }}>
-                    <div style={{ fontWeight: 700, marginBottom: 8 }}>Your Cart (4)</div>
-                    <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 8 }}>
-                      <img src="/images/dish-biryani.jpg" alt="" style={{ width: 24, height: 24, borderRadius: 5, objectFit: 'cover', flexShrink: 0 }} />
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontWeight: 600, fontSize: 9.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Veg Hakka Noodles</div>
-                        <div style={{ color: '#6e7867', fontSize: 9 }}>₹199 × 2</div>
-                      </div>
-                      <strong style={{ fontSize: 9.5 }}>₹398</strong>
-                    </div>
-                    <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 10 }}>
-                      <img src="/images/dish-dosa.jpg" alt="" style={{ width: 24, height: 24, borderRadius: 5, objectFit: 'cover', flexShrink: 0 }} />
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontWeight: 600, fontSize: 9.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Veg Korma Bowl</div>
-                        <div style={{ color: '#6e7867', fontSize: 9 }}>₹199 × 2</div>
-                      </div>
-                      <strong style={{ fontSize: 9.5 }}>₹398</strong>
-                    </div>
-                    <div style={{ borderTop: '1px solid #e1e8d8', paddingTop: 6, fontWeight: 800, display: 'flex', justifyContent: 'space-between' }}>
-                      <span>Total</span>
-                      <span>₹796</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="laptop-base" />
-            </div>
-
-            <div className="phone-frame" style={{ position: 'relative' }}>
-              <svg width="22" height="22" viewBox="0 0 26 26" fill="none" style={{ position: 'absolute', top: -18, right: -14 }}>
-                <path d="M5 10L2 4M13 8L15 2M19 14L25 11" stroke="#4f8f29" strokeWidth="2.4" strokeLinecap="round" />
-              </svg>
-              <div className="phone-notch" />
-              <div style={{ fontWeight: 800, fontSize: 11.5, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ color: '#4f8f29' }}>←</span> Order #TG12847
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                {[
-                  { label: 'Placed', time: '11:42 AM', done: true, current: false },
-                  { label: 'Accepted', time: '11:44 AM', done: true, current: false },
-                  { label: 'Preparing', time: '11:48 AM', done: true, current: false },
-                  { label: 'Out for Delivery', time: '12:05 PM', done: true, current: true },
-                  { label: 'Delivered', time: '', done: false, current: false },
-                ].map((s, idx, arr) => (
-                  <div key={s.label} className={`timeline-step ${s.current ? 'current' : ''}`}>
-                    {idx < arr.length - 1 && <div className="timeline-line" />}
-                    <span className={`timeline-dot ${s.done ? '' : 'pending'}`}>
-                      {s.done && <Check size={9} strokeWidth={3} />}
-                    </span>
-                    <div>
-                      <div style={{ fontWeight: s.current ? 700 : 600, fontSize: 10.5, color: s.current ? '#2f6114' : s.done ? '#161b13' : '#9ca3af' }}>
-                        {s.label}
-                      </div>
-                      {s.time && <div style={{ fontSize: 9, color: '#6e7867' }}>{s.time}</div>}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div
-                style={{
-                  marginTop: 10,
-                  padding: '6px 8px',
-                  borderRadius: 10,
-                  background: '#eaf4df',
-                  border: '1px solid #cce2b6',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 6,
-                  fontWeight: 800,
-                  color: '#2f6114',
-                }}
-              >
-                <Bike size={14} color="#4f8f29" /> ETA ~ 17 min
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <h2 className="tg-h2" style={{ fontSize: 22, marginBottom: 14 }}>
-              Project Highlights
-            </h2>
-            <div className="highlights-stack">
-              <div className="highlight-row-card">
-                <div className="highlight-icon-box" style={{ flexShrink: 0 }}><Store size={20} /></div>
-                <div>
-                  <h4>Commerce API</h4>
-                  <p>Restaurants, menus, carts, orders &amp; order lifecycle simulator.</p>
-                </div>
-              </div>
-              <div className="highlight-row-card">
-                <div className="highlight-icon-box" style={{ flexShrink: 0 }}><Link2 size={20} /></div>
-                <div>
-                  <h4>MCP Server</h4>
-                  <p>Remote (Streamable HTTP), per-user auth, 8 tool functions.</p>
-                </div>
-              </div>
-              <div className="highlight-row-card">
-                <div className="highlight-icon-box" style={{ flexShrink: 0 }}><Bot size={20} /></div>
-                <div>
-                  <h4>Genie Web Agent</h4>
-                  <p>Conversational ordering with tool calls, cart preview and multi-turn edits.</p>
-                </div>
-              </div>
-              <div className="highlight-row-card">
-                <div className="highlight-icon-box" style={{ flexShrink: 0 }}><ShieldCheck size={20} /></div>
-                <div>
-                  <h4>Safety &amp; Evaluations</h4>
-                  <p>Guardrails for diet, allergens, budget &amp; 25+ automated evals with metrics.</p>
-                </div>
-              </div>
-            </div>
-          </div>
+      {/* Laptop + Phone + Project Highlights Showcase */}
+      <section id="highlights" className="tg-section" style={{ paddingTop: 20, paddingBottom: 24 }}>
+        <div
+          style={{
+            borderRadius: 24,
+            overflow: 'hidden',
+            border: '1px solid #e2ead8',
+            boxShadow: '0 14px 36px rgba(22, 27, 19, 0.06)',
+            background: '#fdf7e9',
+          }}
+        >
+          <img
+            src="/images/project-highlights-showcase.jpg"
+            alt="Twiggy Genie — Your AI Food Companion & Project Highlights"
+            style={{ width: '100%', height: 'auto', display: 'block' }}
+          />
         </div>
       </section>
 
