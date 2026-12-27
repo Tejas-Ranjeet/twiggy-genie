@@ -2224,7 +2224,7 @@ function LandingView({
                 <img
                   src="/images/laptop-screen-preview.jpg"
                   alt="Twiggy Genie Workspace"
-                  style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 6 }}
+                  style={{ width: '100%', height: '100%', objectFit: 'fill', display: 'block' }}
                 />
               </div>
               <div className="laptop-base" />

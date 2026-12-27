@@ -828,12 +828,14 @@ button {
   position: relative;
   display: flex;
   align-items: flex-end;
-  gap: 12px;
+  justify-content: center;
+  gap: 16px;
 }
 
 .laptop-wrap {
   position: relative;
   flex: 1;
+  max-width: 475px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -841,6 +843,7 @@ button {
 
 .laptop-frame {
   width: 100%;
+  aspect-ratio: 16 / 9.6;
   background: #ffffff;
   border: 6px solid #232720;
   border-radius: 14px 14px 4px 4px;
@@ -873,7 +876,7 @@ button {
 }
 
 .phone-frame {
-  width: 186px;
+  width: 174px;
   background: #ffffff;
   border: 5px solid #232720;
   border-radius: 26px;
@@ -894,8 +897,8 @@ button {
 
 .laptop-phone-highlights {
   display: grid;
-  grid-template-columns: 1.48fr 0.85fr;
-  gap: 28px;
+  grid-template-columns: 1.24fr 0.92fr;
+  gap: 32px;
   align-items: center;
 }
 
