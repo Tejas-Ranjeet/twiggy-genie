@@ -152,6 +152,46 @@ button {
   background: linear-gradient(180deg, #539524 0%, #356c13 100%);
 }
 
+.btn-get-started {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background 0.2s ease;
+}
+
+.btn-get-started::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+
+.btn-get-started:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(62, 124, 24, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.btn-get-started:hover:not(:disabled)::after {
+  left: 140%;
+}
+
+.btn-get-started:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+.btn-get-started svg {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-get-started:hover:not(:disabled) svg {
+  transform: translateX(3px);
+}
+
 .btn-try-outline {
   border: 1.5px solid #9bc478;
   background: #ffffff;
