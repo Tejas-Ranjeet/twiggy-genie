@@ -1945,11 +1945,40 @@ function LandingView({
 
         <section id="home" className="tg-hero">
           <div style={{ maxWidth: 445 }}>
-            <h1 className="hero-brand-title" style={{ display: 'inline-flex', alignItems: 'flex-start', gap: 6, color: '#4f8f29' }}>
-              <span>Twiggy Genie</span>
-              <svg width="26" height="26" viewBox="0 0 26 26" fill="none" style={{ marginTop: -4 }}>
-                <path d="M5 10L2 4M13 8L15 2M19 14L25 11" stroke="#4f8f29" strokeWidth="2.4" strokeLinecap="round" />
-              </svg>
+            <h1 className="hero-brand-title" style={{ display: 'inline-flex', alignItems: 'baseline', gap: 8, fontStyle: 'normal', color: '#161b13' }}>
+              <span>Twiggy</span>
+              <span
+                style={{
+                  position: 'relative',
+                  display: 'inline-block',
+                  color: '#4f8f29',
+                  fontFamily: "'Caveat', cursive",
+                  fontStyle: 'italic',
+                  fontWeight: 700,
+                  fontSize: '1.24em',
+                  lineHeight: 0.95,
+                }}
+              >
+                Genie
+                <svg
+                  aria-hidden="true"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="#4f8f29"
+                  style={{ position: 'absolute', right: -16, top: -6 }}
+                >
+                  <path d="M12 2L13.9 9.1L21 11L13.9 12.9L12 20L10.1 12.9L3 11L10.1 9.1L12 2Z" />
+                </svg>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 120 12"
+                  fill="none"
+                  style={{ position: 'absolute', left: -2, right: -4, bottom: -5, width: '106%', height: 9 }}
+                >
+                  <path d="M2 9C36 2 84 2 118 7" stroke="#5ea028" strokeWidth="3.2" strokeLinecap="round" />
+                </svg>
+              </span>
             </h1>
             <h2 className="hero-sub-title" style={{ fontSize: 26, position: 'relative', display: 'inline-block' }}>
               Order Food from Any AI Assistant
