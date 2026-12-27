@@ -1132,14 +1132,95 @@ button {
 }
 
 .tg-footer {
-  max-width: 1180px;
+  background: linear-gradient(180deg, #fdf7e9 0%, #eff6e5 100%);
+  border-top: 1px solid #dbe6cf;
+  padding: 46px 34px 26px;
+}
+
+.tg-footer-inner {
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 22px 28px;
+}
+
+.tg-footer-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1.15fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.tg-footer-col-title {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #2f6114;
+  margin: 0 0 12px;
+}
+
+.tg-footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 13.5px;
+  color: #485242;
+}
+
+.tg-footer-links a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.tg-footer-links a:hover {
+  color: #2f6114;
+}
+
+.tg-footer-social-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #d5e2c6;
+  color: #161b13;
+  display: inline-grid;
+  place-items: center;
+  transition: transform 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.tg-footer-social-btn:hover {
+  transform: translateY(-2px);
+  border-color: #4f8f29;
+  color: #4f8f29;
+}
+
+.tg-footer-bottom {
+  margin-top: 32px;
+  padding-top: 18px;
+  border-top: 1px solid #d9e4cc;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
   flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12.5px;
+  color: #5b6554;
+}
+
+@media (max-width: 900px) {
+  .tg-footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 560px) {
+  .tg-footer {
+    padding: 36px 20px 22px;
+  }
+  .tg-footer-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .code-box {
