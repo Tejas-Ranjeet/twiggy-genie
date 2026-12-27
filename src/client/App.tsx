@@ -2215,22 +2215,108 @@ function LandingView({
         </div>
       </section>
 
-      {/* Laptop + Phone + Project Highlights Showcase */}
-      <section id="highlights" className="tg-section" style={{ paddingTop: 20, paddingBottom: 24 }}>
-        <div
-          style={{
-            borderRadius: 24,
-            overflow: 'hidden',
-            border: '1px solid #e2ead8',
-            boxShadow: '0 14px 36px rgba(22, 27, 19, 0.06)',
-            background: '#fdf7e9',
-          }}
-        >
-          <img
-            src="/images/project-highlights-showcase.jpg"
-            alt="Twiggy Genie — Your AI Food Companion & Project Highlights"
-            style={{ width: '100%', height: 'auto', display: 'block' }}
-          />
+      {/* Laptop + Phone + Project Highlights (Exact match) */}
+      <section id="highlights" className="tg-section" style={{ paddingTop: 20 }}>
+        <div className="laptop-phone-highlights">
+          <div className="device-showcase" style={{ alignItems: 'flex-end', gap: 18 }}>
+            <div className="laptop-wrap">
+              <div className="laptop-frame">
+                <img
+                  src="/images/laptop-screen-preview.jpg"
+                  alt="Twiggy Genie Workspace"
+                  style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 6 }}
+                />
+              </div>
+              <div className="laptop-base" />
+            </div>
+
+            <div className="phone-frame" style={{ position: 'relative' }}>
+              <svg width="22" height="22" viewBox="0 0 26 26" fill="none" style={{ position: 'absolute', top: -18, right: -14 }}>
+                <path d="M5 10L2 4M13 8L15 2M19 14L25 11" stroke="#4f8f29" strokeWidth="2.4" strokeLinecap="round" />
+              </svg>
+              <div className="phone-notch" />
+              <div style={{ fontWeight: 800, fontSize: 11.5, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ color: '#4f8f29' }}>←</span> Order #TG12847
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                {[
+                  { label: 'Placed', time: '11:42 AM', done: true, current: false },
+                  { label: 'Accepted', time: '11:44 AM', done: true, current: false },
+                  { label: 'Preparing', time: '11:48 AM', done: true, current: false },
+                  { label: 'Out for Delivery', time: '12:05 PM', done: true, current: true },
+                  { label: 'Delivered', time: '', done: false, current: false },
+                ].map((s, idx, arr) => (
+                  <div key={s.label} className={`timeline-step ${s.current ? 'current' : ''}`}>
+                    {idx < arr.length - 1 && <div className="timeline-line" />}
+                    <span className={`timeline-dot ${s.done ? '' : 'pending'}`}>
+                      {s.done && <Check size={9} strokeWidth={3} />}
+                    </span>
+                    <div>
+                      <div style={{ fontWeight: s.current ? 700 : 600, fontSize: 10.5, color: s.current ? '#2f6114' : s.done ? '#161b13' : '#9ca3af' }}>
+                        {s.label}
+                      </div>
+                      {s.time && <div style={{ fontSize: 9, color: '#6e7867' }}>{s.time}</div>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div
+                style={{
+                  marginTop: 10,
+                  padding: '6px 8px',
+                  borderRadius: 10,
+                  background: '#eaf4df',
+                  border: '1px solid #cce2b6',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  fontWeight: 800,
+                  color: '#2f6114',
+                }}
+              >
+                <Bike size={14} color="#4f8f29" /> ETA ~ 17 min
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2 className="tg-h2" style={{ fontSize: 22, marginBottom: 14 }}>
+              Project Highlights
+            </h2>
+            <div className="highlights-stack">
+              <div className="highlight-row-card">
+                <div className="highlight-icon-box" style={{ flexShrink: 0 }}><Store size={20} /></div>
+                <div>
+                  <h4>Commerce API</h4>
+                  <p>Restaurants, menus, carts, orders &amp; order lifecycle simulator.</p>
+                </div>
+              </div>
+              <div className="highlight-row-card">
+                <div className="highlight-icon-box" style={{ flexShrink: 0 }}><Link2 size={20} /></div>
+                <div>
+                  <h4>MCP Server</h4>
+                  <p>Remote (Streamable HTTP), per-user auth, 8 tool functions.</p>
+                </div>
+              </div>
+              <div className="highlight-row-card">
+                <div className="highlight-icon-box" style={{ flexShrink: 0 }}><Bot size={20} /></div>
+                <div>
+                  <h4>Genie Web Agent</h4>
+                  <p>Conversational ordering with tool calls, cart preview and multi-turn edits.</p>
+                </div>
+              </div>
+              <div className="highlight-row-card">
+                <div className="highlight-icon-box" style={{ flexShrink: 0 }}><ShieldCheck size={20} /></div>
+                <div>
+                  <h4>Safety &amp; Evaluations</h4>
+                  <p>Guardrails for diet, allergens, budget &amp; 25+ automated evals with metrics.</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
