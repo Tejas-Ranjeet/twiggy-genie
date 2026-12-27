@@ -2454,11 +2454,11 @@ function LandingView({
             </div>
           </div>
           <button
-            className="btn btn-glossy btn-lg"
-            onClick={() => launchDemo()}
-            disabled={loading}
+            className="btn btn-glossy btn-pill btn-lg"
+            style={{ padding: '11px 24px', fontSize: 14, fontWeight: 700, gap: 8 }}
+            onClick={() => (signedInUser ? onBackToApp() : onOpenAuth('login'))}
           >
-            <Sparkles size={15} /> Start Ordering <ArrowRight size={15} />
+            Get Started <ArrowRight size={15} />
           </button>
         </div>
       </section>
