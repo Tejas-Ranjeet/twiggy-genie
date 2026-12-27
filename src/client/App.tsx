@@ -2372,11 +2372,8 @@ function LandingView({
           <a href="https://github.com/Tejas-Ranjeet/twiggy-genie" target="_blank" rel="noreferrer" style={{ color: 'inherit' }} aria-label="GitHub">
             <Github size={18} />
           </a>
-          <a href="https://www.linkedin.com" target="_blank" rel="noreferrer" style={{ color: 'inherit' }} aria-label="LinkedIn">
+          <a href="https://www.linkedin.com/in/tejasranjeet/" target="_blank" rel="noreferrer" style={{ color: 'inherit' }} aria-label="LinkedIn">
             <Linkedin size={18} />
-          </a>
-          <a href="https://www.youtube.com" target="_blank" rel="noreferrer" style={{ color: 'inherit' }} aria-label="YouTube">
-            <Youtube size={18} />
           </a>
         </div>
       </footer>
