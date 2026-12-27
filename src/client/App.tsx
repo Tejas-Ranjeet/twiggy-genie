@@ -917,6 +917,22 @@ export default function App() {
 
         <nav className="ws-rail-nav">
           <button
+            className="ws-rail-btn"
+            data-label="New Chat"
+            title="New Chat"
+            onClick={async () => {
+              const created = await api.createChatSession();
+              setActiveSessionId(created.session_id);
+              setMessages([]);
+              await refreshSessions();
+              navigate('/chat');
+            }}
+          >
+            <SquarePen size={18} style={{ flexShrink: 0 }} />
+            <span className="ws-rail-label">New Chat</span>
+          </button>
+
+          <button
             className={`ws-rail-btn ${path === '/chat' ? 'active' : ''}`}
             data-label="Chat with Genie"
             title="Chat with Genie"
@@ -927,17 +943,6 @@ export default function App() {
           >
             <MessageSquare size={18} style={{ flexShrink: 0 }} />
             <span className="ws-rail-label">Chat with Genie</span>
-          </button>
-
-          <button
-            className={`ws-rail-btn ${path === '/orders' ? 'active' : ''}`}
-            data-label="Order History"
-            title="Order History"
-            onClick={() => navigate('/orders')}
-          >
-            <Package size={18} style={{ flexShrink: 0 }} />
-            <span className="ws-rail-label">Order History</span>
-            {orders.length > 0 && <span className="ws-rail-badge">{orders.length}</span>}
           </button>
 
           <button
@@ -956,19 +961,14 @@ export default function App() {
           </button>
 
           <button
-            className="ws-rail-btn"
-            data-label="New Chat"
-            title="New Chat"
-            onClick={async () => {
-              const created = await api.createChatSession();
-              setActiveSessionId(created.session_id);
-              setMessages([]);
-              await refreshSessions();
-              navigate('/chat');
-            }}
+            className={`ws-rail-btn ${path === '/orders' ? 'active' : ''}`}
+            data-label="Order History"
+            title="Order History"
+            onClick={() => navigate('/orders')}
           >
-            <SquarePen size={18} style={{ flexShrink: 0 }} />
-            <span className="ws-rail-label">New Chat</span>
+            <Package size={18} style={{ flexShrink: 0 }} />
+            <span className="ws-rail-label">Order History</span>
+            {orders.length > 0 && <span className="ws-rail-badge">{orders.length}</span>}
           </button>
 
           <button
