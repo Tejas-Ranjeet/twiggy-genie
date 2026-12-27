@@ -1936,9 +1936,10 @@ function LandingView({
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
             <button
               className="btn btn-glossy btn-pill"
+              style={{ padding: '9px 20px', fontSize: 13.5, fontWeight: 700, gap: 7 }}
               onClick={() => (signedInUser ? onBackToApp() : onOpenAuth('login'))}
             >
-              <User size={14} /> {signedInUser ? signedInUser.name : 'Login / Sign Up'}
+              Get Started <ArrowRight size={14} />
             </button>
           </div>
         </nav>
